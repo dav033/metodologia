@@ -25,8 +25,10 @@ def read_row(profile: str, provider: str, timeout: float = 20) -> dict:
         return {"profile": profile, "provider": provider, "status": "ok", "observed_at": time.time(),
                 "windows": reader(profile, timeout)}
     except Exception as exc:
+        windows = getattr(exc, "windows", None)  # a denied account still reports its windows (100 % until reset)
         return {"profile": profile, "provider": provider, "status": getattr(exc, "code", type(exc).__name__),
-                "observed_at": None, "windows": {}}
+                "reason": getattr(exc, "reason", None), "observed_at": time.time() if windows else None,
+                "windows": windows or {}}
 
 
 def read_all_live() -> list[dict]:

@@ -152,8 +152,12 @@ def poll(selected_profiles: list[str] | tuple[str, ...] | None = None, *,
             windows = read_claude(pid) if provider == "claude" else read_codex(pid)
             row.update(status="ok", observed_at=time.time(), windows=windows)
         except UsageError as exc:
-            row.update(status=exc.code, windows=old.get("windows", {}),
-                       observed_at=old.get("observed_at"), retry_at=exc.retry_at)
+            if exc.windows:  # denied but measured: keep the fresh 100 % windows (capacity() still needs status ok for pressure)
+                row.update(status=exc.code, reason=exc.reason, windows=exc.windows, observed_at=time.time(),
+                           retry_at=exc.retry_at)
+            else:
+                row.update(status=exc.code, windows=old.get("windows", {}),
+                           observed_at=old.get("observed_at"), retry_at=exc.retry_at)
         updates[key] = row
     if updates:
         with central_lock("subscription-usage"):

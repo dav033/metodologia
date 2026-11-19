@@ -31,7 +31,10 @@ try:
         except Exception:
             guardadas = {}
         rows = [({**guardadas[r["profile"]], "status": f"guardada; en vivo: {r['status']}"}
-                 if r["status"] != "ok" and r["profile"] in guardadas and guardadas[r["profile"]].get("windows") else r)
+                 if r["status"] != "ok" and not r.get("windows") and r["profile"] in guardadas
+                 and guardadas[r["profile"]].get("windows")
+                 else {**r, "status": f"en vivo: {r['status']}" + (f" ({r['reason']})" if r.get("reason") else "")}
+                 if r["status"] != "ok" else r)
                 for r in rows]
 except Exception as e:
     print(f"(lectura en vivo falló: {type(e).__name__}; uso la última medición guardada)", file=sys.stderr)

@@ -15,9 +15,10 @@ import bt_profiles
 
 
 class UsageError(Exception):
-    def __init__(self, code: str, retry_at: float | None = None):
+    def __init__(self, code: str, retry_at: float | None = None, windows: dict | None = None, reason: str | None = None):
         super().__init__(code)
-        self.code, self.retry_at = code, retry_at
+        # windows/reason: what a denied account still reports (e.g. 100 % until its reset), for display and exhaustion only
+        self.code, self.retry_at, self.windows, self.reason = code, retry_at, windows, reason
 
 
 def number(value: object) -> float:
@@ -71,9 +72,32 @@ def _validate_codex_bucket_controls(bucket: dict) -> None:
         raise UsageError("usage_unknown")
 
 
+def _denied_codex(payload: dict) -> UsageError:
+    """usage_denied, carrying the windows the account still reports so a reached limit shows as 100 % until its reset."""
+    bucket = (payload.get("rateLimitsByLimitId") or {}).get("codex") if isinstance(payload.get("rateLimitsByLimitId"), dict) else None
+    bucket = bucket if isinstance(bucket, dict) else payload.get("rateLimits")
+    try:
+        windows = _codex_windows(bucket) if isinstance(bucket, dict) else None
+    except UsageError:
+        windows = None
+    reason = bucket.get("rateLimitReachedType") if isinstance(bucket, dict) else None
+    full = [w["resets_at"] for w in (windows or {}).values() if w["used_percent"] >= 100 and w["resets_at"]]
+    return UsageError("usage_denied", retry_at=max(full) if full else None, windows=windows,
+                      reason=reason if isinstance(reason, str) else None)
+
+
 def parse_codex(payload: object) -> dict:
     if not isinstance(payload, dict):
         raise UsageError("invalid_response")
+    try:
+        return _parse_codex(payload)
+    except UsageError as exc:
+        if exc.code == "usage_denied":
+            raise _denied_codex(payload) from exc
+        raise
+
+
+def _parse_codex(payload: dict) -> dict:
     allowed = payload.get("ordinaryUsageAllowed")
     if allowed is False:
         raise UsageError("usage_denied")
