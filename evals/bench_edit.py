@@ -31,7 +31,7 @@ from analyze import run_metrics  # noqa: E402
 
 TASKS = HERE / "edit" / "tasks"
 RESULTS = HERE / "results"
-RUNS = base.SNAP.parent / "REQ-035" / "runs"
+RUNS = Path(tempfile.gettempdir()) / "req035-runs"  # sparse checkouts are small; /tmp avoids the near-full disk
 # Metodología is pinned at the commit that guards install.py against temp checkouts (an agent running the test
 # suite must not be able to rewrite /etc); Pictures uses the REQ-033 snapshot.
 SOURCES = {"metodologia": (Path.home() / "dev" / "metodologia", "e7df9346acf3814b3a543c2dde27905e29704287"),
@@ -49,9 +49,15 @@ def git(repo: Path, *args: str) -> subprocess.CompletedProcess:
 def prepare(task: dict, where: Path) -> Path:
     snap, rev = SOURCES[task["repo"]]
     wt = where / "wt"
-    res = git(snap, "worktree", "add", "-q", "--detach", str(wt), rev)
+    sparse = task["repo"] == "metodologia"  # skip bitacora/ (~0.5 GB of artifacts): keeps runs small and off the full disk
+    res = git(snap, "worktree", "add", "-q", "--detach", *(["--no-checkout"] if sparse else []), str(wt), rev)
     if res.returncode:
         raise RuntimeError(res.stderr)
+    if sparse:
+        git(wt, "sparse-checkout", "set", "--no-cone", "/*", "!/bitacora/")
+        res = git(wt, "checkout", "-q", "--detach", rev)
+        if res.returncode:
+            raise RuntimeError(res.stderr)
     if task["repo"] == "pictures":
         (wt / "node_modules").symlink_to(Path.home() / "dev" / "pictures" / "node_modules")
     for rel, old, new in task["setup"]:
@@ -81,7 +87,7 @@ def run_cell(cell: dict, out: Path) -> dict:
     task, variant, model_key, run = cell["task"], cell["variant"], cell["model"], cell["run"]
     model, effort, _ = base.MODELS[model_key]
     RUNS.mkdir(parents=True, exist_ok=True)
-    tmp = Path(tempfile.mkdtemp(prefix="req035-", dir=RUNS))  # on disk: the Metodología checkout (bitácora artifacts) is ~0.5 GB per run; /tmp is RAM
+    tmp = Path(tempfile.mkdtemp(prefix="req035-", dir=RUNS))
     name = f"{task['id']}__{variant}__{model_key}__r{run}"
     t0 = time.time()
     wt = prepare(task, tmp)
