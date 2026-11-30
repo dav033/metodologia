@@ -1,6 +1,6 @@
 # Index — pictures
 
-_Generated 2026-11-30 15:03 by `bitacora.py index`. Do not edit by hand._
+_Generated 2026-11-30 15:37 by `bitacora.py index`. Do not edit by hand._
 
 **Central:** [Summary](SUMMARY.md) · [Architecture](ARCHITECTURE.md) · [Decisions](DECISIONS.md) · [Pending](PENDING.md) · [Tools](TOOLS.md) · [Glossary](GLOSSARY.md)  
 **Last activity:** 2026-11-30
@@ -63,6 +63,7 @@ _Generated 2026-11-30 15:03 by `bitacora.py index`. Do not edit by hand._
 | [REQ-033](requirements/REQ-033-customer-journey-b2c-catalog-and-cart-li/SPEC.md) | Customer Journey B2C catalog and cart links | `clarifying` | — |  |
 | [REQ-034](requirements/REQ-034-scene-ai-designs-events-from-the-real-po/SPEC.md) | Scene AI designs events from the real pool | `clarifying` | [proposed](requirements/REQ-034-scene-ai-designs-events-from-the-real-po/PLAN.md) |  |
 | [REQ-035](requirements/REQ-035-inspiracion-muro-tipo-pinterest-con-foto/SPEC.md) | Inspiración: muro tipo Pinterest con fotos reales de decoraciones Pictures | `done (integrado en pilot f76a12560 el 23 nov 10:12; orquestado a mano, sin el proceso de la metodología)` | [?](requirements/REQ-035-inspiracion-muro-tipo-pinterest-con-foto/PLAN.md) |  |
+| [REQ-036](requirements/REQ-036-customer-journey-redesign-of-public-land/SPEC.md) | Customer Journey redesign of public landing, sign-in and sign-up | `clarifying` | — |  |
 
 ## Top pending (urgency, then complexity)
 
