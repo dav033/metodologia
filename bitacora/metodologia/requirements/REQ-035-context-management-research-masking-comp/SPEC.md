@@ -1,6 +1,6 @@
 ---
 id: REQ-035
-status: clarifying
+status: done
 created: 2026-11-30
 track: standard
 ---

@@ -4062,3 +4062,8 @@ Solucionador 20261030-100736-d494 integrated merge fff622890f28b8093a9a0afda9c40
 - Evidence: [REQ-034 REPORT](requirements/REQ-034-lean-exploration-reduce-information-reac/REPORT.md) and the causal section of [REQ-033 REPORT](requirements/REQ-033-structural-code-exploration-benchmark-se/REPORT.md): fixed context (~30k tokens re-sent per call) is 64–78 % of input; `--tools Bash Read Grep Glob` cuts it to ~17–19k. Pooled paired results: −26 % (Haiku) / −34 % (Sonnet medium) tokens and −33 % cost per correct answer with no measured accuracy loss; time unchanged for Sonnet.
 - Decision: read-only exploration/research sessions and subagents should run with only Bash/Read/Grep/Glob (integration to be wired when the owner approves); the deterministic context pack (E) stays experimental pending more held-out tasks; Bash output compaction (F) is not adopted for exploration; no structural MCP (D-303).
 - Open: the ≥10 % time criterion is not met for Sonnet; watch answer thoroughness with the lean set (held-out p3).
+
+## D-305 — Lean tool set for scripted code-changing sessions, conditional (REQ-035)
+
+- Date: 2026-11-30. Evidence: [REQ-035 REPORT](requirements/REQ-035-context-management-research-masking-comp/REPORT.md) — 88/88 sessions passed hidden tests in both arms; L −33…−42 % tokens and −25…−38 % cost on tuning, −13…−36 % tokens on held-out; time unchanged.
+- Decision: scripted/non-interactive sessions and subagents that only explore or edit code may run with `--tools Bash Read Edit Write Grep Glob` (read-only: without Edit/Write); interactive sessions keep the full set. Not wired yet; general adoption waits for REQ-036 (adversarial, harder tasks). Compaction threshold: unchanged (P2 inconclusive, no compaction occurred).
