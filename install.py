@@ -4,7 +4,11 @@
   git clone https://github.com/dav033/metodologia ~/metodologia
   python ~/metodologia/install.py
 
-What it does, with this machine's paths:
+Default on Linux: steps 1-3 go machine-wide into /etc (bt_install_machine.py: managed hooks, managed CLAUDE.md →
+SKILL.md, admin skill links), so every account, even a bare CLAUDE_CONFIG_DIR / CODEX_HOME, gets the methodology;
+account-level copies are removed. --per-account (no sudo, other OSes) keeps the per-account steps below.
+
+What it does per account (--per-account), with this machine's paths:
   1. Links  <claude dir>/skills/metodologia → skill/   ~/.agents/skills/metodologia → skill/; ~/bitacora is created
      as a plain folder (or $BITACORA_ROOT), never linked into this repo
   2. Claude Code hooks in <claude dir>/settings.json and Codex hooks in <codex dir>/hooks.json (other hooks are kept)
@@ -286,6 +290,8 @@ def main(argv: list[str] | None = None) -> None:
                         help="Apply only steps 1-3 (links, hooks, always-on blocks) and stop (tests, repair)")
     parser.add_argument("--rollback", metavar="JOURNAL",
                         help="Undo a previous install using its journal (only files still in the state it left)")
+    parser.add_argument("--per-account", action="store_true",
+                        help="Install into each account's config dir instead of machine-wide /etc (no sudo needed)")
     parser.add_argument("--legacy", action="store_true",
                         help="Apply steps 1-3 with the original in-place code (no journal, no preimages)")
     args = parser.parse_args(argv)
@@ -304,7 +310,26 @@ def main(argv: list[str] | None = None) -> None:
     sys.path.insert(0, str(REPO / "skill" / "scripts"))
     claude_dirs, codex_dirs = account_dirs()
     root = bitacora_root()
-    if args.dry_run or not args.legacy:
+    import bt_install_machine as machine
+    if not args.per_account and not args.legacy and machine.supported():
+        stamp = __import__("datetime").datetime.now().strftime("%Y%m%dT%H%M%S")
+        backup = HOME / ".local" / "share" / "metodologia-migration" / "installs" / f"{stamp}-machine"
+        relay = HOME / ".local" / "share" / "uv" / "tools" / "bitacora" / "bin" / "python"
+        print("1-3. machine-wide (/etc): skill, hooks, always-on — every account, even a bare one")
+        for line in machine.install(REPO / "skill", PY, (relay if relay.exists() else Path(PY)).as_posix(), backup,
+                                    dry_run=args.dry_run):
+            say(line)
+        keep = {CLAUDE_HOME / "skills" / "metodologia"}  # documented script path (~/.claude/skills/metodologia/...)
+        for line in machine.clean_accounts(claude_dirs, codex_dirs, keep, backup, dry_run=args.dry_run):
+            say(line)
+        if not args.dry_run:
+            for path in (*keep, HOME / ".agents" / "skills" / "metodologia"):
+                link(path, REPO / "skill")
+            root.mkdir(parents=True, exist_ok=True)
+            say(f"backup  {backup}")
+        if args.dry_run or args.core_only:
+            return
+    elif args.dry_run or not args.legacy:
         import bt_install_tx as tx
         transaction = tx.plan(build_operations(claude_dirs, codex_dirs), allowed_roots=(HOME,))
         report = tx.dry_run(transaction)
