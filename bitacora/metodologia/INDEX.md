@@ -1,6 +1,6 @@
 # Index — metodologia
 
-_Generated 2026-11-30 16:11 by `bitacora.py index`. Do not edit by hand._
+_Generated 2026-11-30 16:19 by `bitacora.py index`. Do not edit by hand._
 
 **Central:** [Summary](SUMMARY.md) · [Architecture](ARCHITECTURE.md) · [Decisions](DECISIONS.md) · [Pending](PENDING.md) · [Tools](TOOLS.md)  
 **Last activity:** 2026-11-30
@@ -52,8 +52,9 @@ _Generated 2026-11-30 16:11 by `bitacora.py index`. Do not edit by hand._
 | [REQ-032](requirements/REQ-032-remove-scheduler-multi-agent-orchestrati/SPEC.md) | Remove Scheduler, multi-agent orchestration and all methodology UI | `done` | [done](requirements/REQ-032-remove-scheduler-multi-agent-orchestrati/PLAN.md) | report ✓ |
 | [REQ-033](requirements/REQ-033-structural-code-exploration-benchmark-se/SPEC.md) | Structural code exploration benchmark (Serena, ast-grep, CodeGraph) | `done` | [done](requirements/REQ-033-structural-code-exploration-benchmark-se/PLAN.md) | report ✓ |
 | [REQ-034](requirements/REQ-034-lean-exploration-reduce-information-reac/SPEC.md) | Lean exploration: reduce information reaching the agent | `done` | — | report ✓ |
-| [REQ-035](requirements/REQ-035-context-management-research-masking-comp/SPEC.md) | Context management research: masking, compaction, external storage | `clarifying` | — |  |
+| [REQ-035](requirements/REQ-035-context-management-research-masking-comp/SPEC.md) | Context management research: masking, compaction, external storage | `clarifying` | — | report ✓ |
 | [REQ-036](requirements/REQ-036-adversarial-validation-of-variant-l-on-p/SPEC.md) | Adversarial validation of variant L on Pictures | `clarifying` | — |  |
+| [REQ-037](requirements/REQ-037-repository-search-engine-research-beyond/SPEC.md) | Repository search engine research beyond tool pruning | `clarifying` | — |  |
 
 ## Top pending (urgency, then complexity)
 
