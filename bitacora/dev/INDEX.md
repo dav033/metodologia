@@ -1,31 +1,23 @@
 # Index — dev
 
-_Generated 2026-11-30 12:45 by `bitacora.py index`. Do not edit by hand._
+_Generated 2026-11-30 14:49 by `bitacora.py index`. Do not edit by hand._
 
 **Central:** [Summary](SUMMARY.md) · [Architecture](ARCHITECTURE.md) · [Decisions](DECISIONS.md) · [Pending](PENDING.md) · [Tools](TOOLS.md)  
 **Last activity:** 2026-11-30
 
 ## Workspace
 
-- **repo-agentes-de-trabajo** → `/home/david/dev/agentes-de-trabajo`
 - **repo-crunchyreroll** → `/home/david/dev/crunchyreroll`
 - **repo-hints-custom** → `/home/david/dev/hints-custom`
 - **repo-hints.wiki** → `/home/david/dev/hints.wiki`
 - **repo-hyprland-wiki** → `/home/david/dev/hyprland-wiki`
 - **repo-kodi** → `/home/david/dev/kodi`
-- **repo-lotm** → `/home/david/dev/lotm`
-- **repo-lotm-backend** → `/home/david/dev/lotm-backend`
-- **repo-lotm-frontend** → `/home/david/dev/lotm-frontend`
 - **repo-marketplace-control-backend** → `/home/david/dev/marketplace-control-backend`
 - **repo-marketplace-control-frontend** → `/home/david/dev/marketplace-control-frontend`
 - **repo-maros-nest-ci** → `/home/david/dev/maros-nest-ci`
-- **repo-metodologia** → `/home/david/dev/metodologia`
 - **repo-metodologia-m2** → `/home/david/dev/metodologia-m2` (not cloned here)
 - **repo-metodologia-m5** → `/home/david/dev/metodologia-m5` (not cloned here)
 - **repo-metodologia-m6-quality** → `/home/david/dev/metodologia-m6-quality` (not cloned here)
-- **repo-oraldenti** → `/home/david/dev/oraldenti`
-- **repo-pictures** → `/home/david/dev/pictures`
-- **repo-proposal-studio** → `/home/david/dev/proposal-studio`
 - **repo-trainingapp** → `/home/david/dev/trainingapp`
 
 ## Requirements
