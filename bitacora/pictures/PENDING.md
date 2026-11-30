@@ -7,7 +7,7 @@ Move items between sections as they change; closed items keep 14 days in "Recent
 month summary._
 
 ## Open
-- P-387 · REQ-036 Customer Journey redesign: owner review and publish decision (branch `feat/landing-acceso`, 5c36b4e97, local) · urgency: high · complexity: S · added 2026-11-30 · session c4744f69
+- P-387 · REQ-036 Customer Journey redesign: owner reviewing on http://localhost:3030; push to `main` auto-deploys, waiting for «súbelo» (branch `feat/landing-acceso`, 5c36b4e97) · urgency: high · complexity: S · added 2026-11-30 · session c4744f69
   - Before customers see it: the sample balloon list names blue and violet, not visible in the pink arch photo.
   - Not changed: signed-in tools, e-mail templates, `public/landing/og-*.jpg` and the WhatsApp greeting still say «Pictures». Google is not configured in production.
 - P-187 · REQ-020 production advisor never offers Happia packages: migration `002_catalogue.sql` (tables `happia_catalogue_snapshot`/`happia_catalogue_refresh`, written in T11 att-0019 `a358f20a`) was lost at integration (number clash with `002_photo_metadata.sql`); release `fa101a47` lacks it, Supabase has only 001/002_photo, so the empty fallback is served. Fix (owner, D-065): drop the cache and read the Happia API directly — REQ-020 r20 task T15.11 + live package-card check, released to both origins · urgency: high · complexity: S · added 2026-10-25 · dev session 1fbc12c7
