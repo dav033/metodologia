@@ -1,20 +1,18 @@
 # Index — pictures
 
-_Generated 2026-11-30 11:29 by `bitacora.py index`. Do not edit by hand._
+_Generated 2026-11-30 12:56 by `bitacora.py index`. Do not edit by hand._
 
 **Central:** [Summary](SUMMARY.md) · [Architecture](ARCHITECTURE.md) · [Decisions](DECISIONS.md) · [Pending](PENDING.md) · [Tools](TOOLS.md) · [Glossary](GLOSSARY.md)  
 **Last activity:** 2026-11-30
 
 ## Workspace
 
-- **demo-decoracion** → `/home/david/dev/pictures-wt/t7/C:/Users/davidt/Downloads/pictures-workspace/demo-decoracion` (not cloned here)
 - **t7** → `/home/david/dev/pictures-wt/t7` (not cloned here)
 - **audit** → `/home/david/dev/pictures-wt/audit` (not cloned here)
 - **t12** → `/home/david/dev/pictures-wt/t12`
 - **pictures** → `/home/david/dev/pictures-wt/asesor` (not cloned here)
-- **wt** → `/home/david/.local/tmp/claude-1000/-home-david/d07311f2-25dc-4c11-a685-82c6398cc5ed/scratchpad/wt` (not cloned here)
-- **paleta** → `/home/david/.local/tmp/claude-1000/-home-david/d07311f2-25dc-4c11-a685-82c6398cc5ed/scratchpad/paleta` (not cloned here)
-- **qa-fix** → `/home/david/.local/tmp/claude-1000/-home-david/d07311f2-25dc-4c11-a685-82c6398cc5ed/scratchpad/qa-fix` (not cloned here)
+- **app** → `/home/david/dev/pictures`
+- **infra** → `/home/david/dev/pictures-infra`
 
 ## Needs attention
 
