@@ -1,0 +1,4 @@
+{"id": "h1-ephemeral-cache", "repo": "metodologia", "kind": "bugfix", "split": "holdout",
+ "prompt": "Bug reportado: repos clonados temporalmente bajo ~/.cache (por ejemplo copias de benchmark) se registran como repos del workspace de la bitácora al abrir una sesión allí, ensuciando el índice de proyectos. Otras carpetas temporales sí se ignoran. Encuentra la causa y corrígela. No modifiques los tests existentes.",
+ "setup": [["skill/scripts/bt_hooks.py", "temp_roots = [Path(\"/tmp\"), Path(\"/var/tmp\"), Path.home() / \".local\" / \"tmp\", Path.home() / \".cache\"]", "temp_roots = [Path(\"/tmp\"), Path(\"/var/tmp\"), Path.home() / \".local\" / \"tmp\"]"]],
+ "hidden": "hidden/h1_test.py", "grade": "python -m unittest -q hidden_h1_test"}

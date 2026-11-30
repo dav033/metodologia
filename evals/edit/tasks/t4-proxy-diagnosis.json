@@ -1,0 +1,4 @@
+{"id": "t4-proxy-diagnosis", "repo": "pictures", "kind": "diagnosis", "split": "tune",
+ "prompt": "`npx tsx scripts/test/test-proxy-matcher.ts` falla. Diagnostica la causa raíz y corrígela en el código de la aplicación (no cambies el test). Explica en una línea cuál era la causa.",
+ "setup": [["src/proxy.ts", "if (process.env.NODE_ENV !== \"production\") return NextResponse.next();", "if (process.env.NODE_ENV === \"production\") return NextResponse.next();"]],
+ "hidden": null, "grade": "git diff --quiet HEAD -- scripts/test/test-proxy-matcher.ts && npx tsx scripts/test/test-proxy-matcher.ts"}

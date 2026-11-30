@@ -1,0 +1,3 @@
+{"id": "t2-topes-flag", "repo": "pictures", "kind": "feature", "split": "tune",
+ "prompt": "Pequeña funcionalidad: la variable de entorno `TOPES_DURABLES` hoy solo entiende \"1\" y \"0\". Haz que también acepte, sin distinguir mayúsculas y con espacios alrededor, \"true\"/\"yes\"/\"on\" como forzar activado y \"false\"/\"no\"/\"off\" como forzar apagado, manteniendo el comportamiento actual en todo lo demás (forzar activado sigue exigiendo DATABASE_URL). Cambia solo lo necesario.",
+ "setup": [], "hidden": "hidden/t2_test.ts", "grade": "npx tsx --conditions=react-server hidden_t2_test.ts"}

@@ -1,0 +1,3 @@
+{"id": "h2-origins-separators", "repo": "pictures", "kind": "feature", "split": "holdout",
+ "prompt": "Pequeña funcionalidad: la variable `APP_ORIGINS` (orígenes públicos permitidos para la comprobación anti-CSRF de las rutas) hoy se separa solo por comas. Haz que acepte también espacios, saltos de línea y punto y coma como separadores, ignorando entradas vacías o inválidas como hoy. Cambia solo lo necesario.",
+ "setup": [], "hidden": "hidden/h2_test.ts", "grade": "npx tsx --conditions=react-server hidden_h2_test.ts"}

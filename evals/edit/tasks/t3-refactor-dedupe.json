@@ -1,0 +1,3 @@
+{"id": "t3-refactor-dedupe", "repo": "metodologia", "kind": "refactor", "split": "tune",
+ "prompt": "Refactor: en skill/scripts/bt_workspace.py, extrae de `add_repo` la decisión de qué entradas existentes se reemplazan a una función pura de módulo `_entries_to_replace(repos: dict, path: Path, remote: str) -> list[str]` que devuelva los roles a eliminar, y haz que `add_repo` la use. El comportamiento debe quedar idéntico y los tests existentes (`python -m unittest tests.test_workspace_registration`) deben seguir pasando.",
+ "setup": [], "hidden": "hidden/t3_test.py", "grade": "python -m unittest -q hidden_t3_test tests.test_workspace_registration"}
