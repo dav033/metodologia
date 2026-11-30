@@ -1,6 +1,6 @@
 ---
 id: REQ-036
-status: in-progress
+status: done
 created: 2026-11-30
 track: quick
 ---
@@ -18,8 +18,10 @@ Owner request (2026-11-30): remove the existing landing, sign-in and sign-up des
 - R5. Sample figures stay labelled as examples.
 
 ## Out of scope
-Signed-in tools and account pages, e-mail templates, social cards (`og-*.jpg`), WhatsApp greeting text, deploy.
+Signed-in tools and account pages, e-mail templates, social cards (`og-*.jpg`), WhatsApp greeting text.
 
 ## Verification
 Branch `feat/landing-acceso`, commit `5c36b4e97`. Screenshots and walk scripts in
 `~/dev/pictures-infra/customer-journey-landing/`.
+
+Published 2026-11-30: `main` 5c36b4e97 (previous 021c6bd02), owner approved after review on :3030.
