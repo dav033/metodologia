@@ -16,6 +16,8 @@ Windows (bundles its own Node runtime + Rust parser; no build tools). Optional: 
 Tools are only available when the repo has a `.codegraph/` index. Results carry `path:line`; spot-check before
 building on them, same as any subagent finding.
 
+**Measured again (REQ-033, 2026-11-30; Pictures + Metodología, 4 questions × 3 models × 2 runs):** no gain. Accuracy equal to built-in tools (rg + partial reads); median context +7 % to +34 % with CodeGraph and +4 % to +27 % with Serena (LSP), which agents rarely called. Keep both optional; do not add them by default. Report: bitácora `metodologia/requirements/REQ-033-*/REPORT.md`.
+
 **Measured (maros-nest, 423 files, Haiku, 2 questions × 2 runs, 2026-10-08):** roughly neutral. Same answers,
 similar wall time (13–21 s vs 15–33 s with grep), tool calls 7–15 vs 9–17, but ~20–60 % more context tokens
 (explore returns whole files). Graph wins on caller/callee lists; grep wins on "which exception / which string".
