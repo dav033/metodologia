@@ -4067,3 +4067,14 @@ Solucionador 20261030-100736-d494 integrated merge fff622890f28b8093a9a0afda9c40
 
 - Date: 2026-11-30. Evidence: [REQ-035 REPORT](requirements/REQ-035-context-management-research-masking-comp/REPORT.md) — 88/88 sessions passed hidden tests in both arms; L −33…−42 % tokens and −25…−38 % cost on tuning, −13…−36 % tokens on held-out; time unchanged.
 - Decision: scripted/non-interactive sessions and subagents that only explore or edit code may run with `--tools Bash Read Edit Write Grep Glob` (read-only: without Edit/Write); interactive sessions keep the full set. Not wired yet; general adoption waits for REQ-036 (adversarial, harder tasks). Compaction threshold: unchanged (P2 inconclusive, no compaction occurred).
+
+## D-306 — REQ-037 paid budget and public-repo policy
+
+- Date: 2026-11-30 (owner, session a382bed0). Budget approved for REQ-037 up to **USD 65 API-equivalent**: ≈29 committed
+  (G0 ceiling runs, P2 check, P1 read-only pilot), ≈36 for the P1 edit pilot only if the read-only pilot passes; each
+  stage stops when its gate fails. Accounts: claude-work / claude-personal only (they may spend their full 5 h window;
+  claude-work stops at 98 % weekly); claude-luis never runs paid tests and pauses at 86 % of its 5 h window.
+- The public repo dav033/metodologia carrying the whole bitácora is intentional (owner); no history rewrite. New
+  Pictures-derived tasks, oracles and hidden tests live in `~/dev/pictures-infra/req037-tasks/` (private), not in `evals/`.
+- Plan: [REQ-037 SPEC](requirements/REQ-037-repository-search-engine-research-beyond/SPEC.md),
+  [tournament](requirements/REQ-037-repository-search-engine-research-beyond/research/tournament.md) §4–5.
