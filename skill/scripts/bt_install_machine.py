@@ -23,8 +23,22 @@ GUARD_MATCHER = "Edit|Write|MultiEdit|Bash|PowerShell"
 BLOCK = re.compile(r"\n*<!-- metodologia:start -->.*?<!-- metodologia:end -->\n?", re.DOTALL)
 
 
-def supported() -> bool:
-    return os.name == "posix" and Path("/etc").is_dir() and not Path("/System/Library").exists()
+def supported(repo: Path | None = None) -> bool:
+    """Machine-wide install only for the real user and a durable checkout. A throwaway HOME (tests, sandboxes) or a
+    repo in a temp/scratch/cache folder must never become every account's skill: /etc would point at a folder that
+    disappears and every session's hooks would fail (incident 2026-11-30, REQ-035)."""
+    if os.name != "posix" or not Path("/etc").is_dir() or Path("/System/Library").exists():
+        return False
+    import pwd
+    real_home = Path(pwd.getpwuid(os.getuid()).pw_dir).resolve()
+    if Path(os.environ.get("HOME", real_home)).resolve() != real_home:
+        return False
+    if repo is not None:
+        where = repo.resolve()
+        temp_roots = [Path("/tmp"), Path("/var/tmp"), real_home / ".cache", real_home / ".local" / "tmp"]
+        if "scratchpad" in where.parts or any(where.is_relative_to(r) for r in temp_roots):
+            return False
+    return True
 
 
 def _hooks(skill: Path, python: str, relay_python: str, harness: str) -> dict[str, list[tuple[str, int, str | None]]]:

@@ -311,7 +311,7 @@ def main(argv: list[str] | None = None) -> None:
     claude_dirs, codex_dirs = account_dirs()
     root = bitacora_root()
     import bt_install_machine as machine
-    if not args.per_account and not args.legacy and machine.supported():
+    if not args.per_account and not args.legacy and machine.supported(REPO):
         stamp = __import__("datetime").datetime.now().strftime("%Y%m%dT%H%M%S")
         backup = HOME / ".local" / "share" / "metodologia-migration" / "installs" / f"{stamp}-machine"
         relay = HOME / ".local" / "share" / "uv" / "tools" / "bitacora" / "bin" / "python"

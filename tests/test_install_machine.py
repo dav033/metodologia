@@ -62,6 +62,32 @@ class MachineInstallTests(unittest.TestCase):
             self.assertFalse((claude / "skills" / "metodologia").is_symlink())
             self.assertTrue((home / "backup" / "accounts" / "claude" / "settings.json").exists())
 
+    def test_machine_mode_refuses_fake_home_and_temp_checkouts(self):
+        import os
+        from unittest import mock
+        with mock.patch.dict(os.environ, {"HOME": "/tmp/fake-home"}):
+            self.assertFalse(machine.supported())
+        self.assertFalse(machine.supported(Path("/tmp/x/metodologia")))
+        self.assertFalse(machine.supported(Path.home() / ".cache" / "bench" / "metodologia"))
+        self.assertFalse(machine.supported(Path.home() / "work" / "scratchpad" / "metodologia"))
+
+    def test_install_script_with_throwaway_home_never_touches_etc(self):
+        import os
+        import subprocess
+        before = {p: p.read_bytes() for p in [Path("/etc/claude-code/managed-settings.d/50-metodologia.json"),
+                                               Path("/etc/codex/requirements.toml")] if p.exists()}
+        with tempfile.TemporaryDirectory() as tmp:
+            home = Path(tmp)
+            (home / ".claude").mkdir()
+            (home / ".codex").mkdir()
+            env = {"PATH": os.environ["PATH"], "HOME": str(home), "BITACORA_ROOT": str(home / "bit")}
+            res = subprocess.run([sys.executable, str(REPO / "install.py"), "--core-only"], env=env, cwd=tmp,
+                                 capture_output=True, text=True, timeout=120, check=False)
+            self.assertEqual(res.returncode, 0, res.stderr)
+            self.assertNotIn("machine-wide", res.stdout)
+        for path, data in before.items():
+            self.assertEqual(path.read_bytes(), data)
+
 
 if __name__ == "__main__":
     unittest.main()
