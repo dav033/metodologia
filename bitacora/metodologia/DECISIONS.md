@@ -4041,3 +4041,10 @@ Solucionador 20261030-100736-d494 integrated merge fff622890f28b8093a9a0afda9c40
 - Decision: no design contracts, UI subplans, design roles or extra approval gates; the plan approval is the only one. Guides and templates no longer describe retired facilities (scheduler PLAN.json, role subagents, web UI links, component pool `@bitacora/ui`, requirements-v1 opt-in, override banners). `references/plan-contract.md` deleted. Technical terms (API contracts between repos) and the D-299 prohibitions stay.
 - Not changed: Python code (`bt_planner`, `bt_contracts`, `plan-json`, `requirements-gate`) still exists but the guides no longer route to it.
 - Backup: ~/dev/pictures-infra/respaldos/metodologia-skill-antes-legacy-20261130. Nothing committed: skill/ already held the uncommitted D-299 retirement.
+
+## D-302 — The methodology is installed machine-wide, not per account
+
+- Date: 2026-11-30. Owner, session b44a8acc: no isolated environment; "claude-luis could be bare and should still use everything in the bitácora just by being in this environment".
+- Decision: `install.py` (Linux default) writes /etc: Claude `managed-settings.d/50-metodologia.json` (start/stop/end, file_guard, relay hooks), `/etc/claude-code/CLAUDE.md` → symlink to SKILL.md (managed memory does not expand @imports), `/etc/claude-code/.claude/skills/metodologia`; Codex managed hooks in `/etc/codex/requirements.toml` (SessionStart injects the skill body; Codex has no machine AGENTS.md) and `/etc/codex/skills/metodologia`. Account-level hooks/blocks/links are removed (Codex runs duplicated hooks twice); `~/.claude/skills/metodologia` and `~/.agents/skills/metodologia` stay as documented paths. `--per-account` keeps the old mode.
+- Verified: bare CLAUDE_CONFIG_DIR and bare CODEX_HOME (only credentials) received the `[bitácora]` block for `pictures`, the skill and the `Aye` rule; claude-work and ~/.codex received exactly one block.
+- Rollback: `~/backups/metodologia-machine-2026-11-30/` (prior /etc and account files) or `install.py --per-account` + delete the /etc entries.
