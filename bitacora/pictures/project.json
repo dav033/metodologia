@@ -1,9 +1,5 @@
 {
  "repos": {
-  "demo-decoracion": {
-   "remote": "",
-   "hint": "~/dev/pictures-wt/t7/C:/Users/davidt/Downloads/pictures-workspace/demo-decoracion"
-  },
   "t7": {
    "remote": "",
    "hint": "~/dev/pictures-wt/t7"
@@ -20,17 +16,13 @@
    "remote": "https://github.com/dav033/pictures.git",
    "hint": "~/dev/pictures-wt/asesor"
   },
-  "wt": {
-   "remote": "",
-   "hint": "~/.local/tmp/claude-1000/-home-david/d07311f2-25dc-4c11-a685-82c6398cc5ed/scratchpad/wt"
+  "app": {
+   "remote": "https://github.com/Sempertex-de-Colombia/customer-pictures.git",
+   "hint": "~/dev/pictures"
   },
-  "paleta": {
+  "infra": {
    "remote": "",
-   "hint": "~/.local/tmp/claude-1000/-home-david/d07311f2-25dc-4c11-a685-82c6398cc5ed/scratchpad/paleta"
-  },
-  "qa-fix": {
-   "remote": "",
-   "hint": "~/.local/tmp/claude-1000/-home-david/d07311f2-25dc-4c11-a685-82c6398cc5ed/scratchpad/qa-fix"
+   "hint": "~/dev/pictures-infra"
   }
  },
  "work": true,

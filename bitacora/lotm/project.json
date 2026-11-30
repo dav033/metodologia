@@ -1,0 +1,16 @@
+{
+ "repos": {
+  "workspace": {
+   "remote": "https://github.com/dav033/lotm-workspace.git",
+   "hint": "~/dev/lotm"
+  },
+  "backend": {
+   "remote": "https://github.com/dav033/lotm-backend.git",
+   "hint": "~/dev/lotm-backend"
+  },
+  "frontend": {
+   "remote": "https://github.com/dav033/lotm-frontend.git",
+   "hint": "~/dev/lotm-frontend"
+  }
+ }
+}
