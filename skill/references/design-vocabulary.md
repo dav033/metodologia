@@ -9,7 +9,7 @@ list of forbidden words, the "rejected framings" essay and any fixed number of s
 
 - You design or review a module's interface, decide where a seam goes, or judge whether an abstraction earns its
   place (`engineering.md` §2 "Abstraction yes, over-engineering no").
-- A `standards` review or the antagonist needs a precise word for a design finding ("shallow", "leaks across the seam").
+- A `standards` review or an audit needs a precise word for a design finding ("shallow", "leaks across the seam").
 - You are running [`improve-architecture.md`](improve-architecture.md).
 
 Do not load it for edits that follow an existing pattern, bug fixes or copy changes.

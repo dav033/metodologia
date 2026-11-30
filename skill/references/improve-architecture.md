@@ -23,7 +23,7 @@ audit. Never start it on your own from an unrelated task: unrequested refactors 
 
 ## 2. Explore for friction
 
-Send the `explorer` for wide sweeps (`subagents.md`). Look for:
+Use a subagent for wide sweeps (`subagents.md`). Look for:
 
 - A concept that needs bouncing between many small modules.
 - Shallow modules: interface nearly as complex as the implementation.

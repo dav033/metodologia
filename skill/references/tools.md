@@ -1,5 +1,3 @@
-> Owner override (2026-11-23, D-299/D-300): the current session executes the approved plan and may use short-lived subagents (references/subagents.md). The Scheduler, role profiles, methodology UI and remote API are retired. Keep file-based requirements, plans, approvals, engineering checks, memory and bitácora. Any legacy instruction below requiring those retired facilities is superseded.
-
 # Tools & infrastructure
 
 Each project has `TOOLS.md` in its bitácora folder; infrastructure shared by several projects lives in the root
@@ -22,7 +20,7 @@ Netlify", "baja el backup del bucket":
 1. Read the project's `TOOLS.md` (and the shared one). Use exactly the access it documents: the SSH host alias or
    key path, the CLI and its linked project, the env var names.
 2. Act. Prefer the documented commands; read the output; report in Spanish what you found or did, with evidence.
-3. Noisy read-only checks (long logs, many containers) can go to the `runner` subagent with the exact access
+3. Noisy read-only checks (long logs, many containers) can go to a subagent with the exact access
    from TOOLS.md, so you get only what matters.
 4. Log it in today's session section (what, where, result). A deploy or infra change is also worth a line in
    SUMMARY.md's current state.
@@ -41,10 +39,6 @@ Netlify", "baja el backup del bucket":
 - Never put credentials in the bitácora (below).
 
 ## Keeping it current
-
-If a project enables the optional Designer preview, document its local preview command, port, and status/stop
-commands in that project's `TOOLS.md`. The preview uses mock data and is not the rendered application evidence
-consumed by Reviewer `visual`; Runner captures the actual app through existing browser/preview tooling.
 
 - When you discover or set up access to something new (a server, a CLI project link, a bucket), add a `###` block to
   the right TOOLS.md, following the commented example in the file: type, access, what runs there, status/log

@@ -37,7 +37,7 @@ by hand.
 
 Choose references for the action you are taking now, not every topic mentioned in the request. Start with the
 router and read applicable sections with their prerequisites; do not preload engineering, execution or
-infrastructure manuals for a conversation-only answer. Never omit governing permission, contract, acceptance
+infrastructure manuals for a conversation-only answer. Never omit governing permission, acceptance
 or error-handling rules to meet a token target. Reuse unchanged context already read in this session; reread
 when the source changes, evidence conflicts or a context reset removes it.
 
@@ -46,7 +46,7 @@ sequential. Search narrowly for relevant paths/headings before reading large fil
 or ambiguity requires it. Avoid repeated broad discovery and dumping whole manuals, logs or existing files.
 For noisy output, retain the original evidence, failure totals, decisive diagnostics and exit status. A clipped
 summary is not a passing check; recover missing evidence from the saved record before any safe repeat execution.
-Read exact relevant code/contracts before editing or approval. Do not skip checks or spend tokens on delegation
+Read the exact relevant code before editing or approval. Do not skip checks or spend tokens on delegation
 merely to shorten the coordinator's transcript. Report delta and decisive evidence, without repeating the plan.
 
 ## At session start
@@ -93,7 +93,6 @@ file-based bitácora, IDs, indexes, decisions and learnings. Historical runs nev
 | An interactive session near its 5 h quota; relay to another account in the same pane; `relay handoff` | `references/relay.md` |
 | Designing, writing, refactoring, reviewing or debugging code | `references/engineering.md` (+ the `references/stacks/*.md` it points to) |
 | Building or auditing interfaces, visual mockups or product copy | `references/interface-quality.md` (direction, honest content and interaction evidence; use the existing requirements/review flow) |
-| A project's UI components, the pool `@bitacora/ui`, opting a new project in (`components adopt`), wiring it into a repo | `references/stacks/nextjs.md` §Component pool (D-280, D-290) |
 | An ambiguous or conflicting domain term; creating or editing `GLOSSARY.md` | `references/domain-glossary.md` (file format: `glossary-conventions.md`) |
 | Something broken, failing, flaky or slow, before any repair | `references/diagnosing-bugs.md` |
 | An explicit retro, or "qué salió mal" after repeated friction | `references/retro-feedback.md` |
@@ -131,8 +130,7 @@ current session's profile highlighted, and today's tokens/cost per model, with z
 
 In `~/.claude/settings.json`: SessionStart / Stop / SessionEnd → `scripts/bitacora.py hook …` (bitácora), and
 PostToolUse on edits and shell commands → `scripts/file_guard.py` (warns when a source file passes 500 lines; after a
-shell command it compares what git shows changed with HEAD, once per file and session; durable runs check each
-snapshot). Hooks never fail the session on their own errors; if one seems silent, run the script by hand to see why.
+shell command it compares what git shows changed with HEAD, once per file and session). Hooks never fail the session on their own errors; if one seems silent, run the script by hand to see why.
 
 ## Templates
 

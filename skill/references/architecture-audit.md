@@ -1,5 +1,3 @@
-> Owner override (2026-11-23, D-299/D-300): the current session executes the approved plan and may use short-lived subagents (references/subagents.md). The Scheduler, role profiles, methodology UI and remote API are retired. Keep file-based requirements, plans, approvals, engineering checks, memory and bitácora. Any legacy instruction below requiring those retired facilities is superseded.
-
 # Deep workspace onboarding and architecture audit
 
 Use this workflow for every **NEW PROJECT** and whenever the owner explicitly asks to audit or re-audit an existing
@@ -52,7 +50,7 @@ audit when a repository exists.
 ## 3. Inspect safely and deeply
 
 Read repository-local `AGENTS.md` / `CLAUDE.md` before interpreting code or running checks. Inspect the whole product
-from several evidence sources: README, design docs and versioned UI contracts under `design/contracts/`; manifests
+from several evidence sources: README, design docs; manifests
 and dependency versions; source entry points and
 module boundaries; API contracts and generated clients; schemas, migrations, and data ownership; auth and trust
 boundaries; external integrations; background jobs and failure/retry behavior; tests and architecture rules;

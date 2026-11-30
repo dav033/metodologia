@@ -31,7 +31,7 @@ Speed helps but there is no universal time limit: a slow integration or distribu
 recorded with its cost. Ways to build one, roughly in order: a failing test at the seam that reaches the bug; an
 HTTP script against the dev server; a CLI run diffed against a known-good output; a headless browser script; a
 replay of a captured payload; a throwaway harness; a property or fuzz loop; a bisection harness (`git bisect run`);
-a differential run between versions. Let `runner` run it and distill the failure (`subagents.md`).
+a differential run between versions. For noisy runs, a subagent may run it and distill the failure (`subagents.md`).
 
 Then tighten it: faster, a sharper assertion on the specific symptom, more deterministic (pinned time, seeded
 randomness, isolated state). For an intermittent bug, raise the reproduction rate (repeat, stress, narrow timing)

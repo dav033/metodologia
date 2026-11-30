@@ -1,5 +1,3 @@
-> Owner override (2026-11-23, D-299/D-300): the current session executes the approved plan and may use short-lived subagents (references/subagents.md). The Scheduler, role profiles, methodology UI and remote API are retired. Keep file-based requirements, plans, approvals, engineering checks, memory and bitácora. Any legacy instruction below requiring those retired facilities is superseded.
-
 # Engineering standards: architecture, style, best practices
 
 Read this before designing or writing code. These are the user's standards; general model defaults lose to them.
@@ -121,7 +119,7 @@ are thin: `page.tsx` reads params, calls feature public APIs and composes. Compo
 logic goes to hooks and the application layer; past ~150 lines a component is usually two. Data access, client
 boundary, server state and errors: `stacks/nextjs.md`.
 
-**Backend API contract** (NestJS and FastAPI; how-to in the stack files):
+**Backend API conventions** (NestJS and FastAPI; how-to in the stack files):
 - **Versioning:** `/v1` prefix from day one; changes are additive only. A breaking change is a new version plus a
   DECISIONS.md entry.
 - **Errors:** one shape, RFC 9457 `application/problem+json` (`type`, `title`, `status`, `detail`, `code`,
@@ -192,21 +190,13 @@ there to give confidence to change code, not to hit a number.
   the expected value of a test over permissions, money, identity or isolation comes from the SPEC or a table the
   owner approved, never from the code under test. Such a matrix covers every role × every method (GET and the writing
   methods) and asserts the denied cases explicitly with the exact status (401/403); a 405, a redirect or a 5xx is a
-  failure, not "access refused". The Reviewer checks this on `test` tasks; `plan-json check` warns when a test task
-  over a security-sensitive task does not state it.
+  failure, not "access refused".
 
 ## 6. Verification & self-review
 
-For UI subplans, include conformance with the owner-approved versioned design contract in the completion check.
-The Reviewer runs the `visual` axis against the rendered application and declared breakpoint × state coverage;
-Runner screenshots are evidence inputs, not a visual verdict. A missing or unapproved contract means UI work is
-not ready to start.
-
 **No "done" without fresh evidence.** Run it, read the output, then claim.
 
-For interfaces or product copy, also apply [`interface-quality.md`](interface-quality.md). For a substantive
-diff review, use the evidence protocol in [`subagents.md`](subagents.md#evidence-for-diff-reviews); it strengthens
-the existing spec/standards review, without adding another review stage.
+For interfaces or product copy, also apply [`interface-quality.md`](interface-quality.md).
 
 | Excuse | Reality |
 |---|---|
@@ -216,24 +206,21 @@ the existing spec/standards review, without adding another review stage.
 | "I'll test it at the end" | Run typecheck and the relevant tests while you go; full suite at the end. |
 | "The test was flaky" | Prove it (rerun, read the failure) before dismissing it. |
 
-Before closing, review your own diff (the `reviewer` subagent for larger changes, see `subagents.md`) against this checklist:
+Before closing, review your own diff (an independent subagent for larger changes, see `subagents.md`) against this checklist:
 - Every change traces to the request; nothing out of scope slipped in.
 - No file crossed 500 lines; responsibilities still single.
 - Layers respected: no business logic in UI/controllers, no infrastructure in domain; architecture tests pass.
-- Backend contract held (§3): cross-feature facade/events, error shape, pagination, idempotency.
+- Backend API conventions held (§3): cross-feature facade/events, error shape, pagination, idempotency.
 - Errors handled at boundaries, inputs validated, no secrets, no leftover debug code.
 - ARCHITECTURE.md still true (modules, public APIs, owned tables, integrations, key flows).
 - Tests cover the new behavior and pass; no test was weakened.
-- For a UI subplan, implementation conforms to the owner-approved contract version and Reviewer `visual` findings
-  have been resolved or accepted through the existing audit process.
 - No speculative abstractions, no obvious comments, no dead code.
 
 ## 7. Debugging
 
 For a broken, failing, flaky or slow behavior, follow [`diagnosing-bugs.md`](diagnosing-bugs.md) before any repair.
 
-- Root cause before fixing (`runner` reproduces and distills the failure, `explorer` traces the code path):
-  reproduce, read the actual error and stack trace, form a hypothesis, test it.
+- Root cause before fixing: reproduce, read the actual error and stack trace, form a hypothesis, test it.
 - After **three failed fix attempts**, stop patching: the problem is likely in the design or in an assumption.
   Step back, re-read the whole code path, question your assumptions, and change approach. Only bring it to the
   user if a second, different approach also fails — and then with what you learned and a concrete proposal.
@@ -268,7 +255,7 @@ existing one, use what's there and list what's missing as a proposal in your fin
   | NestJS | `nestjs/.dependency-cruiser.cjs` + `nestjs/eslint-arch.config.mjs` | `depcruise src` + `eslint` |
   | FastAPI | `fastapi/importlinter.toml` (into `pyproject.toml`) | `lint-imports` |
 
-  Not tool-checkable, so reviewed (the antagonist checks them): thin routes, data access only through the DAL,
+  Not tool-checkable, so reviewed (check them in the diff review): thin routes, data access only through the DAL,
   error shape, permission before existence, pagination, idempotency, async misuse.
 - **Typecheck:** `tsc --noEmit` / pyright or mypy.
 - **One verify command:** `npm run verify` (lint + typecheck + arch + test + build) or equivalent. Run it before
@@ -277,4 +264,4 @@ existing one, use what's there and list what's missing as a proposal in your fin
 
 The `metodologia` skill also installs a hook (`file_guard.py`) that warns when a source file passes 500 lines: after
 edits, and after shell commands for files git shows over the limit that were not over it at HEAD (or grew while
-already over). Durable runs apply the same rule to each attempt's snapshot commit.
+already over).

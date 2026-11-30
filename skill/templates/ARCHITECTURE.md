@@ -44,7 +44,7 @@ _The flows that cross containers or are easy to break (e.g. checkout, an LLM job
 diagram, including failure and retry behaviour._
 
 ## 7. Cross-cutting concepts
-_One short paragraph each, with the file where it lives: error contract and codes, auth/authorization,
+_One short paragraph each, with the file where it lives: error format and codes, auth/authorization,
 pagination, idempotency, validation, config/env, logging, jobs/outbox, migrations, testing strategy._
 
 ## 8. Deployment

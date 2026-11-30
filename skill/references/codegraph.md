@@ -4,7 +4,7 @@
 tree-sitter into a local SQLite graph (symbols, calls, imports, inheritance) and serves it over MCP. Native on
 Windows (bundles its own Node runtime + Rust parser; no build tools). Optional: everything works without it.
 
-## When to use it (explorer and main session)
+## When to use it (subagents and main session)
 
 | Question | Prefer |
 |---|---|
@@ -14,7 +14,7 @@ Windows (bundles its own Node runtime + Rust parser; no build tools). Optional: 
 | Repo not indexed (tool replies "isn't indexed") | Grep/Glob. Don't index on your own — it's the user's call |
 
 Tools are only available when the repo has a `.codegraph/` index. Results carry `path:line`; spot-check before
-building on them, same as any explorer finding.
+building on them, same as any subagent finding.
 
 **Measured (maros-nest, 423 files, Haiku, 2 questions × 2 runs, 2026-10-08):** roughly neutral. Same answers,
 similar wall time (13–21 s vs 15–33 s with grep), tool calls 7–15 vs 9–17, but ~20–60 % more context tokens

@@ -1,5 +1,3 @@
-> Owner override (2026-11-23, D-299/D-300): the current session executes the approved plan and may use short-lived subagents (references/subagents.md). The Scheduler, role profiles, methodology UI and remote API are retired. Keep file-based requirements, plans, approvals, engineering checks, memory and bitácora. Any legacy instruction below requiring those retired facilities is superseded.
-
 # Contextual guidance and self-improvement
 
 Use this reference when the user's goal may benefit from a methodology capability they may not know, when feedback
@@ -16,8 +14,7 @@ Explain a capability when all of these are true:
 
 Name the capability and its practical effect in one short, contextual sentence, then continue with the task. Examples:
 for a multi-repository product, explain that the architecture audit can map the repositories as one product; for a
-request with a reviewed plan likely to run for days, explain that the scheduler checkpoints tasks in its durable run database and `scheduler-run --resume` continues after
-interruption; for a project-status question, explain that SUMMARY, PENDING and recent logs provide the durable
+request with a reviewed plan likely to run for days, explain that the plan checkboxes and the day log let another session resume it; for a project-status question, explain that SUMMARY, PENDING and recent logs provide the durable
 status. Do not recite the skill's feature list, announce the skill on unrelated tasks, or repeat an explanation the
 user has already received in the current workflow.
 

@@ -68,7 +68,7 @@ do not replace it with the successful status of head, tail, grep or another filt
 
 Do not prefix every command blindly or filter all instruction files. Do not install RTK, run `rtk init`, edit
 global hooks/configuration, start proxies or enable telemetry as a consequence of this guidance. Those actions
-require their own authorization. Existing native tools and the `runner` role remain usable without RTK.
+require their own authorization. Existing native tools remain usable without RTK.
 `rtk gain` reports RTK's estimates for command output; it does not establish total billing savings.
 
 RTK belongs to this framework as an optional executable, not another installed skill. The repository owns its
@@ -79,12 +79,6 @@ test output and Git history; already-quiet tests saved less, and a small diff ba
 targeted output when it is already sufficient. Full recovery of a failed test log can consume the initial saving;
 request relevant saved lines with `rtk recall --grep`/`--from`/`--lines` when supported, keeping exact evidence
 accessible.
-
-The scheduler applies this guidance through `prompts.rtk` and `prompts.concise` (both default on).
-RTK guidance appears only when PATH discovery succeeds; verification commands and M6 output are always RAW.
-Concise retry history compares exact failure text, keeps all distinct failures and the first/latest full text of repeats.
-Prompt line budgets reduce repeated lines with counts, never unique evidence; structured audit observations and manual-review verdict evidence are not condensed. Older history records may already be truncated; new records retain full text.
-Turning either setting off restores its legacy prompt behavior; neither setting installs tools or changes verification.
 
 ## Grill Me: investigate facts, interview decisions
 
@@ -124,10 +118,4 @@ license texts: [third-party-notices.md](third-party-notices.md).
 
 ## Clickable ids
 
-`bitacora-web` resolves short links: `/go/<project>/REQ-005`, `/go/<project>/REQ-005/T4` (opens that task in the plan),
-`/go/P-013`, `/go/D-045`, `/go/LG-001` (a bare id works when only one project has it; otherwise the page lists the
-projects). In chat, write `[REQ-005](http://127.0.0.1:8765/go/metodologia/REQ-005)` so the terminal makes it clickable
-(Claude Code renders markdown links as OSC 8 hyperlinks; check the port with `BITACORA_PORT`, default 8765). The
-CLI (`pending`, `context`, `plan-status`) wraps ids in OSC 8 itself when stdout is an interactive terminal
-(`BITACORA_LINKS=0` disables it, `=1` forces it). For ids in plain text that nobody linked, the kitty shortcut
-`ctrl+shift+i` (`bt-go`) highlights every visible id and opens `/go/<id>`.
+In chat, link requirements, decisions and pending items to their local files. There is no web service.
