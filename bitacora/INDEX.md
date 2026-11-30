@@ -1,6 +1,6 @@
 # Bitácora — index
 
-_Generated 2026-11-30 12:59. Do not edit by hand._
+_Generated 2026-11-30 14:13. Do not edit by hand._
 
 | Project | Repos | Open REQs | Open pending | Last activity | Links |
 |---|---|---|---|---|---|
@@ -34,6 +34,7 @@ _Generated 2026-11-30 12:59. Do not edit by hand._
 - **maros** — REQ-005: executor finished — review & merge
 - **maros-lab** — REQ-001: executor finished — review & merge
 - **metodologia** — REQ-032: executor finished — review & merge
+- **metodologia** — REQ-033: executor finished — review & merge
 - **pictures** — REQ-015: executor finished — review & merge
 - **pictures** — REQ-016: executor finished — review & merge
 - **pictures** — REQ-017: question round waiting for answers
