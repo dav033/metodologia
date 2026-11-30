@@ -68,6 +68,13 @@ def _read_stdin_json() -> dict:
         return {}
 
 
+def _ephemeral(top: Path) -> bool:
+    """Scratchpads and temp clones are never workspace repos: registering them pollutes the project index."""
+    temp_roots = [Path("/tmp"), Path("/var/tmp"), Path.home() / ".local" / "tmp", Path.home() / ".cache"]
+    resolved = top.resolve()
+    return "scratchpad" in resolved.parts or any(resolved.is_relative_to(r) for r in temp_roots)
+
+
 def hook_start(harness: str = "claude") -> None:
     data = _read_stdin_json()
     sid = data.get("session_id", "")
@@ -77,7 +84,7 @@ def hook_start(harness: str = "claude") -> None:
     sync_warning = pull(ROOT) if source in ("startup", "clear") and not _restricted_execution() else ""
     project = resolve_project(cwd, sid)
     top = _git(cwd, "rev-parse", "--show-toplevel")
-    if project and top and not in_hq(cwd) and not ws.project_for_path(ROOT, top):
+    if project and top and not in_hq(cwd) and not ws.project_for_path(ROOT, top) and not _ephemeral(Path(top)):
         register_repo(project, Path(top))
     ctx = build_context(project, sid, cwd, source)
     if sync_warning:

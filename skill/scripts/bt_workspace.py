@@ -190,7 +190,10 @@ def add_repo(root: Path, project: str, path: Path, role: str | None = None) -> s
     path = Path(path).resolve()
     remote = remote_of(path)
     for existing, spec in list(data["repos"].items()):  # same repo under another role → replace
-        if (remote and norm_remote(spec.get("remote", "")) == norm_remote(remote)) or spec.get("hint") == to_hint(path):
+        same_path = spec.get("hint") == to_hint(path)
+        same_remote = bool(remote) and norm_remote(spec.get("remote", "")) == norm_remote(remote)
+        # A worktree or second clone shares the remote: it must not evict a checkout that still exists here.
+        if same_path or (same_remote and not from_hint(spec.get("hint", "")).exists()):
             del data["repos"][existing]
     role = role or re.sub(r"[^a-z0-9-]+", "-", path.name.lower()).strip("-") or "main"
     data["repos"][role] = {"remote": remote, "hint": to_hint(path)}
