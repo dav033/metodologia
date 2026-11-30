@@ -1,5 +1,55 @@
 # dev — Decision log
 
+## D-055 — Balloon analysis makes exactly one AI call per photo
+- **Date:** 2026-11-24 · **Status:** Accepted
+- **Context:** The modular analysis used 4+ calls per photo (mirror, three mark views, tiles, ring listing, retries), too slow through the Haiku fallback.
+- **Decision:** One request per photo returning structures with rings, balloons per ring, toppers and `seguro`; no retries, mirrors, tiles or consensus.
+- **Consequences:** Exactness now rests on the model's `seguro`; editor points and loose-balloon counting are gone. Measure before deploy (P-372).
+- **Source:** session 7b9aea27, brief H-UNA-LLAMADA; commit 18b1ca1af on `feat/analisis-una-llamada`.
+
+## D-047 — Pictures live section editing and decoration rebuilding
+- **Date:** 2026-11-23 · **Status:** Accepted
+- **Context:** Owner found the isolated inspection view insufficient for manual reconstruction.
+- **Decision:** Clicking selects the complete tie group; hover previews it. Provide Vaciar decoración and rebuild with complete sections, preserving undo and the isolated view. Iterate directly on local pilot 3030; owner manually tests and explicitly requested stopping automated checks during this rapid iteration.
+- **Consequences:** Hot changes remain uncommitted; do not claim automated validation. No production deployment or Inspiration edits.
+- **Source:** session 01a208f3, 2026-11/W5/2026-11-23.md.
+
+## D-050 — Planar cluster geometry across references and distributions
+- **Date:** 2026-11-23 · **Status:** Accepted
+- **Context:** After accepting R-12 quartet alignment, owner reported inclination in other references and trio/quintet/sextet distributions.
+- **Decision:** Extend D-049: all generated rings of 3–6 balloons stay in one plane. Close gaps radially in that plane rather than elevating balloons into a cone; retain contact limits and remove remaining braid elevation overrides. Pair/V construction stays distinct.
+- **Consequences:** Shared geometry and anchors change across module/column/braid consumers. Explicit saved sculptures are preserved; manual acceptance and deferred regression checks tracked in P-370. No production deployment.
+- **Source:** session 01a208f3, 2026-11/W5/2026-11-23.md; extends D-049.
+
+## D-051 — Owner-defined front mark, topper, dropper and re-seating in Detalle extremo
+- **Date:** 2026-11-23 · **Status:** Accepted
+- **Context:** Owner kept iterating live on pilot 3030: floating sections after edits, reload leaving the view, topper, colour dropper, searchable colours, and a dynamic front for columns.
+- **Decision:** (1) Editing/deleting a section re-seats the sections above it, vertically only, keeping each old gap. (2) The open decoration survives reloads (sessionStorage); a new section inherits the top section's type/reference/colour/size. (3) Topper (remate) via the existing `aplicarRemate`, outside the stack and re-tied after edits. (4) Painting tools in a rail inside the 3D view (free colour, dropper, per-balloon, per-group, whole). (5) Front = own mark `Pieza.frenteGrados` (degrees from local +z) chosen from the camera, not a rotation of the piece; «Alinear frente» and front/back complement sides use it; wall/attached/tilted pieces excluded.
+- **Alternatives:** rotate the column to face +z — changes room orientation; visual-only arrow — would not affect alignment/complements.
+- **Consequences:** + persisted-scene field validated in esquema-escena.ts; shared code touched (alinear-frente.ts, estructuras-hijas.ts, escultura.ts). − Only esbuild syntax checks and ad-hoc tsx geometry scripts; no tests/tsc/build; no browser run; no visual front marker; complements not exercised.
+- **Source:** session 0d0f6c95, 2026-11/W5/2026-11-23.md; supplements D-047, D-048.
+
+## D-052 — Neutral stage and fashion gain for viewer colour fidelity
+- **Date:** 2026-11-23 · **Status:** Accepted
+- **Context:** Owner: a cream balloon in Detalle extremo looks white; asked for a review of colours and balloon models, for ALL colours, accepting some loss of quality. Measured: the render's mean colour of that balloon (L* 83.8) matches its calibrated photo target (85.4); the stage backdrop #e9e4dc (L* 90.8) has the same tone and is lighter, so cream reads white. Also, 54 of 90 colours lack a render calibration and catalogue `hexGlobo` is up to 19 dE off the photo for some calibrated ones.
+- **Decision:** (1) Detalle extremo's backdrop is neutral grey #b9b9b9. (2) Uncalibrated fashion colours (27) are painted at 0.737 of their catalogue colour in linear light (taller style only), as the 9 calibrated fashion colours required; pure white untouched. Substituting the photo colour for hexGlobo was rejected: for uncalibrated colours hexGlobo is already within a few dE except neutrals, where product photos have a blue cast.
+- **Consequences:** + uncalibrated fashion colours no longer render about a third too light. − Other families (satin, silk, neon, reflex, metal, pastel) and neutrals unchanged until a render measurement run (P-371); no render, tests, tsc or build run; added a unit test not executed.
+- **Source:** session 0d0f6c95, 2026-11/W5/2026-11-23.md.
+
+## D-053 — Flat neutral light and full latex recalibration (supersedes the fashion gain of D-052)
+- **Date:** 2026-11-23 · **Status:** Accepted (run completed; table regenerated)
+- **Context:** Owner still saw the cream (107) as white. Measured on the real viewer: its median was L* 93 (shade 65) against a flat L* 85.4 product photo; the old light (sun 1.4, ambient 0.08, env 0.55) over-lit the face. D-052's grey stage helped little.
+- **Decision:** (1) Neutral light for non-"foto" views becomes flat (sun 0.4, ambient 2.0, env 0.05; `LUZ_NEUTRA_PLANA` in sala-ambiente.ts): 107 median 87, spread 9. (2) All 68 latex colours (fashion, satin, silk, pastel, neon) are recalibrated on it with a headless-Chromium harness (scratchpad, not in repo) against their product-photo targets; five cast-tinted neutrals (005, 405, 406, 630, 806) keep the photo's lightness (white forced to L* 94) and the catalogue's chroma. Reflex/metal/cristal untouched. D-052's generic fashion gain is dropped once the table is regenerated.
+- **Consequences:** + median close to the photo for every latex colour; − the Taller's neutral rooms get less contrast (accepted by the owner); realista mode not re-measured. Result: 68 latex colours refitted (+46 new entries, 22 updated), mean 0.58 dE to the photo target measured WITHOUT hooks; 020/021 yellows 8 dE and 076 4 dE do not reach it. Temp hooks removed; GANANCIA_FASHION_SIN_CALIBRAR removed. Tests 080/070/076 assertions relaxed (not run).
+- **Source:** session 0d0f6c95, 2026-11/W5/2026-11-23.md; supersedes D-052 (part 2).
+
+## D-054 — Family-specific finishes and reflection environments for latex families
+- **Date:** 2026-11-23 · **Status:** Accepted (refit completed)
+- **Context:** Owner reviewed the engine finish by finish in `/3d/laboratorio` against product photos: Silk, Satín and Fashion did not look like theirs even where mean colour matched.
+- **Decision:** Silk (pearly mirror), Satín (pearly latex with flowing normal waves, `conOndasSatin`) and the glossy latex (Fashion, pastels, neon) each get their own material and their own baked reflection environment in entorno-estudio.ts (`perla`, `satin`, `brillo`; chosen by `entornoDe(familia)` in escena-globos.ts; the chat's picture keeps the studio). Neutral sun lowered to 0.15 (ambient 2.2) so the sun's specular dot stops showing; every latex colour is refitted against its photo after each material change (harness, scratchpad). Detalle backdrop: mid grey #8a8a8a plus a «Fondo» button (a light grey made silver read as glass). 405/406 fit their photos' cool tint (the catalogue's warm hexes were wrong for them).
+- **Consequences:** + photos' signature reflections (edge window, scattered soft spots, flowing bands); − extra baked environments per viewer, shared instanced material per family means no per-colour finish (Silk 880 stays flatter than its photo); realista mode not re-measured; no tests/tsc/build run.
+- **Source:** session 0d0f6c95, 2026-11/W5/2026-11-23.md; extends D-053.
+
 _Append-only. Newest at the bottom. Never delete or rewrite an entry: when a decision changes, add a new one
 with `Supersedes: D-xxx` and edit only the old entry's `Status` line to `Superseded by D-yyy`._
 
@@ -204,3 +254,239 @@ owner choice/finalizer and fresh history). See [canonical decision log](../metod
 - **Consequences:** + labels match the generated decoration; − source file identifiers and technical comments may retain the original photo description.
 - **Source:** [day log](2026-11/W3/2026-11-13.md) · session 01a1d5d0
 
+
+## D-023 — Pictures WhatsApp calculator needs no account; whatsapp_bot has the web app's privileges
+- **Date:** 2026-11-18 · **Status:** Accepted (owner)
+- **Context:** Violeta's calculator demanded linking a Pictures account by email code (30-day link), and the least-privilege `whatsapp_bot` role took the whole bot down when a column grant was missing (`accounts.language`, fixed by migration 082).
+- **Decision:** The calculator is keyed by the hashed WhatsApp number alone; prices are saved per chat (`whatsapp_calculadora_chats.perfil`); PDFs go back to the chat as WhatsApp documents; `borrar mis datos` (alias `desvincular`) forgets them. `GRANT pictures_app TO whatsapp_bot` (migration 083). Repo record: Pictures ADR 0018 (supersedes the verification part of 0014).
+- **Alternatives:** use the account matching the unverified registration email — rejected (exposes another person's prices); verify once at registration — rejected by owner; keep least privilege + test — rejected by owner.
+- **Consequences:** + no linking step, no grant-induced outages; − WhatsApp and web price lists are separate; − a compromised bot can do everything the web app can.
+- **Source:** [day log](2026-11/W4/2026-11-18.md) · session f18d4cb1
+
+## D-024 — Do not push the stale `pilot` snapshot to main; sketch table support in two steps
+- **Date:** 2026-11-19 · **Status:** Accepted
+- **Context:** Owner asked to commit and push `pilot`'s uncommitted work to main and production. Its base (`975e06e9a`) is 2805 commits behind origin/main, which already contains the file-splitting refactor.
+- **Decision:** Keep the snapshot as a local commit (`15cb870e6`, unpushed) and bring over only the files main lacks and that still apply, as a small verified commit. For the sketch, ship plan A first (`support: floor|table` + prompt wording), then plan B (table as a 3D piece).
+- **Alternatives:** push the branch — would revert newer main work or conflict on 908 files; `--no-verify` for the secret hook — rejected, used `.gitleaksignore` for the false positive.
+- **Consequences:** + main untouched, nothing lost; − the 55 absent files need a manual review before anything ships.
+- **Source:** [day log](2026-11/W4/2026-11-19.md) · session 6e13d284 · P-334, P-335
+
+
+## D-025 — Group new Pictures inserts using existing editable geometry primitives
+- **Date:** 2026-11-20 · **Status:** Implemented locally; integration pending
+- **Context:** The jade horseshoe library recipe copied 114 nodes for 217 balloons; two inserts exceeded the 150-node limit and its unlabelled R-5 accents failed support validation.
+- **Decision:** Normalize new library/pool/preset inserts into existing sculptures or native helium bouquets, retaining non-balloon accessories as children with versioned exact orthonormal frames (reflections allowed). Native bouquets gain optional exact knots. Preserve factory recipes, saved-scene loading, counts/purchases and physical R-5 contact checks. Canonical contract: Pictures ADR 0022, commit `625056b0`.
+- **Alternatives:** Raise the node limit (retains the defect); regenerate cluster complements (changes measured geometry); Euler-only attachment conversion (loses historical reflections); recursive container piece (broader consumer rewrite).
+- **Consequences:** + The arch uses 4 nodes, two copies 8, with unchanged geometry/materials; − imported sculptures lose generator-specific sizing; grouping caps at 500 balloons/5,000 cm and pool source validation remains 150 nodes. New writers require the updated readers; rollback must retain readers or export expanded nodes first. P-344 tracks integration review.
+- **Source:** [day log](2026-11/W4/2026-11-20.md) · session 01a1f944 · delegation D-20261120-090305-f169
+
+
+## D-026 — Retain Pictures' scene cap after measuring the 300-node candidate
+- **Date:** 2026-11-20 · **Status:** Implemented locally; integration pending
+- **Context:** The owner authorized raising 150 to 300 only if measured CPU/storage and real WebGL remained usable. Both Node workloads were below a second cold, but software-WebGL stalled at both sizes.
+- **Decision:** Keep MAX_NODOS=150; record the experiment and repeat it with hardware-backed WebGL before approving an increase. The temporary 300 cap was restored before commit `16b7af77`. Canonical evidence: Pictures `docs/architecture/decisions/0022-scene-piece-cap-measurements.md` (distinct from the grouped-insertion ADR).
+- **Alternatives:** Raise based only on CPU/JSON size, or choose an unmeasured intermediate cap — neither establishes viewer usability.
+- **Consequences:** Existing version-2 scenes remain compatible; no truncation/migration. Hardware capacity and values 151–299 remain unmeasured; software GL FPS is a pessimistic lower bound (P-345).
+- **Source:** [day log](2026-11/W4/2026-11-20.md) · session 01a1f94d · delegation D-20261120-091218-4226
+
+
+## D-027 — Keep Pictures event-pool recipe state local to the turn and integrate persistence with M2
+- **Date:** 2026-11-20 · **Status:** Implemented locally; integration pending
+- **Context:** M3/M4 must connect two tools while M2 independently owns placement and the optional version-1 salon design registry.
+- **Decision:** Cache recipes/searches/schemes per turn, recover missing recipes by id through the ensemble port, prepare pool colours before decorating and read the final brief with actual room dimensions. Store a crypto UUID seed in M2's agreed design shape; keep the explicit throwing compositor stub until integration. OFF preserves legacy declarations, prompt and answer behavior. Canonical local implementation: `11a3316d3`, Pictures `docs/taller-evento-pool-m3-m4.md`.
+- **Alternatives:** Global mutable turn state risks cross-request leakage; implementing placement/schema here conflicts with M2 ownership; using fixed colours before pool selection breaks the approved palette requirement.
+- **Consequences:** Scoped checks pass, but saved cross-turn behavior requires M2 schema integration and real composition/variety acceptance remains with the orchestrator/M5. P-347 tracks integration and the inherited M1 aggregate row-cap concern.
+- **Source:** [day log](2026-11/W4/2026-11-20.md) · session 01a1f9e1 · delegation D-20261120-115415-f9c6
+
+## D-028 — Seeded defaults for equivalent Pictures design colours
+- **Date:** 2026-11-20 · **Status:** Accepted
+- **Context:** The owner rejected asking customers to break a tie between equally valid gold options; the catalogue already supplies real finish differences.
+- **Decision:** Share the equivalent-choice prompt rule across scene/guided/sketch assistants; select unspecified equivalent design defaults by seed and announce exact Sempertex code + official name with a change option. Expose actual finish data; preserve explicit choices and relevant price/size/appearance comparisons. Never infer price equality or purchasing permission.
+- **Alternatives:** Always choose the first — rejected for fixed bias; always ask — rejected by the owner; invent finish explanations — rejected because authoritative facts exist.
+- **Consequences:** Local `fc1917009`, backward-compatible optional tool seed and internal parser choice metadata; no migration/deploy. Live probe proves autonomous choice but not three-colour visual completion. Rollback by reverting the task commit.
+- **Source:** [day log](2026-11/W4/2026-11-20.md), session `01a1fab9`; brief `/home/david/dev/pictures-infra/taller-2026-11-20/briefs/ia-elige.md`; repo `docs/taller-ia-elige.md`.
+
+## D-029 — Strict calculator catalogue and bounded interpretation
+- **Date:** 2026-11-20 · **Status:** Implemented locally; integration pending
+- **Context:** Gloria's conversation mixed balloon counts with packs, returned unrelated formats/colours and waited 60–90 seconds; the general catalogue search relaxes filters and the calculator lost its adapter deadline before interpretation.
+- **Decision:** Filter actual available variants without relaxing requested constraints, reuse official Sempertex colour mappings, convert balloon counts only after an explicit variant choice and announce pack coverage. Route known catalogue questions deterministically; propagate cancellation and bound the interpretation/fallback chain to the text client's existing 20 s deadline, with correlated stage timings.
+- **Alternatives:** Reuse relaxed top-five search — repeats irrelevant results; model-side conversion — lacks authoritative pack size; claim production latency from a synthetic replay — unsupported.
+- **Consequences:** Commit `cac9e3509`; additive optional/defaulted v1 draft metadata, no DDL migration or new env. Old drafts load; rolling back to the old strict reader requires compatibility handling for newly written fields. Controlled replay improves, but production attribution remains P-349.
+- **Source:** [day log](2026-11/W4/2026-11-20.md) · session 01a1fab8 · delegation D-20261120-154904-6eb0 · Pictures `src/lib/calculadora/conversacion/gloria-evidence.md`.
+
+## D-030 — Basic Fashion R-12 catalogue answers before alternatives
+- **Date:** 2026-11-20 · **Status:** Implemented locally; integration pending
+- **Context:** Customers ask about colours without knowing size codes; the revised owner brief requires a concrete basic-reference answer before offering options.
+- **Decision:** Default colour-only catalogue questions and shopping/multi-line references to the standard Fashion solid in R-12, with exact Sempertex code/name, catalogue pack price/units and physical measure. Explicit sizes/finishes prevail; absent Fashion uses the existing deterministic equivalent choice and announces the actual reference. List Fashion R-12 colours with a cap and store link; never mix printed-product packaging into plain-reference prices. Reject multi-line input at the individual-line parser boundary.
+- **Alternatives:** Start with a size menu/question — contradicts owner rule; mix all products sharing a colour — misstates plain-reference packs/prices; use a model — unnecessary for deterministic catalogue facts.
+- **Consequences:** Commit `55eadc96d`, 62/62 affected tests plus scoped ESLint and both tsc checks pass; no persisted-contract migration. Integration remains P-349; rollback by reverting this isolated commit before release.
+- **Source:** [day log](2026-11/W4/2026-11-20.md) · session 01a1fbbc · delegation D-20261120-203320-07ba · brief `/home/david/dev/pictures-infra/taller-2026-11-20/briefs/bot-catalogo-libre.md`.
+
+## D-031 — Hold explicitly chosen realistic quality
+- **Date:** 2026-11-20 · **Status:** Implemented locally; integration pending
+- **Context:** The viewer counted shader/compositor initialization in its two-consecutive-frames-above-1500-ms fallback; screenshots and a user's reactivation could immediately lose realistic effects.
+- **Decision:** Exclude the first two frames and 10 seconds, restarting warmup for compositor/room preparation. Keep automatic fallback afterward; an explicit user choice or `realisticCapture=1` holds quality for the page session. Capture does not persist preferences; GPU/render errors still fall back. Capture callers wait for ready and an increased frame number after changing views.
+- **Alternatives:** Disable fallback globally — loses automatic protection; increase the threshold only — still ignores user intent; fixed screenshot delays — cannot prove the completed frame's quality.
+- **Consequences:** Additive optional modoGrafico options, no scene migration. Local `9b4f66ec1`; external script patch and integration remain P-351. Rollback by reverting the task commit and omitting the capture option.
+- **Source:** [day log](2026-11/W4/2026-11-20.md), session `01a1fbbf`; delegation D-20261120-202905-0c8d; `/home/david/dev/pictures-infra/taller-2026-11-20/visor-realista/REPORT.md`.
+
+## D-032 — Add hanging props without migrating old scene ids
+- **Date:** 2026-11-20 · **Status:** Implemented locally; integration pending
+- **Decision:** Add `encaje_colgante` and `velo_telarana`; extend bunting with optional rectangle/illustration fields while preserving triangular defaults. Store existing supported solids/options, without a scene schema change. Close this focused pass after brief items 1–2 under its explicit partial-delivery allowance.
+- **Alternatives:** Repurpose old table lace/radial gauze — rejected to preserve saved scenes; combine all remaining fixes into this pass — deferred to P-352.
+- **Consequences:** Local `bed439ac9`, 76/76 affected tests and visual evidence; new catalogue ids require this revision on readers. Integrate registration and geometry together; rollback by reverting before release. Brief items 3–5 remain pending.
+- **Source:** Session `01a1fc28`, delegation D-20261120-223145-4db6; `/home/david/dev/pictures-infra/taller-2026-11-20/escena-utileria-2/REPORT.md`.
+
+## D-033 — Add panel artwork and lettering without changing existing defaults
+- **Date:** 2026-11-20 · **Status:** Implemented locally; integration pending
+- **Decision:** Optional version-1 generic panel illustrations, brush/vector-symbol lettering, signed curved rules and cardinal-edge backlight; keep old ids, plain panels, straight rules and full halos. Register the bundled licensed TTF before librsvg initializes fonts.
+- **Alternatives:** Remote images or system-installed fonts — rejected for the brief’s offline artwork requirement and reproducible captures.
+- **Consequences:** Local `dee3a6148`; retain the TTF in runtime packaging and compose shared options/tools with the props branch. Roll back the commit before release; P-353 tracks integration and the reproduced baseline wall test.
+- **Source:** Session `01a1fc28`, delegation D-20261120-223144-7d00; `pictures-infra/taller-2026-11-20/escena-panel-texto/REPORT.md`.
+
+## D-034 — Pictures image generation uses only FLUX (no Gemini/Antigravity image)
+- **Date:** 2026-11-21 · **Status:** Implemented and deployed (owner, session d941ed80); ADR 0025, commits cf0c1e636 + 6a401e3ad
+- **Decision:** Every Pictures image generation (WhatsApp bot sketch and web event sketch) goes through FLUX (fal) only. Gemini `gemini-3.1-flash-image` and the Antigravity image service are removed from the image chains. Gemini text stays, with the existing Claude fallback. Trigger: Gemini prepayment credits depleted since 2026-11-20 ~17:00Z (HTTP 402) and the owner cannot recharge now.
+- **Alternatives:** Recharge Gemini — not possible now; keep Gemini as fallback — rejected by the owner.
+- **Consequences:** Supersedes the image-provider parts of ADR 0009 (place photo = Nano Banana, no FLUX fallback) and the fallback chains of ADR 0008/0012 and the bot's Gemini-only sketch. Needs FLUX paths for image-conditioned cases (sketch + room photo, client reference photo) and `FAL_KEY` in the bot container. Watch fal balance (it ran out once on 2026-11-11).
+- **Source:** Session `d941ed80`; diagnosis in 2026-11-21 log.
+
+## D-035 — Exposed balloon knots are forbidden system-wide and rejected idempotently (Pictures)
+- **Date:** 2026-11-21 · **Status:** Implemented and deployed (owner, session `41d91a73`); main f6e524f80
+- **Decision:** A balloon whose knot is in the air (not touching a balloon/solid/tube/pole, not tied to another knot within 4 cm, not facing its own structure, not against the back/side wall or ceiling) is rejected on every save path (MCP `rechazoDeEscena`, app-agent gate `nudos-compuerta-agente.ts`, manual templates), as a pure deterministic judgement; generators turn necks (bodies unmoved). The floor is not support; scenes saved before the rule keep knots they already had at the same place; MCP tool `amarrar_nudos` repairs saved scenes by turning necks only.
+- **Alternatives:** Hide the knot in the renderer — rejected by the owner (rejection, not cosmetics); a general "allow" flag — rejected.
+- **Consequences:** `armar_globos` with an explicit tilt that leaves a knot hanging is rejected; lone balloons on the floor need a pedestal/weight/ribbon; ~73 library ideas still open (generators), tracked in `amares-ideas.test.ts`. Ran `amarrar_nudos` on the owner's 14 recreation projects (258 knots, 9 projects).
+- **Source:** Session `41d91a73`; briefs `pictures-infra/taller-2026-11-20/briefs/NUDOS-*.md`.
+
+## D-036 — Task worktrees are deleted hot once merged (Pictures orchestration)
+- **Date:** 2026-11-21 · **Status:** Implemented (owner request, session `41d91a73`)
+- **Decision:** Task worktrees are created with `pictures-infra/crear-worktree-tarea.sh` (marked) and removed with their branch by `limpiar-worktrees.sh` (user timer, every 3 min) only when clean, merged into `origin/main`, with no process inside and ≥10 min idle.
+- **Alternatives:** Manual cleanup — failed: ~11 reflinked `node_modules` filled btrfs metadata (ENOSPC with 46 GB free).
+- **Consequences:** Integrate and push to `main` promptly; "N commits unmerged" worktrees are pending review work.
+- **Source:** Session `41d91a73`.
+
+## D-037 — Balloon knots are modelled as groups tied to a parent structure (Pictures)
+- **Date:** 2026-11-22 · **Status:** Agreed with the owner, not implemented (session `41d91a73`); plan in `pictures-infra/recreaciones-2026-11-20/PROMPT-SEGUIMIENTO-2026-11-22-estructuras.md`
+- **Decision:** Every balloon lives in a group (a single balloon is a group of one) whose knots are tied at one common anchor point covered by its own bodies; every group is a child of a structure (spine of an organic piece, axis of a column/braid, module origin, ribbon+weight, tube/frame, wall/ceiling, a larger group), and the chain must reach something fixed. Groups are placed by position on the structure, with a magnet: within a tolerance (proposed: one diameter of the largest balloon) the group links automatically and says so; beyond it, or when ambiguous, the call is rejected. Old saved scenes stay editable by balloon identity.
+- **Alternatives:** "knot touches a balloon" (v1) and "knot hidden from the camera" (v2) — both proxies, rejected by the owner: hiding a knot is not tying it. Silent auto-fix on save — rejected.
+- **Consequences:** Supersedes D-035's detector criterion (the invariant stays). v2 (`nudos-visibles.ts`, commit 8af16d50c in pilot, not on main) remains only as a visual regression measure. Needs: audit of all generator families, a data model, placement tools by position, generator rework (organic first), new repair tool.
+- **Source:** Session `41d91a73`, conversation of 2026-11-22.
+
+## D-038 — The bot and the assistant must never dead-end: recommend the closest alternative (Pictures)
+- **Date:** 2026-11-22 · **Status:** Requirement from the owner, not implemented (session `41d91a73`)
+- **Decision:** When a requested balloon, colour, format, pack or pool piece does not exist, the WhatsApp bot and the app assistant must propose up to three closest alternatives (same colour/finish first, nearest format and pack) and keep the conversation going; if infrastructure fails (embeddings, AI, FLUX) they say so honestly and degrade to lexical search instead of blaming the catalogue.
+- **Alternatives:** Keep "No encontré ese globo" + "dime otro" — rejected by the owner.
+- **Consequences:** New shared module `sugerir-cercano`; rework of compra.ts:183, boceto/textos.ts and the pool search; conversational regression cases from real chats (anonymised). Plan: §9 of the 2026-11-22 follow-up prompt.
+- **Source:** Session `41d91a73`, owner message of 2026-11-22.
+
+## D-039 — Answers to the structure-model and conversation-quality questions (Pictures, 2026-11-22)
+- **Date:** 2026-11-22 · **Status:** Decided by the owner (session `41d91a73`)
+- **Decision:** Magnet tolerance = 1 diameter of the largest balloon of the group (D-037). Garland parent depends on the photo (panel frame or own base on the floor). Pre-rule saved scenes stay editable (exception by balloon identity). The 200-adjustments cap is solved with groups, not by raising the contract. Deploying line A requires the owner's OK. Bot: always offer at least one alternative, never "nothing similar" (D-038). Feliz Ano = R-24 printed. Bot basic gold stays 870 Silk Dorado. Credential rotation (P-360) is on hold. Branches r10-nudos2-* deleted; the 9 test copies stay until he says.
+- **Alternatives:** see the question round in the session; all recommended options were accepted except the bot fallback, where the owner removed the "nothing similar" case entirely.
+- **Consequences:** The 2026-11-22 follow-up prompt records them in section 7 so the next session does not ask again.
+- **Source:** Session `41d91a73`, AskUserQuestion rounds of 2026-11-22.
+
+## D-040 — The Taller magnet ties a dropped piece by the visible gap (Pictures)
+- **Date:** 2026-11-22 · **Status:** Implemented in pilot d0c9d0a1c, not deployed (session `263d4c62`)
+- **Decision:** On manual drop in the Taller, a piece within 1 diameter of the largest balloon of its group from a structure is tied to it as a child (`sobre`, lossless `convertirLibreASobre`) with a one-line notice, undoable with Ctrl+Z. The distance is the visible gap between balloon bodies (or the solid's surface), not anchor→axis. Modules and library decorations are tied even when they already stand on the floor; big self-standing structures only when held by nothing. Two candidates within 1 cm → no tie, the notice names both.
+- **Alternatives:** Anchor→axis distance (first version) — a trio touching a column measured 45 cm and never tied; magnet only for pieces held by nothing — a trio standing on the floor was ignored ("no pasa nada").
+- **Consequences:** Keyboard moves, multiselect and a real tie chooser are still missing (line C).
+- **Source:** Session `263d4c62`; owner testing in 3030.
+
+## D-041 — Pictures must try to predict the user (line C) (Pictures)
+- **Date:** 2026-11-22 · **Status:** Requirement from the owner, planned (session `263d4c62`); plan in `pictures-infra/recreaciones-2026-11-20/PROMPT-SEGUIMIENTO-2026-11-22-noche.md` §3
+- **Decision:** For every gesture or request (Taller, agent/MCP, WhatsApp bot) the system infers the most likely intent with sensible defaults and acts saying what it did (undoable), or asks with ≤3 buttons; every refusal carries the concrete fix as a one-tap action; no gesture ends in silence.
+- **Alternatives:** Rules that only reject at save time — rejected by the owner after the trio-next-to-a-column test.
+- **Consequences:** Packages C1 (audit of silences/dead ends), C2 Taller, C3 agent/MCP, C4 bot.
+- **Source:** Session `263d4c62`, owner message of 2026-11-22.
+
+## D-042 — The orchestrator's account runs agents; Opus for large packages; terra only for narrow tasks (Pictures orchestration)
+- **Date:** 2026-11-22 · **Status:** In force (owner, session `263d4c62`)
+- **Decision:** claude-luis also runs delegations (launch cap 90 % of 5 h, pause at 96 %) and its weekly quota is spent before reset; Opus high is used for L packages; codex runs `gpt-6.1-terra --effort high` and only gets narrow, closed tasks (one function, a 1–3 file fix, test updates, a measuring script).
+- **Alternatives:** "claude-luis only orchestrates" and terra medium for packages — terra gave up in 1–4 min on 11 broad tasks.
+- **Consequences:** `repartir-agentes.py` no longer excludes claude-luis; durable watcher `pictures-infra/vigilar-delegaciones.py`.
+- **Source:** Session `263d4c62`.
+
+## D-043 — The test pause is lifted; milestone M1 no longer stops the work (Pictures orchestration)
+- **Date:** 2026-11-22 · **Status:** In force (owner, 19:00)
+- **Decision:** The owner said «ignora las pruebas, continúa normalmente con todo»: agents and integration resume on every line (A: F5 organic/planos, F6 reatar; C: audit, Taller, bot). When M1 is reached the owner still gets the exact list of checks in 3030 and what to expect, but the work does not pause for it.
+- **Alternatives:** Pause everything at M1 until the owner tests (the 14:52 rule) — superseded by this message.
+- **Consequences:** Packages relaunched with explicit state (`delegate resume` re-runs the task text blindly); line C started in parallel (C1, C2, C4; C3 after C1).
+- **Source:** Owner message, session of 2026-11-22 evening.
+
+## D-044 — A garland between two supports: parent = first support, second support declared in `amarres` (Pictures)
+- **Date:** 2026-11-22 · **Status:** Decided by the orchestrator (owner away, asked not to be asked; follows the model of D-037)
+- **Decision:** `guirnalda_entre` creates the garland `sobre` support A (its `padreId`, near end) and writes, for the groups of the far end, an `amarres` entry whose `padre.nodo` is support B. A `padre.nodo` other than the piece itself or its `padreId` is valid only as a declared second support: B must exist, must not be a descendant of the garland (no cycles) and its own chain must reach something fixed. Removing or moving B so the far end no longer reaches it gives E9/E8 like any parent. One `padreId` per node stays (no schema change to `Colocacion`).
+- **Alternatives:** a second `padreId` field (schema change for every node); `libre` with no references (today's behaviour, breaks the chain rule); a hidden carrier node joining A and B (extra node the user never asked for).
+- **Consequences:** package `f5-entre` (validator accepts the declared second support; `quitarNodoConGuardas` lists garlands hanging from B; `guirnalda_entre` writes both).
+- **Source:** Open question from F4a (15:19); owner instruction at 19:45 «no podrá responder ninguna pregunta».
+
+## D-045 — The old-scene exception identifies a balloon by piece, index and format, not colour (Pictures)
+- **Date:** 2026-11-22 · **Status:** Decided by the orchestrator (owner away), from the owner's closed decision «escenas guardadas antes de la regla siguen editables; nadie pierde acceso a su trabajo»
+- **Decision:** The identity of an inherited finding is `(node id, balloon index, formatoId)`. Recolouring an old piece keeps its exception; adding balloons, changing a balloon's format or duplicating the piece still produce new findings that are refused. Commit 74432a2ea.
+- **Alternatives:** `(node, index, formatoId, colour code)` as designed in ESTRUCTURAS-MODELO.md §4 — it made recolouring an old garland a «new» orphan and blocked an ordinary edit.
+- **Consequences:** ESTRUCTURAS-MODELO.md §4 annotated; tests `guirnalda-identidad-heredada.test.ts`.
+- **Source:** Follow-up of f5-entre (22:41), owner instruction at 19:45 «no podrá responder ninguna pregunta».
+
+## D-046 — A knot tied on a hidden frame counts as tied even when the v2 visibility measure sees it (Pictures)
+- **Date:** 2026-11-22 · **Status:** Decided by the orchestrator (owner away), following D-037 («no importa que el nudo se vea o no: importa que esté amarrado»)
+- **Decision:** Generators that tie groups on a real inner frame (volumes: trees, spheres, cones) or at the axis (ceiling mesh, braid clusters, piles) are accepted even when the old v2 visibility measure (`nudos-visibles.ts`) reports more knots «in the air» than the old neck-hiding pass did. The library sweep lists such ideas with an explicit reason (`marco-volumen`) instead of hiding the knots again. Real visual defects seen from the front are handled in the 3D-engine improvement pass with renders.
+- **Alternatives:** keep the neck-hiding pass for these families (forbidden by the owner); block the package until v2 does not get worse.
+- **Consequences:** 4 ideas joined the list (ece1164c3); `nudos-esferas-achatadas` pins measured v2 instead of 0.
+- **Source:** f5-volumenes (055c8575b, f6b6fabc4), f5-techo and f5-hijas precedents.
+
+## D-048 — Explicit group controls and catalog references in Detalle extremo
+- **Date:** 2026-11-23 · **Status:** Accepted
+- **Context:** Owner rejected the floating toolbar and hidden controls during live manual testing.
+- **Decision:** Show all simple group tools together in a fixed inspector without submenus. Size means catalog reference (R-5, R-9, R-12, etc.), not centimetres; module type can change between pair, trio, quartet, quintet and sextet. Keep color, rotation and deletion visible.
+- **Consequences:** Supersedes intermediate context-menu-only and icon-rail UI choices. Hot implementation remains uncommitted and awaits owner validation; automated checks remain deferred at owner's request.
+- **Source:** session 01a208f3, 2026-11/W5/2026-11-23.md; supplements D-047.
+
+## D-049 — Align the balloons within every generated quartet
+- **Date:** 2026-11-23 · **Status:** Accepted
+- **Context:** Owner clarified that the four balloons within a single quartet were vertically misaligned and requested a correction throughout the system.
+- **Decision:** Remove the alternating ±0.12-radian elevation from the shared quartet definition and its braid/wall overrides. Both crossed pairs remain level; consumers inherit the common geometry.
+- **Consequences:** Generated module, pile, column, arch and braided-wall geometry changes, potentially including anchors. Existing manual sculptures remain explicit saved geometry; no automatic migration or production deployment. Manual acceptance and later regression verification remain pending.
+- **Source:** session 01a208f3, 2026-11/W5/2026-11-23.md.
+
+## D-056 — The AI never counts rings; the ring detector counts classic photos
+- **Date:** 2026-11-24 · **Status:** Accepted
+- **Context:** Owner ruling after measuring Haiku's ring counts: guesses (evenly spaced points, 15 % under on average, 3 of 20 photos with no piece) marked «seguro», so wrong totals looked exact.
+- **Decision:** The vision call returns only `tipo`, `box_2d`, `completa`. For photos made only of classic columns/arches the total always comes from the ring detector (~5 % band, never exact); with no detector answer, or for other photos, the statistical count stands. The service counts whenever a champion model exists (no `activo.json` gate).
+- **Consequences:** `activo.json` / `usar_anillos_en_clasicos` no longer gate anything (benchmark runner and report need adjusting); promoting a champion now directly changes production classic counts; production build5 service needs the patch in RESULT-I.build5.patch. Not deployed.
+- **Source:** session 61640d72, 2026-11/W5/2026-11-24.md; supersedes the ring-reading part of D-055.
+
+## D-057 — Our own classifier decides «classic»; the AI never decides the counting path
+- **Date:** 2026-11-25 · **Status:** Accepted
+- **Context:** Owner ruling: a classic column/arch photo must never fall to the statistical count. In production 2 of 10 measured classic photos were not called classic by the one AI call, and 2 more waited behind CountGD past the web's 60 s deadline and got the colour read alone (88 → 44, 72 → 26).
+- **Decision:** The conteo service runs our YOLO classifier (`clasica-20261125-0033`, letterboxed photo + mirror, threshold 0.065 chosen at 10:1 cost) and answers `clasica: {p, umbral, version}`; the web treats a photo as classic iff `p ≥ umbral`. The AI call stays only to name the piece and mark organic decorations. Service uses separate locks; classic photos with rings skip CountGD. Colour-only fallback keeps ±30 %.
+- **Consequences:** 0 classic misses on val 289 / test 376 / exam 150 / production 39; 7–9 % of non-classic photos go to the ring detector. Deploy order web → service (strict schema). Model published on advin; service/web not deployed (branch `feat/clasificador`, `RESULT-J.build5.patch`).
+- **Source:** session 900ba5e2, 2026-11/W5/2026-11-24.md and 2026-11-25.md; `pictures-infra/conteo/diario/RESULT-J.md`; extends D-056.
+
+
+## D-058 — Taller full-decoration turns use the shared assembler
+- **Date:** 2026-11-25 · **Status:** Accepted (owner task P3).
+- **Decision:** Default-ON direct path before the tool loop, one model planner call maximum with shared rules fallback; rules mode costs zero tokens. Carry lightweight v1 plan/recipe/seed state and scene fingerprint; validate the full plan on the server. Manual/selected/photo/refine/specific-piece/question turns retain the tool loop; flag OFF restores existing behavior.
+- **Evidence:** local commit `271637e24`, repository ADR `0027-taller-direct-assembly.md`, 101 tests and protected production build pass; twelve read-only local-route benchmark requests use zero calls/tokens.
+- **Source:** session `01a215fb`; Pictures daily log and `pictures-infra/desde-cero-2026-11-25/banco-taller/ronda-verificada/`.
+
+## D-059 — Purple palette invariant recognises the resolved code
+- **Date:** 2026-11-26 · **Status:** Accepted for local K3 benchmark.
+- **Decision:** A `morado` request resolves to Fashion Violeta 051 and the invariant accepts that exact code despite the inverse vocabulary's `violeta` label. Unrequested lila, a child of morado in the vocabulary, is accepted only as an accent at or below 30% of balloons.
+- **Evidence:** `feat/dc-paleta` commit `7446d9ba6`, k3a/k3b sheets and focused regression; scene-wide recolouring and finish limits remain pending P-379.
+- **Source:** session `01a21655`, `pictures-infra/desde-cero-2026-11-25/resultados/K3-resumen.md`.
+
+## D-060 — WhatsApp: cart helper first, counter paused by flag
+- **Date:** 2026-11-26 · **Status:** Accepted and deployed (owner request, REQ-001).
+- **Decision:** `WHATSAPP_CONTADOR_HABILITADO` (default off) hides the counter everywhere; «Ayúdame con mi carrito» reuses the existing shopping flow and adds a tone card (up to five tones, state keeps five candidates), the product photo on choice and «no sé cuántos» handling. The earlier rule «colour-only = 1 pack by default, nothing asked twice» is kept.
+- **Evidence:** commit `933f0210a` on `feat/bot-asistente-carrito`, fast-forwarded into origin/main on 2026-11-26; service tests 431 pass, 6 failures identical to a clean main checkout; deployed to `advin` as `pictures-telegram-bot:933f0210a`, previous `3b54ff82a`, env backup `whatsapp.env.bak-20261126-carrito`; invalid signature answers 401, no errors in logs. ADR `0028-whatsapp-cart-helper-counter-off.md`.
+- **Source:** session `6506217b`.
+
+- 2026-11-27 · F3c: thick garlands get a second layer of Detalle-style child clusters (`capa: 2`, two layers max because a child never hosts another); semi-arch default path is one soft ellipse ending at the crest, only for semi-arches (arches keep the pinned two-halves packing).
+
+- 2026-11-27 · Session 01a21ea2: Pictures D-139 / ADR 0030 authorizes capability-protected architecture publication at the owner-selected `/diagrma` path on Perseo and Netlify. Canonical decision: `../pictures/DECISIONS.md` (D-139). Store only the SHA-256 verifier in main; plaintext URL remains in private configuration. No migrations or AI training were implemented.
+
+- 2026-11-29 · F7-M2 (session 0da1b42e): the automatic floor skirt of the organic armature is replaced by a decorator foot (plate hidden inside the foot's own mass); the old ring stays reachable as `soportePropio.pie: "falda"`. Narrow feet are honoured; wide-foot big sizes are capped at 0.7 x foot width.
+
+## 2026-11-29 · noche-flux round 2 (photo of the place)
+- Repaint-lock threshold stays 55: at 30 it made a rearranged column pale and marbled; the "bronze" column was the ordered colour 568 "Dorado Rosa". Per-piece colour judging kept. Pieces that cannot be rebuilt may shrink up to 60 % to stand on visible floor. See ADR 0036 "Round 2".

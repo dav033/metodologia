@@ -1,0 +1,15 @@
+{
+ "kind": "diagram",
+ "type": "architecture",
+ "name": "server",
+ "title": "Pictures \u00b7 Servidor",
+ "ir_sha256": "cc6625932122991cd6bc417196ca6bc363ae07e958fca56b3c8aa58e980ece4e",
+ "html_sha256": "b4bba87e5260edc0324dd6d927e5988e59fb66680b810b4ad52503dda3ebbcb2",
+ "renderer": {
+  "name": "archify",
+  "version": "3.1.0",
+  "commit": "c21c31ffb879668900c5487ea24993bf45d89b15",
+  "tree_sha256": "80a3d5b793902bf31ff4d236501c1eacf151e0cbd6231bd8799edb2c033adbc0"
+ },
+ "generated_at": "2026-11-27T10:56:10-0500"
+}

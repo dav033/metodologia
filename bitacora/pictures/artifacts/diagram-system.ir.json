@@ -1,0 +1,654 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Pictures · Arquitectura técnica e infraestructura",
+    "subtitle": "Actual verificado en VPS · Perseo documentado · migración a backend modular y pagos por entorno pendientes. Clic en cada área para explorar.",
+    "locale": "es",
+    "output": "technical.html",
+    "animation": "none",
+    "viewBox": [
+      1684,
+      860
+    ],
+    "views": [
+      {
+        "id": "all",
+        "label": "Mapa actual",
+        "focus": [
+          "web",
+          "whatsapp",
+          "journey",
+          "motor",
+          "iis",
+          "next-perseo",
+          "api",
+          "bot",
+          "mcp",
+          "worker",
+          "count",
+          "boxes",
+          "voice",
+          "pg",
+          "s3",
+          "thumbs",
+          "gemini",
+          "fal",
+          "meta",
+          "shop",
+          "supabase"
+        ]
+      },
+      {
+        "id": "runtime",
+        "label": "Aplicación y canales",
+        "focus": [
+          "api",
+          "bot"
+        ]
+      },
+      {
+        "id": "data",
+        "label": "Datos y archivos",
+        "focus": [
+          "pg",
+          "s3",
+          "thumbs",
+          "supabase"
+        ]
+      },
+      {
+        "id": "ai",
+        "label": "IA y dependencias",
+        "focus": [
+          "count",
+          "boxes",
+          "api",
+          "gemini",
+          "fal"
+        ]
+      },
+      {
+        "id": "hosts",
+        "label": "Hosts y red",
+        "focus": [
+          "iis",
+          "next-perseo"
+        ]
+      }
+    ]
+  },
+  "components": [
+    {
+      "id": "web",
+      "type": "frontend",
+      "icon": "frontend",
+      "label": "Panel web",
+      "sublabel": "Navegador · interfaz del usuario",
+      "pos": [
+        46.0,
+        67.2
+      ],
+      "size": [
+        257.6,
+        56.00000000000001
+      ]
+    },
+    {
+      "id": "whatsapp",
+      "type": "frontend",
+      "icon": "messagebus",
+      "label": "WhatsApp",
+      "sublabel": "Canal de chat · opciones limitadas",
+      "pos": [
+        340.40000000000003,
+        67.2
+      ],
+      "size": [
+        257.6,
+        56.00000000000001
+      ]
+    },
+    {
+      "id": "journey",
+      "type": "frontend",
+      "icon": "flag",
+      "label": "Customer journey",
+      "sublabel": "Experiencia compartida entre canales",
+      "pos": [
+        46.0,
+        168.00000000000003
+      ],
+      "size": [
+        257.6,
+        56.00000000000001
+      ]
+    },
+    {
+      "id": "motor",
+      "type": "frontend",
+      "icon": "backend",
+      "label": "Motor 3D",
+      "sublabel": "Colores · tamaño · distribución",
+      "pos": [
+        340.40000000000003,
+        168.00000000000003
+      ],
+      "size": [
+        257.6,
+        56.00000000000001
+      ]
+    },
+    {
+      "id": "iis",
+      "type": "cloud",
+      "icon": "security",
+      "label": "IIS · Perseo",
+      "sublabel": "HTTPS corporativo · proxy inverso",
+      "pos": [
+        690.0,
+        67.2
+      ],
+      "size": [
+        257.6,
+        56.00000000000001
+      ]
+    },
+    {
+      "id": "next-perseo",
+      "type": "backend",
+      "icon": "backend",
+      "label": "Next.js · Perseo",
+      "sublabel": "Node · web y API todavía juntas",
+      "pos": [
+        984.4000000000001,
+        67.2
+      ],
+      "size": [
+        257.6,
+        56.00000000000001
+      ]
+    },
+    {
+      "id": "api",
+      "type": "backend",
+      "icon": "backend",
+      "label": "FastAPI · Python",
+      "sublabel": "ai-api · Uvicorn :8000",
+      "pos": [
+        634.8000000000001,
+        324.8
+      ],
+      "size": [
+        257.6,
+        56.00000000000001
+      ]
+    },
+    {
+      "id": "bot",
+      "type": "backend",
+      "icon": "messagebus",
+      "label": "Módulo WhatsApp",
+      "sublabel": "Dentro de FastAPI · objetivo acordado",
+      "pos": [
+        929.2,
+        324.8
+      ],
+      "size": [
+        257.6,
+        56.00000000000001
+      ]
+    },
+    {
+      "id": "mcp",
+      "type": "backend",
+      "icon": "backend",
+      "label": "MCP del producto",
+      "sublabel": "Actual separado · integración futura",
+      "pos": [
+        46.0,
+        459.20000000000005
+      ],
+      "size": [
+        257.6,
+        56.00000000000001
+      ]
+    },
+    {
+      "id": "worker",
+      "type": "backend",
+      "icon": "clock",
+      "label": "Previews de paletas",
+      "sublabel": "Captura 3D · segundo plano",
+      "pos": [
+        340.40000000000003,
+        459.20000000000005
+      ],
+      "size": [
+        257.6,
+        56.00000000000001
+      ]
+    },
+    {
+      "id": "count",
+      "type": "backend",
+      "icon": "active",
+      "label": "Estimación de cantidades",
+      "sublabel": "Modelos y reglas · inferencia CPU",
+      "pos": [
+        46.0,
+        593.6
+      ],
+      "size": [
+        257.6,
+        56.00000000000001
+      ]
+    },
+    {
+      "id": "boxes",
+      "type": "backend",
+      "icon": "active",
+      "label": "Detección de globos",
+      "sublabel": "Posiciones y cajas · inferencia CPU",
+      "pos": [
+        340.40000000000003,
+        593.6
+      ],
+      "size": [
+        257.6,
+        56.00000000000001
+      ]
+    },
+    {
+      "id": "voice",
+      "type": "backend",
+      "icon": "messagebus",
+      "label": "Transcripción de voz",
+      "sublabel": "Servicio CPU · :8000",
+      "pos": [
+        634.8000000000001,
+        593.6
+      ],
+      "size": [
+        257.6,
+        56.00000000000001
+      ]
+    },
+    {
+      "id": "pg",
+      "type": "database",
+      "icon": "database",
+      "label": "PostgreSQL + pgvector",
+      "sublabel": "req021-db · datos relacionales",
+      "pos": [
+        46.0,
+        728.0000000000001
+      ],
+      "size": [
+        257.6,
+        56.00000000000001
+      ]
+    },
+    {
+      "id": "s3",
+      "type": "database",
+      "icon": "database",
+      "label": "Garage · objetos S3",
+      "sublabel": "Imágenes y archivos · :3900",
+      "pos": [
+        340.40000000000003,
+        728.0000000000001
+      ],
+      "size": [
+        257.6,
+        56.00000000000001
+      ]
+    },
+    {
+      "id": "thumbs",
+      "type": "database",
+      "icon": "database",
+      "label": "Miniaturas estáticas",
+      "sublabel": "Nginx · archivos persistentes",
+      "pos": [
+        634.8000000000001,
+        728.0000000000001
+      ],
+      "size": [
+        257.6,
+        56.00000000000001
+      ]
+    },
+    {
+      "id": "gemini",
+      "type": "external",
+      "icon": "external",
+      "label": "Gemini",
+      "sublabel": "Texto · visión · embeddings",
+      "pos": [
+        1352.4,
+        67.2
+      ],
+      "size": [
+        257.6,
+        56.00000000000001
+      ]
+    },
+    {
+      "id": "fal",
+      "type": "external",
+      "icon": "external",
+      "label": "fal.ai · FLUX",
+      "sublabel": "Generación de imágenes",
+      "pos": [
+        1352.4,
+        224.00000000000003
+      ],
+      "size": [
+        257.6,
+        56.00000000000001
+      ]
+    },
+    {
+      "id": "meta",
+      "type": "external",
+      "icon": "external",
+      "label": "Meta Cloud API",
+      "sublabel": "Mensajes de WhatsApp",
+      "pos": [
+        1352.4,
+        380.8
+      ],
+      "size": [
+        257.6,
+        56.00000000000001
+      ]
+    },
+    {
+      "id": "shop",
+      "type": "external",
+      "icon": "external",
+      "label": "Tienda / Shopify",
+      "sublabel": "Catálogo y enlaces de carrito",
+      "pos": [
+        1352.4,
+        537.6
+      ],
+      "size": [
+        257.6,
+        56.00000000000001
+      ]
+    },
+    {
+      "id": "supabase",
+      "type": "external",
+      "icon": "external",
+      "label": "Supabase · asesor",
+      "sublabel": "PostgreSQL externo · pooler",
+      "pos": [
+        1352.4,
+        694.4000000000001
+      ],
+      "size": [
+        257.6,
+        56.00000000000001
+      ]
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "Frontend",
+      "wraps": [
+        "web",
+        "whatsapp",
+        "journey",
+        "motor"
+      ],
+      "pad": 15.0
+    },
+    {
+      "kind": "region",
+      "label": "Perseo · documentado",
+      "wraps": [
+        "iis",
+        "next-perseo"
+      ],
+      "pad": 15.0
+    },
+    {
+      "kind": "region",
+      "label": "VPS · verificado",
+      "wraps": [
+        "api",
+        "bot",
+        "mcp",
+        "worker",
+        "count",
+        "boxes",
+        "voice",
+        "pg",
+        "s3",
+        "thumbs"
+      ],
+      "pad": 27.0
+    },
+    {
+      "kind": "region",
+      "label": "FastAPI · API y módulo WhatsApp (objetivo)",
+      "wraps": [
+        "api",
+        "bot"
+      ],
+      "pad": 15.0
+    },
+    {
+      "kind": "region",
+      "label": "MCP y previsualizaciones",
+      "wraps": [
+        "mcp",
+        "worker"
+      ],
+      "pad": 15.0
+    },
+    {
+      "kind": "region",
+      "label": "IA local · modelos entrenados por el equipo",
+      "wraps": [
+        "count",
+        "boxes"
+      ],
+      "pad": 9.0
+    },
+    {
+      "kind": "region",
+      "label": "Procesamiento de voz",
+      "wraps": [
+        "voice"
+      ],
+      "pad": 9.0
+    },
+    {
+      "kind": "region",
+      "label": "Persistencia local",
+      "wraps": [
+        "pg",
+        "s3",
+        "thumbs"
+      ],
+      "pad": 15.0
+    },
+    {
+      "kind": "region",
+      "label": "Dependencias externas",
+      "wraps": [
+        "gemini",
+        "fal",
+        "meta",
+        "shop",
+        "supabase"
+      ],
+      "pad": 15.0
+    }
+  ],
+  "connections": [
+    {
+      "from": "web",
+      "to": "iis",
+      "label": "HTTPS · documentado",
+      "variant": "dashed",
+      "labelAt": [
+        634.8000000000001,
+        50.400000000000006
+      ]
+    },
+    {
+      "from": "iis",
+      "to": "next-perseo",
+      "label": "Proxy :3011",
+      "labelAt": [
+        947.6,
+        142.8
+      ]
+    },
+    {
+      "from": "whatsapp",
+      "to": "meta",
+      "label": "Canal Meta",
+      "labelAt": [
+        1039.6000000000001,
+        30.800000000000004
+      ]
+    },
+    {
+      "from": "meta",
+      "to": "bot",
+      "label": "Webhook a FastAPI",
+      "labelAt": [
+        1306.4,
+        364.00000000000006
+      ],
+      "variant": "dashed"
+    },
+    {
+      "from": "journey",
+      "to": "motor",
+      "label": "Controles limitados",
+      "labelAt": [
+        322.0,
+        246.40000000000003
+      ]
+    },
+    {
+      "from": "web",
+      "to": "journey",
+      "label": "Recorrido",
+      "labelAt": [
+        174.8,
+        145.60000000000002
+      ]
+    },
+    {
+      "from": "web",
+      "to": "motor",
+      "label": "Editor completo",
+      "labelAt": [
+        460.0,
+        145.60000000000002
+      ]
+    },
+    {
+      "from": "bot",
+      "to": "api",
+      "label": "Casos de uso compartidos",
+      "labelAt": [
+        920.0,
+        408.8
+      ],
+      "variant": "dashed"
+    },
+    {
+      "from": "api",
+      "to": "pg",
+      "label": "Datos y catálogo",
+      "labelAt": [
+        1076.4,
+        823.2
+      ]
+    },
+    {
+      "from": "worker",
+      "to": "s3",
+      "label": "Previews",
+      "labelAt": [
+        404.8,
+        803.6
+      ]
+    },
+    {
+      "from": "mcp",
+      "to": "pg",
+      "label": "Escenas y catálogo",
+      "labelAt": [
+        174.8,
+        683.2
+      ]
+    },
+    {
+      "from": "api",
+      "to": "gemini",
+      "label": "Llamadas IA",
+      "labelAt": [
+        1288.0,
+        184.8
+      ]
+    },
+    {
+      "from": "bot",
+      "to": "count",
+      "label": "Conteo",
+      "labelAt": [
+        644.0,
+        274.40000000000003
+      ]
+    },
+    {
+      "from": "bot",
+      "to": "voice",
+      "label": "Audio",
+      "labelAt": [
+        782.0,
+        565.6
+      ]
+    }
+  ],
+  "cards": [
+    {
+      "dot": "emerald",
+      "title": "Evidencia del estado actual",
+      "items": [
+        "VPS: contenedores, límites configurados, redes, montajes y rutas de Caddy inspeccionados por SSH, solo lectura.",
+        "Perseo: ADR y workflow revisados; host y versión desplegada no verificados en vivo. Las conexiones discontinuas quedan por confirmar."
+      ]
+    },
+    {
+      "dot": "violet",
+      "title": "Qué cambia en la arquitectura objetivo",
+      "items": [
+        "D-136 / ADR 0029: WhatsApp será un módulo dentro de FastAPI. El proceso Node se retirará tras migrar y validar el canal; aún no ejecutado.",
+        "La lógica de servidor migrable que sigue en Next.js pasará al backend modular. No se presenta como trabajo terminado.",
+        "Análisis y generación irán en una capa de IA. Un mismo frontend cambiará catálogo y lógica de pagos según el entorno.",
+        "La delegación por límites Netlify/Vercel queda prevista para eliminarse (P-381), no es una necesidad objetivo."
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "Implicaciones operativas",
+      "items": [
+        "Varios procesos y datos comparten un VPS: es un dominio de fallo compartido. Los límites de contenedor no son mediciones de consumo ni presupuesto de capacidad.",
+        "Hay persistencia local, objetos S3 y PostgreSQL externo; hace falta verificar backups y restauración de cada uno.",
+        "No se probaron carga, compras, mensajes, modelos de pago ni transacciones de producción."
+      ]
+    }
+  ]
+}

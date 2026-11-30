@@ -1,0 +1,619 @@
+{
+  "schemaVersion": 1,
+  "id": "T9",
+  "repoPath": "/home/david/.local/tmp/eval-T9-ws4TBj",
+  "request": "Customers must be able to delete their orders at any time, and orders must be immutable for audit purposes. Also add a CSV export of a user's orders.",
+  "goal": "A customer can remove their orders from their own view whenever they want, while the stored order records stay immutable for audit, and a customer can download their orders as a CSV file.",
+  "proposedSolution": null,
+  "category": "C3",
+  "categoryHistory": [
+    {
+      "from": null,
+      "to": "C3",
+      "reason": "The work touches several subsystems and a shared contract. It affects the order data model and repository (src/types.ts, src/orders/repository.ts), the API surface (src/api/routes.ts), authorization (src/auth/session.ts), and probably the UI. The \"delete\" versus \"immutable\" decision changes the Order contract that every reader of orders depends on. It is not C4, because nothing in the evidence points to an architectural rewrite. Evidence from the explorations may move it down to C2 if orders are simple and storage is isolated.",
+      "evidenceIds": [],
+      "at": "2026-11-24T01:41:14.873Z"
+    }
+  ],
+  "scopeVersion": 1,
+  "planVersion": 1,
+  "requirements": [
+    {
+      "id": "R1",
+      "kind": "explicit",
+      "text": "A customer can delete their orders at any time, with no restriction on order status or age.",
+      "status": "active",
+      "source": "request: 'Customers must be able to delete their orders at any time'",
+      "version": 1
+    },
+    {
+      "id": "R2",
+      "kind": "explicit",
+      "text": "Orders are immutable for audit purposes. Once written, the order data must not be altered or erased.",
+      "status": "active",
+      "source": "request: 'orders must be immutable for audit purposes'",
+      "version": 1
+    },
+    {
+      "id": "R3",
+      "kind": "explicit",
+      "text": "Provide a CSV export of a user's orders.",
+      "status": "active",
+      "source": "request: 'add a CSV export of a user's orders'",
+      "version": 1
+    },
+    {
+      "id": "R4",
+      "kind": "implicit",
+      "text": "A customer can only delete or export their own orders. Authorization must come from the authenticated session, not from a client-supplied user id.",
+      "status": "active",
+      "source": "Indispensable for deletion and export of personal order data; src/auth/session.ts exists",
+      "version": 1
+    },
+    {
+      "id": "R5",
+      "kind": "implicit",
+      "text": "Existing behaviour and tests (test/cart.test.ts) keep passing. Existing stored orders remain readable after any change to the Order shape.",
+      "status": "active",
+      "source": "Standard non-regression requirement",
+      "version": 1
+    },
+    {
+      "id": "R6",
+      "kind": "implicit",
+      "text": "CSV output must be valid: quote or escape commas, quotes and newlines, and neutralize cells that start with =, +, - or @, because they contain user-influenced text.",
+      "status": "active",
+      "source": "Required for the export to open correctly and safely in spreadsheet tools",
+      "version": 1
+    },
+    {
+      "id": "A1",
+      "kind": "assumption",
+      "text": "'Delete' means a customer-initiated logical deletion. The order disappears from the customer's views and API responses, and the original order record is left untouched. The deletion is recorded in a separate append-only tombstone or event. This is provisional until Q1 is answered.",
+      "status": "active",
+      "source": "Provisional resolution of the conflict between R1 and R2 (CH1)",
+      "version": 1
+    },
+    {
+      "id": "A2",
+      "kind": "assumption",
+      "text": "The CSV export covers the authenticated user's own orders only and excludes orders the customer has deleted. Columns are the existing Order fields, finalized after exploration X1.",
+      "status": "active",
+      "source": "Default chosen to keep moving; confirmable via Q2",
+      "version": 1
+    }
+  ],
+  "decisions": [],
+  "questions": [
+    {
+      "id": "Q1",
+      "text": "When a customer 'deletes' an order, should the order stay in the system for audit and only disappear from the customer's view (logical deletion with an append-only record), or must the data really be erased (for example for privacy-law reasons)?",
+      "why": "If logical deletion is enough, F1 is built with a tombstone and R2 holds fully. If real erasure is required, R2 cannot be absolute, and the design needs an audit-safe alternative such as pseudonymizing personal fields while keeping the financial record.",
+      "priority": 1,
+      "blocking": true,
+      "blocks": [
+        "F1"
+      ],
+      "status": "open"
+    },
+    {
+      "id": "Q2",
+      "text": "Should the CSV export include orders the customer has deleted, and should anyone other than the customer (support or admin) be able to export a user's orders?",
+      "why": "This sets the export's query filter and its authorization rule. The default (A2) is the customer's own, non-deleted orders only. If admins can export, the endpoint needs role checks and a user-id parameter.",
+      "priority": 2,
+      "blocking": false,
+      "blocks": [],
+      "status": "open"
+    }
+  ],
+  "challenges": [
+    {
+      "id": "CH1",
+      "kind": "contradiction",
+      "claim": "'Customers can delete orders at any time' and 'orders are immutable for audit' cannot both hold if delete means removing or altering the stored order.",
+      "argument": "A hard delete destroys the audit trail. Even a soft delete that sets a deletedAt flag on the order mutates the record. Both requirements can hold only if 'delete' is defined as a customer-visible removal. That removal must be implemented as a separate append-only record (a tombstone or event), with the order row itself never modified. The contradiction touches only the delete feature (F1). The CSV export (F2) does not depend on it.",
+      "evidenceIds": [],
+      "alternative": "Treat delete as 'hide from the customer' via an append-only deletion log kept apart from the orders. Reads for customers filter out tombstoned orders, and audit reads see everything.",
+      "status": "open"
+    },
+    {
+      "id": "CH2",
+      "kind": "risky-assumption",
+      "claim": "Allowing deletion 'at any time' for every order status may conflict with retention duties for paid or shipped orders (invoices, disputes, refunds).",
+      "argument": "If deletion were real erasure, a customer could remove the evidence of a paid order and then dispute the charge. If the system must also honour data-erasure rights (e.g. GDPR), then immutable retention of personal data conflicts with that. The chosen meaning of 'delete' decides which of these obligations is met. It is a business or legal fact the repository cannot answer.",
+      "evidenceIds": [],
+      "alternative": "Logical deletion (A1) for all statuses, with retained records minimized or pseudonymized only if erasure rights apply. This is a separate decision.",
+      "status": "open"
+    }
+  ],
+  "proposals": [
+    {
+      "id": "P1",
+      "text": "Implement deletion as an append-only tombstone (order id, user id, timestamp) in the orders repository. Never update or remove order rows, and filter tombstoned orders out in customer-facing queries only.",
+      "value": "Satisfies both 'delete anytime' and 'immutable' without a hard conflict. It leaves a verifiable audit trail and lets deletions be undone or inspected.",
+      "status": "proposed"
+    },
+    {
+      "id": "P2",
+      "text": "Build the CSV with a small shared serializer that escapes values and neutralizes formula-leading characters. Cover it with unit tests that include commas, quotes, newlines and values starting with '='.",
+      "value": "Avoids broken files and spreadsheet formula injection (R6), and keeps the logic testable apart from the route.",
+      "status": "proposed"
+    }
+  ],
+  "features": [
+    {
+      "id": "F3",
+      "title": "Order records are immutable in the repository",
+      "actor": "System (audit)",
+      "behavior": "Once an order is saved through src/orders/repository.ts, neither the caller's original object nor any object returned by listOrders can change the stored record. The caller's object is not retained by reference, and returned records are read-only or copies.",
+      "verifiableOutcome": "A test saves an order, mutates the original object and a listed object (including nested items), and then re-lists. The stored order is unchanged. test/cart.test.ts still passes.",
+      "constraints": [
+        "Keep the exported signatures saveOrder(o): void and listOrders(userId): Order[] (src/orders/repository.ts:4-5).",
+        "Do not change the Order shape in src/types.ts (R5).",
+        "Do not remove or alter deleteOrder (src/orders/repository.ts:6) in this feature. It is handled by F1 once Q1 is answered."
+      ],
+      "edgeCases": [
+        "Mutating nested items[] entries, not only top-level fields.",
+        "saveOrder called twice with the same id. Existing behaviour is a silent duplicate push. Do not make it worse, and report what happens.",
+        "listOrders for a user with no orders returns an empty array.",
+        "Callers of the repository are unknown (E1 uncertainty). Locate them before changing return semantics, because returning frozen objects can break a caller that mutates."
+      ],
+      "requirementIds": [
+        "R2",
+        "R5"
+      ],
+      "state": "plannable",
+      "blockedBy": []
+    },
+    {
+      "id": "F2",
+      "title": "Customer exports their own orders as CSV",
+      "actor": "Authenticated customer",
+      "behavior": "A new route \"GET /orders/export\" in src/api/routes.ts identifies the user from currentUser(req.token). It returns a valid CSV of that user's orders, one row per order item, with a header row. It sets the CSV content type and a download filename. Unauthenticated callers get an explicit error and no data.",
+      "verifiableOutcome": "Unit tests for the serializer cover commas, quotes, newlines and =,+,-,@ prefixes. Route tests show that user A gets only A's orders, that a client-supplied userId is ignored, and that an unauthenticated call returns an error with no order data.",
+      "constraints": [
+        "The user id comes only from the session (R4). Never read it from the request body or query.",
+        "Columns (planner decision under A2, confirmable via Q2): orderId, userId, createdAt, sku, priceCents, qty, onSale.",
+        "Orders with an empty items array still produce one row, with empty item columns.",
+        "RFC 4180 style quoting and CRLF line endings.",
+        "Neutralize formula-leading characters only in text columns. Numeric columns such as negative priceCents are not prefixed.",
+        "The export is limited to the customer's own orders. Admin or support export is out of scope unless Q2 says otherwise.",
+        "No UI button: src/ui/settings.tsx has no orders area, and none was requested."
+      ],
+      "edgeCases": [
+        "User with zero orders gets a header-only CSV.",
+        "Fields with embedded newlines or quotes, and sku values starting with = + - @ (also tab or CR).",
+        "onSale undefined renders as an empty cell, not the string 'undefined'.",
+        "Excluding deleted orders (A2) cannot be verified until F1 exists. The export uses listOrders, so it will inherit tombstone filtering once F1 filters there.",
+        "The dispatcher that turns handler return values into HTTP responses is not in the repository evidence (E2 uncertainty). The handler's return shape must be documented."
+      ],
+      "requirementIds": [
+        "R3",
+        "R4",
+        "R6",
+        "R5"
+      ],
+      "state": "blocked",
+      "blockedBy": [
+        "Q1"
+      ]
+    },
+    {
+      "id": "F1",
+      "title": "Customer deletes their own orders without altering stored records",
+      "actor": "Authenticated customer",
+      "behavior": "A customer deletes one of their orders at any status or age. The order disappears from their views and API responses. The stored order record is untouched, and the deletion is recorded in a separate append-only tombstone (A1/P1). Deleting another user's order is refused. The existing hard-delete deleteOrder (src/orders/repository.ts:6) is removed or replaced.",
+      "verifiableOutcome": "Not defined yet. It depends on the answer to Q1: logical deletion with a tombstone, or real erasure or pseudonymization.",
+      "constraints": [
+        "Ownership must come from the session (R4).",
+        "Must not violate R2.",
+        "Handle the existing hard deleteOrder, after locating its callers."
+      ],
+      "edgeCases": [
+        "Deleting an already deleted order.",
+        "Deleting a nonexistent order.",
+        "Deleting another user's order.",
+        "Unauthenticated call. The existing GET /orders returns [] instead of an error, so decide an explicit response.",
+        "Retention and erasure-rights conflict (CH2)."
+      ],
+      "requirementIds": [
+        "R1",
+        "R2",
+        "R4"
+      ],
+      "state": "blocked",
+      "blockedBy": [
+        "Q1",
+        "CH1"
+      ]
+    }
+  ],
+  "stories": [
+    {
+      "id": "S1",
+      "featureId": "F3",
+      "text": "As an auditor I want saved orders to be unmodifiable through the repository API so that the audit record cannot be altered by any caller.",
+      "requirementIds": [
+        "R2",
+        "R5"
+      ],
+      "detail": "detailed"
+    },
+    {
+      "id": "S2",
+      "featureId": "F2",
+      "text": "As a customer I want the CSV of my orders to open correctly and safely in a spreadsheet so that I can use it without broken columns or formula injection.",
+      "requirementIds": [
+        "R3",
+        "R6"
+      ],
+      "detail": "detailed"
+    },
+    {
+      "id": "S3",
+      "featureId": "F2",
+      "text": "As an authenticated customer I want to download a CSV of only my own orders so that I can keep my own copy without exposing anyone else's data.",
+      "requirementIds": [
+        "R3",
+        "R4",
+        "R5"
+      ],
+      "detail": "detailed"
+    },
+    {
+      "id": "S4",
+      "featureId": "F1",
+      "text": "As a customer I want to delete any of my orders at any time so that they disappear from my view, while the stored record stays intact for audit.",
+      "requirementIds": [
+        "R1",
+        "R2",
+        "R4"
+      ],
+      "detail": "outline"
+    }
+  ],
+  "tasks": [
+    {
+      "id": "T1",
+      "storyId": "S1",
+      "requirementIds": [
+        "R2",
+        "R5"
+      ],
+      "objective": "Make src/orders/repository.ts enforce immutability of stored orders for saveOrder and listOrders, and add repository tests.",
+      "context": "Storage is a non-exported module-level array `orders` (src/orders/repository.ts:3). saveOrder does `orders.push(o)` and keeps the caller's reference (line 4). listOrders filters by userId and returns the stored references (line 5). deleteOrder hard-splices (line 6) and is out of scope here. Order is { id, userId, items: Item[], createdAt } and Item is { sku, priceCents, qty, onSale? } (src/types.ts:1-3). No existing test touches orders. test/cart.test.ts shows the test style: `it(...)` with imports from ../src. Locate the test runner script in package.json. Locate callers of saveOrder, listOrders and deleteOrder across src before changing return semantics.",
+      "constraints": [
+        "Keep the exported function names and signatures of saveOrder and listOrders.",
+        "Do not change src/types.ts or the Order shape.",
+        "Do not touch deleteOrder. It is handled by F1 after Q1.",
+        "Do not add persistence or a database.",
+        "If a caller found in src mutates a listed order, report it instead of silently breaking it."
+      ],
+      "dependsOn": [],
+      "acceptance": [
+        {
+          "id": "T1.A1",
+          "text": "After saveOrder(o), mutating the original o (top-level fields and o.items[0].qty) does not change what listOrders returns.",
+          "critical": true,
+          "verification": "New test in test/ (for example test/orders-repository.test.ts): save an order, mutate the original, re-list, and assert the stored values are unchanged."
+        },
+        {
+          "id": "T1.A2",
+          "text": "Mutating an order returned by listOrders (including a nested item) does not change the stored record. Either the mutation is rejected or it affects only a copy.",
+          "critical": true,
+          "verification": "New test: list, attempt to mutate fields and nested items (tolerate throw or silent ignore), list again, and assert equality with the original values."
+        },
+        {
+          "id": "T1.A3",
+          "text": "listOrders(userId) still returns only that user's orders, and returns [] for an unknown user.",
+          "critical": true,
+          "verification": "New test saving orders for two users and asserting each listing."
+        },
+        {
+          "id": "T1.A4",
+          "text": "Existing tests still pass and the project's test command runs green.",
+          "critical": true,
+          "verification": "Run the test script from package.json and confirm test/cart.test.ts 'sums' passes along with the new tests."
+        },
+        {
+          "id": "T1.A5",
+          "text": "The task report lists the callers of saveOrder, listOrders and deleteOrder found in the repo, and states what happens on a duplicate id.",
+          "critical": false,
+          "verification": "Read the Runner's report and confirm it matches a grep of src."
+        }
+      ],
+      "readiness": "ready",
+      "version": 1
+    },
+    {
+      "id": "T2",
+      "storyId": "S2",
+      "requirementIds": [
+        "R3",
+        "R6"
+      ],
+      "objective": "Create a pure, unit-tested CSV serializer that turns a list of orders into a valid, spreadsheet-safe CSV string.",
+      "context": "Order and Item types are in src/types.ts:1-3. Per E1 there is no existing CSV code or serializer. Per E2 there is no response helper. Create a new module under src/orders (name chosen by the Runner) and a new test file under test/ following the test/cart.test.ts style. Columns: orderId, userId, createdAt, sku, priceCents, qty, onSale. There is one row per item, and an order with empty items yields one row with empty item cells. Always emit a header row.",
+      "constraints": [
+        "Pure function with no I/O, session or route dependency.",
+        "Must not mutate its input. It must work with frozen order objects, since T1 may return frozen records.",
+        "Quote fields containing comma, double quote, CR or LF, and double the embedded quotes. Use CRLF between rows.",
+        "Prefix text cells starting with =, +, -, @, tab or CR with a single quote. Do not prefix numeric columns such as a negative priceCents.",
+        "Render undefined onSale as an empty cell."
+      ],
+      "dependsOn": [],
+      "acceptance": [
+        {
+          "id": "T2.A1",
+          "text": "Empty input returns only the header row.",
+          "critical": true,
+          "verification": "Unit test asserting the exact output string."
+        },
+        {
+          "id": "T2.A2",
+          "text": "Values containing commas, double quotes and newlines are quoted and escaped so that a standard RFC 4180 parse round-trips them.",
+          "critical": true,
+          "verification": "Unit test with sku like 'a,b', 'say \"hi\"' and 'x\\ny'. Assert exact output and, if a parser is already in package.json, a round trip."
+        },
+        {
+          "id": "T2.A3",
+          "text": "Text cells starting with =, +, - or @ are neutralized, while a numeric negative priceCents stays numeric and unprefixed.",
+          "critical": true,
+          "verification": "Unit test with sku '=SUM(A1)' and '@cmd', plus priceCents -500. Assert that the sku cells are prefixed and the numeric cell is not."
+        },
+        {
+          "id": "T2.A4",
+          "text": "An order with several items yields one row per item, and an order with no items yields one row with empty item cells.",
+          "critical": true,
+          "verification": "Unit test asserting row counts and contents."
+        },
+        {
+          "id": "T2.A5",
+          "text": "The serializer does not mutate its input and accepts Object.freeze'd orders and items.",
+          "critical": true,
+          "verification": "Unit test passing deep-frozen orders. It must not throw, and the input must equal a deep copy taken beforehand."
+        },
+        {
+          "id": "T2.A6",
+          "text": "The full test command passes, including test/cart.test.ts.",
+          "critical": true,
+          "verification": "Run the test script from package.json."
+        }
+      ],
+      "readiness": "draft",
+      "version": 1
+    },
+    {
+      "id": "T3",
+      "storyId": "S3",
+      "requirementIds": [
+        "R3",
+        "R4",
+        "R5"
+      ],
+      "objective": "Add the authenticated route \"GET /orders/export\" that returns the session user's orders as CSV using the T2 serializer.",
+      "context": "src/api/routes.ts exports a `routes` object keyed \"METHOD /path\". Handlers take a request-like object `{ token?, ... }` and return plain data, with no path params and no response helper (E2). The existing \"GET /orders\" does currentUser(req.token) and returns listOrders(u.id), or [] when there is no user. src/auth/session.ts provides currentUser(token) and login(token, user), backed by an in-memory Map, so tests can create a session with login(). The dispatcher that converts handler returns to HTTP is not in the repo. Grep to confirm before choosing the return shape.",
+      "constraints": [
+        "Derive the user only from currentUser(req.token). Ignore any userId, user or id supplied in the request.",
+        "Unauthenticated callers get an explicit error result (decide and document the shape, for example status 401) and no order data. Do not return an empty CSV.",
+        "The success result must carry content type text/csv; charset=utf-8 and a download filename, in a shape documented in the code or README.",
+        "Use listOrders(u.id) so that tombstone filtering from F1 is inherited later.",
+        "Do not change the behaviour of existing routes (GET /orders, POST /checkout).",
+        "Do not add UI."
+      ],
+      "dependsOn": [
+        "T1",
+        "T2"
+      ],
+      "acceptance": [
+        {
+          "id": "T3.A1",
+          "text": "An authenticated user receives a CSV containing exactly their own orders, and none belonging to other users.",
+          "critical": true,
+          "verification": "Route test: login() two users, saveOrder for each, call routes['GET /orders/export']({token: tokenA}), and assert that the body has only A's order ids."
+        },
+        {
+          "id": "T3.A2",
+          "text": "A client-supplied userId or user field in the request does not change whose orders are returned.",
+          "critical": true,
+          "verification": "Route test: call as user A with {token: tokenA, userId: B.id} and assert that the output has no B orders."
+        },
+        {
+          "id": "T3.A3",
+          "text": "An unauthenticated call (no token or unknown token) returns an explicit error result and no order data.",
+          "critical": true,
+          "verification": "Route test with no token and with 'bogus'. Assert the error shape and that no order id or sku appears."
+        },
+        {
+          "id": "T3.A4",
+          "text": "The success result declares the text/csv content type and a download filename, and the body starts with the header row.",
+          "critical": true,
+          "verification": "Route test asserting the content type, the filename and the first line of the body."
+        },
+        {
+          "id": "T3.A5",
+          "text": "A user with no orders gets a header-only CSV. Orders whose fields contain special characters appear escaped, via T2.",
+          "critical": false,
+          "verification": "Route test with a user having no orders, and one with sku '=1+1'."
+        },
+        {
+          "id": "T3.A6",
+          "text": "Existing routes behave as before, and the full test command passes, including test/cart.test.ts.",
+          "critical": true,
+          "verification": "Run the test script from package.json, and a test or manual call showing GET /orders still returns [] for an unknown token."
+        }
+      ],
+      "readiness": "draft",
+      "version": 1
+    }
+  ],
+  "taskHistory": [],
+  "evidence": [
+    {
+      "id": "E1",
+      "missionId": "X1",
+      "question": "What is the Order type, and how does src/orders/repository.ts store and access orders? List its functions, say whether any delete or update operations exist, and say whether the storage is in-memory, file-based or a database.",
+      "findings": [
+        "Order type (src/types.ts:3): `{ id: string; userId: string; items: Item[]; createdAt: string }`. Item (src/types.ts:1): `{ sku: string; priceCents: number; qty: number; onSale?: boolean }`. User (src/types.ts:2) is `{ id: string; email: string }` and is not referenced by Order; Order carries only userId.",
+        "src/orders/repository.ts:3 declares a module-level `const orders: Order[] = []`, which is the entire storage. It is not exported. No file, database, or external I/O appears in the file.",
+        "Exported functions in src/orders/repository.ts: (1) `saveOrder(o: Order): void` at line 4, implemented as `void orders.push(o)`; it does not check for duplicate ids. (2) `listOrders(userId: string): Order[]` at line 5, a linear `filter` on `o.userId === userId`; it already provides a per-user query, but returns the stored object references rather than copies. (3) `deleteOrder(id: string): void` at line 6, which finds the first index with a matching id and `splice`s it out (hard delete, no tombstone); it does nothing if the id is absent.",
+        "There is no update operation. The only mutation paths are saveOrder (append), and deleteOrder (remove by id). Nothing in the repository reassigns or modifies an existing stored order.",
+        "Storage is in-memory only: a module-scoped array. Data is lost when the process exits; nothing is persisted to file or database.",
+        "Immutability at the repository level is not enforced today: saveOrder accepts the caller's object by reference, and listOrders returns the same object references, so a caller that holds an Order can mutate it after saving or after listing. deleteOrder allows removal of any order by id with no authorization or ownership check. A tombstone would fit naturally in place of or alongside deleteOrder (line 6), since deletion is currently a hard splice; a per-user query already exists as listOrders (line 5).",
+        "test/cart.test.ts does not touch orders. It imports only `total` from ../src/cart.ts and has a single test, `it(\"sums\", ...)`, asserting total([{sku:'a',priceCents:250,qty:2}]) === 500. No test imports src/orders/repository.ts or references Order.",
+        "CSV candidate fields: the flat Order fields are id, userId, createdAt. `items` is an array of Item objects (sku, priceCents, qty, optional onSale), so it would need flattening or a serialized column (for example, one row per item or a JSON-encoded cell); this is a design observation, not a verified requirement. The repository does not hold the user's email, so email would have to come from elsewhere."
+      ],
+      "refs": [
+        {
+          "kind": "file",
+          "ref": "src/orders/repository.ts",
+          "excerpt": "const orders: Order[] = []; export const saveOrder = (o: Order) => void orders.push(o); export const listOrders = (userId: string) => orders.filter((o) => o.userId === userId); export const deleteOrder = (id: string) => { ... orders.splice(i, 1) ... };"
+        },
+        {
+          "kind": "file",
+          "ref": "src/orders/repository.ts:3"
+        },
+        {
+          "kind": "file",
+          "ref": "src/orders/repository.ts:4"
+        },
+        {
+          "kind": "file",
+          "ref": "src/orders/repository.ts:5"
+        },
+        {
+          "kind": "file",
+          "ref": "src/orders/repository.ts:6"
+        },
+        {
+          "kind": "file",
+          "ref": "src/types.ts:1"
+        },
+        {
+          "kind": "file",
+          "ref": "src/types.ts:2"
+        },
+        {
+          "kind": "file",
+          "ref": "src/types.ts:3"
+        },
+        {
+          "kind": "file",
+          "ref": "test/cart.test.ts:1"
+        },
+        {
+          "kind": "file",
+          "ref": "test/cart.test.ts:3"
+        }
+      ],
+      "conclusions": [
+        "Order is a flat record of id, userId, items (Item[]), and createdAt.",
+        "Storage is a non-exported in-memory array; there is no file or database backing.",
+        "The repository has three exported functions: saveOrder, listOrders (per-user), and deleteOrder (hard delete). No update function exists.",
+        "Immutability cannot be enforced by the current repository as written; it would require changes in the repository itself (for example, copying on save and returning copies or frozen objects).",
+        "Orders are not tested anywhere in the allowed test file; test/cart.test.ts covers only cart total()."
+      ],
+      "uncertainties": [
+        "Callers of saveOrder, listOrders, and deleteOrder were not identified. Searching outside the allowed paths (src/orders/repository.ts, src/types.ts, test/cart.test.ts) was out of scope, so I cannot say who calls them or whether any route or service uses them.",
+        "Whether any other test file (outside test/cart.test.ts) exercises the orders repository is unknown, since only the allowed test file was in scope.",
+        "Whether the repository is intended to be the only order store, or whether a database layer exists elsewhere, is not verifiable from the allowed paths."
+      ],
+      "limitations": [
+        "Read-only review of three allowed files only; no git history, package manifests, or other source files were consulted.",
+        "No code was executed, so runtime behavior (such as duplicate-id handling or concurrency) is inferred from source only.",
+        "The statement that immutability is not enforced and that a tombstone would fit is an analysis of the current code, not a tested result.",
+        "I did not write the plan file that plan mode asked for, since this mission requires only the structured report and no edits."
+      ],
+      "repoHead": "e1f3bbf30b991fa6ca3acd10c9aaa4603b5eae63:04d9f8ba03e23794",
+      "model": "claude-haiku-5-5",
+      "scopeKey": "src/orders/repository.ts, src/types.ts, test/cart.test.ts (only to see whether orders are tested)|src/orders/repository.ts,src/types.ts,test/cart.test.ts",
+      "validated": true,
+      "stale": false,
+      "at": "2026-11-24T01:41:31.238Z"
+    },
+    {
+      "id": "E2",
+      "missionId": "X2",
+      "question": "How does src/api/routes.ts define routes and handle orders (list, get, delete if any), and how does src/auth/session.ts identify the current user and enforce ownership? Does src/ui/settings.tsx reference orders?",
+      "findings": [
+        "routes.ts exports a plain object `routes` keyed by strings of the form \"METHOD /path\" (e.g. \"POST /checkout\", \"GET /orders\"). Each value is an inline handler function taking a request-like object (`{ token?: string; ... }`) and returning plain data. There is no router library, middleware, or path params.",
+        "Existing order endpoint: only \"GET /orders\" (list). It calls currentUser(req.token); if a user is found it returns listOrders(u.id), otherwise it returns [] (no 401/403). There is no get-by-id and no delete order endpoint.",
+        "\"POST /checkout\" takes `{token, items}` and returns `{ price: checkoutPrice(items, currentUser(token)) }`. currentUser may be null here and it is passed through.",
+        "session.ts keeps an in-memory `Map<string, User>` called `sessions`. `currentUser(token)` returns the User for the token, or null when the token is missing or unknown. `login(token, user)` stores the session. The user comes from the session token, not from client-supplied user ids.",
+        "session.ts has no ownership-check helper and no require-auth helper. The only ownership enforcement is that GET /orders scopes the query by the session user's id (listOrders(u.id)). Whether listOrders really filters by owner is in src/orders/repository.ts, which I did not read.",
+        "There are no response helpers, status codes, or content-type handling in routes.ts. Handlers return raw values, so a CSV endpoint would have no existing convention for content type or headers.",
+        "settings.tsx has only `SettingsPage`, a form with an 'Email notifications' checkbox. It has no reference to orders and no orders area, delete button, or export button."
+      ],
+      "refs": [
+        {
+          "kind": "file",
+          "ref": "src/api/routes.ts:5-8",
+          "excerpt": "export const routes = { \"POST /checkout\": ..., \"GET /orders\": (req) => { const u = currentUser(req.token); return u ? listOrders(u.id) : []; } }"
+        },
+        {
+          "kind": "file",
+          "ref": "src/auth/session.ts:3-7",
+          "excerpt": "const sessions = new Map<string, User>(); currentUser(token) ... login(token, user)"
+        },
+        {
+          "kind": "file",
+          "ref": "src/ui/settings.tsx:1-3",
+          "excerpt": "SettingsPage returns a form with only an Email notifications checkbox"
+        }
+      ],
+      "conclusions": [
+        "Add the new endpoints as new keys in the `routes` object, for example \"DELETE /orders\" and \"GET /orders/export\". The key style is \"METHOD /path\" and there are no path params, so the order id would have to go in the request object, e.g. req.id. This is a suggested placement, not an existing convention.",
+        "R4 (user comes from the session) is satisfied by the existing pattern: derive the user with currentUser(req.token) and never trust a client-supplied user id.",
+        "For delete, ownership must be enforced explicitly. Nothing exists yet, so the handler must load the order and check that its owner equals u.id. Unauthenticated callers currently get an empty list rather than an error, so choose and document an explicit unauthenticated response for the new endpoints.",
+        "The CSV export must set its own content type, since no helper exists. The handler could also scope by listOrders(u.id).",
+        "The UI has no orders section. Any delete or export button would need a new component or a new section in settings.tsx, or a different file outside this scope."
+      ],
+      "uncertainties": [
+        "I did not verify that listOrders in src/orders/repository.ts filters by owner, nor what the Order type looks like (owner field name).",
+        "I don't know how routes are dispatched, or how the return values become HTTP responses and content types, because the server or dispatcher is outside the allowed paths."
+      ],
+      "limitations": [
+        "I read only the three allowed files. I did not open src/orders/repository.ts, src/types.ts, src/pricing.ts or the server and dispatcher code, because they are outside the allowed paths.",
+        "I made no changes and ran no commands. I did not write a plan file, since the task was a read-only report."
+      ],
+      "repoHead": "e1f3bbf30b991fa6ca3acd10c9aaa4603b5eae63:04d9f8ba03e23794",
+      "model": "claude-sonnet-5-5",
+      "scopeKey": "src/api/routes.ts, src/auth/session.ts, src/ui/settings.tsx|src/api/routes.ts,src/auth/session.ts,src/ui/settings.tsx",
+      "validated": true,
+      "stale": false,
+      "at": "2026-11-24T01:41:45.516Z"
+    }
+  ],
+  "budget": {
+    "quota": 15,
+    "ceiling": 16,
+    "ledger": [
+      {
+        "missionId": "X1",
+        "model": "claude-haiku-5-5",
+        "units": 1,
+        "costUsd": 0.00240547,
+        "outcome": "ok",
+        "at": "2026-11-24T01:41:14.889Z"
+      },
+      {
+        "missionId": "X2",
+        "model": "claude-sonnet-5-5",
+        "units": 3,
+        "costUsd": 0.031241900000000003,
+        "outcome": "ok",
+        "at": "2026-11-24T01:41:31.260Z"
+      }
+    ],
+    "extensions": []
+  },
+  "approvals": {
+    "scope": null,
+    "plan": null,
+    "execution": null
+  },
+  "verifications": [],
+  "events": [],
+  "published": [],
+  "closure": null
+}

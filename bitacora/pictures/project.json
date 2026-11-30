@@ -19,6 +19,18 @@
   "pictures": {
    "remote": "https://github.com/dav033/pictures.git",
    "hint": "~/dev/pictures-wt/asesor"
+  },
+  "wt": {
+   "remote": "",
+   "hint": "~/.local/tmp/claude-1000/-home-david/d07311f2-25dc-4c11-a685-82c6398cc5ed/scratchpad/wt"
+  },
+  "paleta": {
+   "remote": "",
+   "hint": "~/.local/tmp/claude-1000/-home-david/d07311f2-25dc-4c11-a685-82c6398cc5ed/scratchpad/paleta"
+  },
+  "qa-fix": {
+   "remote": "",
+   "hint": "~/.local/tmp/claude-1000/-home-david/d07311f2-25dc-4c11-a685-82c6398cc5ed/scratchpad/qa-fix"
   }
  },
  "work": true,

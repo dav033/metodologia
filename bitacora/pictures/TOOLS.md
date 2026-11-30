@@ -72,3 +72,14 @@ _None registered yet._
 ### conteo-vigilancia (local systemd user timer, REQ-026)
 - Every 2 h: `~/dev/pictures-infra/conteo/vigilancia/vigilar.sh` counts usable Contador corrections (read-only DB) and, each 15 new ones, delegates a Sonnet evaluation lane via `bitacora.py delegate --profile claude-personal`. Log `vigilancia/registro.log`. Stop with `systemctl --user disable --now conteo-vigilancia.timer`.
 
+
+### Perseo (production web)
+- **Type:** Windows Server 2016 on the Sempertex private network (`172.16.0.52`), IIS site `CustomerPictures` → Next.js on `127.0.0.1:3011`.
+- **Status:** public `https://customer.sempertex.com/login`. GitHub Actions workflow `deploy-perseo.yml` uses the self-hosted Windows runner labeled `perseo`; the `perseo` environment allows `main` only.
+- **Host operations:** elevated PowerShell on Perseo, per `docs/runbooks/deploy-perseo.md` and ADR 0026. The `pictures-prod` task loads `C:\pictures\shared\.env.local`. An interactive corporate access path is still needed from David's Linux machine (hostname unresolved, private TCP port 22 timed out on 2026-11-27).
+
+### pictures-motor (Node service without Next, ADR 0040, 2026-11-30)
+- **What:** container `pictures-motor` (image `pictures-motor:<sha9>`, `stack_web`, 512 MiB / 2 CPU) on the advin VPS; the shared TypeScript behind signed identity + public webhooks. Env `/etc/pictures-motor/motor.env` (600; keys `FRONTERA_IDENTIDAD_CLAVES`, `MOTOR_WEBHOOKS`, `DATABASE_URL`, `SHOPIFY_WEBHOOK_SECRET`, `PEDIDOS_ENLACE_SECRETO`). The BFF's copy of the key and the URL: `~/.config/metodologia/pictures-motor.env` (600; `FRONTERA_IDENTIDAD_CLAVES_MOTOR`, `MOTOR_URL`).
+- **Public:** `https://motor.185-147-157-25.sslip.io` (Caddy: `/webhooks/pagos/*`, `/webhooks/shopify/orders-paid`, `/v1/*`, `/healthz`; rest 404). Caddyfile backup `/opt/edge-proxy/Caddyfile.bak.20261130T135803Z-motor`.
+- **Deploy:** `services/motor/deploy/vps.sh advin` from a checkout of the commit (needs `/etc/pictures-motor/motor.env`); smoke `npx tsx services/motor/bin/humo.ts` with the BFF env. Previous image kept for rollback.
+- **Notes:** real payment-gateway keys are NOT in its env yet; real provider webhooks still point to perseo (see ADR 0040, «Switch of the real webhooks»).

@@ -69,6 +69,46 @@
    "id": "D-116",
    "by": "claude-luis c641992b: marking training sets",
    "at": "2026-11-13T07:19:22"
+  },
+  {
+   "id": "D-132",
+   "by": "jornada ring training UI",
+   "at": "2026-11-24T07:14:37"
+  },
+  {
+   "id": "D-134",
+   "by": "01a21d8d retire hosting timeout workaround",
+   "at": "2026-11-27T10:48:14"
+  },
+  {
+   "id": "D-135",
+   "by": "01a21d8d product MCP direction and omitted curator/db gateway",
+   "at": "2026-11-27T11:44:42"
+  },
+  {
+   "id": "D-136",
+   "by": "01a21d8d integrate WhatsApp into FastAPI",
+   "at": "2026-11-27T12:17:57"
+  },
+  {
+   "id": "D-137",
+   "by": "01a21d8d remove advisor Supabase dependency",
+   "at": "2026-11-27T12:43:32"
+  },
+  {
+   "id": "D-139",
+   "by": "architecture capability URL publication",
+   "at": "2026-11-27T15:22:21"
+  },
+  {
+   "id": "D-140",
+   "by": "545daa78-netlify",
+   "at": "2026-11-28T21:13:06"
+  },
+  {
+   "id": "D-142",
+   "by": "metricas-correccion: correction metrics",
+   "at": "2026-11-30T11:14:46"
   }
  ],
  "P": [
@@ -136,6 +176,26 @@
    "id": "P-332",
    "by": "claude-luis c641992b: whatsapp recreate follow-ups",
    "at": "2026-11-13T09:28:47"
+  },
+  {
+   "id": "P-343",
+   "by": "BOC-006 integration and runtime measurement after parallel boceto refactor",
+   "at": "2026-11-18T19:24:25"
+  },
+  {
+   "id": "P-381",
+   "by": "01a21d8d remove obsolete long-request delegation",
+   "at": "2026-11-27T10:48:09"
+  },
+  {
+   "id": "P-382",
+   "by": "01a21d8d migrate WhatsApp Node channel into FastAPI",
+   "at": "2026-11-27T12:17:58"
+  },
+  {
+   "id": "P-383",
+   "by": "01a21d8d migrate advisor Supabase to project PostgreSQL",
+   "at": "2026-11-27T12:43:31"
   }
  ]
 }

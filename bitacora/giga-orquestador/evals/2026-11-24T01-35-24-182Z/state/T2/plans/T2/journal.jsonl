@@ -1,0 +1,7 @@
+{"at":"2026-11-24T01:35:24.245Z","kind":"created","data":{"request":"Make the checkout better for users."}}
+{"at":"2026-11-24T01:39:39.371Z","kind":"llm","data":{"label":"analyze","model":"claude-sonnet-5-5","costUsd":0.046570499999999994,"inputTokens":11886,"outputTokens":3548,"durationMs":254308}}
+{"at":"2026-11-24T01:39:39.380Z","kind":"analysis","data":{"category":"C2","requirements":6,"questions":3}}
+{"at":"2026-11-24T01:39:39.393Z","kind":"explorer-launch","data":{"missionId":"X1","model":"claude-sonnet-5-5","units":3}}
+{"at":"2026-11-24T01:39:58.089Z","kind":"evidence","data":{"evidenceId":"E1","missionId":"X1","model":"claude-sonnet-5-5","units":3,"costUsd":0.0442008,"validated":true}}
+{"at":"2026-11-24T01:39:58.100Z","kind":"explorer-launch","data":{"missionId":"X2","model":"claude-haiku-5-5","units":1}}
+{"at":"2026-11-24T01:40:10.912Z","kind":"evidence","data":{"evidenceId":"E2","missionId":"X2","model":"claude-haiku-5-5","units":1,"costUsd":0.0021484599999999996,"validated":true}}

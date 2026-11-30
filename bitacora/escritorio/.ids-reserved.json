@@ -1,0 +1,16 @@
+{
+ "D": [
+  {
+   "id": "D-004",
+   "by": "escritorio: replace Wine PotPlayer with Celluloid and mpv",
+   "at": "2026-11-22T13:47:54"
+  }
+ ],
+ "P": [
+  {
+   "id": "P-004",
+   "by": "escritorio: rebuild local Hyprland plugins after 0.57.2 upgrade",
+   "at": "2026-11-22T13:48:04"
+  }
+ ]
+}

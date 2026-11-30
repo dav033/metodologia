@@ -4017,3 +4017,27 @@ Solucionador 20261030-100736-d494 integrated merge fff622890f28b8093a9a0afda9c40
 - **Decision:** the offered tip takes the moment of its move, in UTC like `published_at`, so a later publication comes after it. `on_projection` compares commits: a new number on the same commit announces nothing.
 - **Consequences:** live numbers went back once, and now match the dry-run: SP-3 v4, SP-4 v3, SP-5 v4, SP-6 v3, SP-7 v4, SP-8 v4, SP-9 v4, SP-11 v2, SP-12 v2. No decision was made on an inflated number, and the correction sent no announcement. A «Probar» copy opened at an inflated number is not reused, because copies are named by version.
 - **Evidence:** merge `d286c5457`; two new tests in `test_durable_reconcile`, red before the fix; `test_durable_reconcile`, `test_durable_fresh_gates` and `test_durable_verification` 45 OK. The one error in `test_verification_correction` (`No module named 'test_subplan_control'`) also occurs on `e730f981e`.
+
+## D-299 — Direct execution; retire Scheduler, multiple agents and all UI
+
+- Date: 2026-11-23. Owner explicitly approved REQ-032.
+- Context: repeated worktree/dependency/build accumulation and unwanted orchestration complexity.
+- Decision: retain requirements, owner-approved plans, engineering, verification, memory and file-based bitácora; execute directly in one session. Remove Scheduler/durable orchestration, role launchers, methodology UI/API and their automatic services.
+- Alternatives: cache cleanup alone or hiding UI would retain unwanted facilities; rejected by the explicit removal request.
+- Consequences: old run records remain historical and cannot resume; plan progress is read from files. Existing independent project work is preserved.
+- Rollback: restore retired tracked source from the pre-change Git revision and reinstall explicitly; service re-enablement requires owner authorization. No Git reset or historical-data deletion.
+
+## D-300 — Re-allow short-lived subagents (partially supersedes D-299)
+
+- Date: 2026-11-23. Owner request in session 0db7ddc0 ("levanta la prohibición de subagentes").
+- Context: D-299 banned child agents together with the Scheduler; the owner wants subagents back (e.g. Sonnet subagents on other accounts for research, parallel slices and independent audits).
+- Decision: the current session may launch short-lived subagents (Agent tool, `claude -p`, `codex exec` on other accounts) under owner caps and quota caps; it reviews diffs, runs checks and keeps the bitácora. Still retired from D-299: Scheduler/durable engines, role launchers, methodology UI/API, dashboards, resuming historical runs.
+- Changed: skill/SKILL.md §Direct execution, references/{execution,subagents,agent-orchestration,agents}.md, override banners in 6 references, bitacora/CLAUDE.md and AGENTS.md.
+- Rollback: restore those texts from git.
+
+## D-301 — No design contracts; remove legacy guidance
+
+- Date: 2026-11-30. Owner request: "we will not use any kind of contract or things like that", priority over other work.
+- Decision: no design contracts, UI subplans, design roles or extra approval gates; the plan approval is the only one. Guides and templates no longer describe retired facilities (scheduler PLAN.json, role subagents, web UI links, component pool `@bitacora/ui`, requirements-v1 opt-in, override banners). `references/plan-contract.md` deleted. Technical terms (API contracts between repos) and the D-299 prohibitions stay.
+- Not changed: Python code (`bt_planner`, `bt_contracts`, `plan-json`, `requirements-gate`) still exists but the guides no longer route to it.
+- Backup: ~/dev/pictures-infra/respaldos/metodologia-skill-antes-legacy-20261130. Nothing committed: skill/ already held the uncommitted D-299 retirement.

@@ -1,10 +1,9 @@
 # Index — dev
 
-_Generated 2026-11-17 11:02 by `bitacora.py index`. Do not edit by hand._
+_Generated 2026-11-30 11:39 by `bitacora.py index`. Do not edit by hand._
 
 **Central:** [Summary](SUMMARY.md) · [Architecture](ARCHITECTURE.md) · [Decisions](DECISIONS.md) · [Pending](PENDING.md) · [Tools](TOOLS.md)  
-**Web:** [project](http://127.0.0.1:8765/p/dev) · [graph](http://127.0.0.1:8765/p/dev/graph)  
-**Last activity:** 2026-11-17
+**Last activity:** 2026-11-30
 
 ## Workspace
 
@@ -31,30 +30,34 @@ _Generated 2026-11-17 11:02 by `bitacora.py index`. Do not edit by hand._
 
 ## Requirements
 
-_None yet._
+| ID | Title | Spec | Plan | |
+|---|---|---|---|---|
+| [REQ-001](requirements/REQ-001-whatsapp-assistant-rework-cart-helper-co/SPEC.md) | WhatsApp assistant rework: cart helper, counter off | `done` | — |  |
 
 ## Top pending (urgency, then complexity)
 
 - P-006 · [closed 2026-10-19 by session 71481911: owner asked to free ≥100 GB; Baldur's Gate 3 insta · high/S
 - P-129 · Baldur's Gate 3 install (146 GB) deleted by mistake during the disk cleanup (owner wanted  · high/S
 - P-143 · REQ-027 T22 (identity and messaging prerequisites: GitHub OAuth App, Telegram bot token fr · high/S
-- P-012 · [closed 2026-10-19 by D-016: `scheduler-watch` restarts a dead owner with backoff and a fa · high/M
-- P-139 · Carry of a redone task onto its new base commits files with git conflict markers (`m3 carr · high/M
-- P-142 · Tasks that author an integration harness can discover production defects of accepted tasks · high/M
-- P-328 · [closed 2026-11-12 by session 800effe7: Pictures main af422b2f1, bot + Vercel deployed] Pi · high/M
+- P-354 · Pictures: reparar la captura realista cuando Firefox deja RAF pedidos sin despachar; rearm · high/S
+- P-357 · [closed 2026-11-21 by session d941ed80: D-034 implemented and deployed (origin/main 6a401e · high/S
+- P-359 · [closed 2026-11-21 by session d941ed80: expiry (2 h, cart lines kept), v1 state inactive,  · high/S
+- P-360 · [ON HOLD by the owner 2026-11-22] Rotate credentials printed on screen on 2026-11-22 (DB p · high/S
 
 ## Recent decisions
 
-- D-022 — Customer-facing WhatsApp piece names describe form, never the source palette
-- D-021 — Provenance follows the license at the pinned upstream revision
-- D-020 — A run asks its owner through decision requests; the watchdog waits for the answer
-- D-019 — M4 treats a replayed event as the same event when only its read time differs
-- D-018 — A port that is not composed yet says «not ready», not «unknown»
+- D-060 — WhatsApp: cart helper first, counter paused by flag
+- D-059 — Purple palette invariant recognises the resolved code
+- D-058 — Taller full-decoration turns use the shared assembler
+- D-057 — Our own classifier decides «classic»; the AI never decides the counting path
+- D-056 — The AI never counts rings; the ring detector counts classic photos
 
 ## Timeline
 
 - **2026-11** — [month summary](2026-11/MONTH.md)
-  - [W4](2026-11/W4/WEEK.md): [17](2026-11/W4/2026-11-17.md)
+  - [W6](2026-11/W6/WEEK.md): [30](2026-11/W6/2026-11-30.md)
+  - [W5](2026-11/W5/WEEK.md): [29](2026-11/W5/2026-11-29.md), [28](2026-11/W5/2026-11-28.md), [27](2026-11/W5/2026-11-27.md), [26](2026-11/W5/2026-11-26.md), [25](2026-11/W5/2026-11-25.md), [24](2026-11/W5/2026-11-24.md), [23](2026-11/W5/2026-11-23.md)
+  - [W4](2026-11/W4/WEEK.md): [22](2026-11/W4/2026-11-22.md), [21](2026-11/W4/2026-11-21.md), [20](2026-11/W4/2026-11-20.md), [19](2026-11/W4/2026-11-19.md), [18](2026-11/W4/2026-11-18.md), [17](2026-11/W4/2026-11-17.md)
   - [W3](2026-11/W3/WEEK.md): [13](2026-11/W3/2026-11-13.md), [12](2026-11/W3/2026-11-12.md), [11](2026-11/W3/2026-11-11.md), [10](2026-11/W3/2026-11-10.md), [09](2026-11/W3/2026-11-09.md)
   - [W2](2026-11/W2/WEEK.md): [06](2026-11/W2/2026-11-06.md), [05](2026-11/W2/2026-11-05.md), [04](2026-11/W2/2026-11-04.md), [03](2026-11/W2/2026-11-03.md), [02](2026-11/W2/2026-11-02.md)
   - [W1](2026-11/W1/WEEK.md): [01](2026-11/W1/2026-11-01.md)

@@ -1,0 +1,997 @@
+{
+  "schemaVersion": 1,
+  "id": "T6",
+  "repoPath": "/home/david/.local/tmp/eval-T6-TdugAw",
+  "request": "Add a CSV export of a user's orders (GET /orders.csv) and a dark-mode toggle on the settings page.",
+  "goal": "An authenticated user can download their own orders as a CSV file from GET /orders.csv, and can switch the app between light and dark appearance from the settings page, with that choice taking effect and being remembered.",
+  "proposedSolution": "A new GET /orders.csv route backed by the existing orders repository, plus a dark-mode toggle component in src/ui/settings.tsx. The user named these two deliverables directly, so I am not treating either as a disguised solution.",
+  "category": "C2",
+  "categoryHistory": [
+    {
+      "from": null,
+      "to": "C2",
+      "reason": "Two unrelated features, each touching a few related components. The CSV export involves the API routes, session/auth and the orders repository. Dark mode involves the settings UI and whatever styling/theming mechanism exists. No shared contract is obviously changed, so this is not C3. The category could move up if theming turns out to need an app-wide styling change, or if the orders repository can't query by user. Plan the two features as independent so neither blocks the other.",
+      "evidenceIds": [],
+      "at": "2026-11-24T01:40:47.346Z"
+    }
+  ],
+  "scopeVersion": 2,
+  "planVersion": 6,
+  "requirements": [
+    {
+      "id": "R1",
+      "kind": "explicit",
+      "text": "GET /orders.csv returns a CSV export of a user's orders.",
+      "status": "active",
+      "source": "request",
+      "version": 1
+    },
+    {
+      "id": "R2",
+      "kind": "explicit",
+      "text": "The settings page has a dark-mode toggle.",
+      "status": "active",
+      "source": "request",
+      "version": 1
+    },
+    {
+      "id": "R3",
+      "kind": "implicit",
+      "text": "/orders.csv requires an authenticated session and returns only the requesting user's orders. It must never return another user's orders and must reject unauthenticated requests the same way other protected routes do.",
+      "status": "active",
+      "source": "\"a user's orders\"; src/auth/session.ts exists",
+      "version": 1
+    },
+    {
+      "id": "R4",
+      "kind": "implicit",
+      "text": "The CSV is well-formed (RFC 4180 quoting of commas, quotes and newlines). Cell values that start with =, +, - or @ are neutralized against spreadsheet formula injection, because order fields may contain user-supplied text.",
+      "status": "active",
+      "source": "Needed for the export to be correct and safe to open in a spreadsheet",
+      "version": 1
+    },
+    {
+      "id": "R5",
+      "kind": "implicit",
+      "text": "The response has Content-Type text/csv and a Content-Disposition attachment header with a filename, so browsers download it.",
+      "status": "active",
+      "source": "Needed for the endpoint to behave as a file export",
+      "version": 1
+    },
+    {
+      "id": "R6",
+      "kind": "implicit",
+      "text": "Toggling dark mode must visibly change the appearance of the app, not only flip a stored flag, and the choice must survive a page reload.",
+      "status": "active",
+      "source": "Needed for the goal; a toggle with no effect does not deliver dark mode",
+      "version": 1
+    },
+    {
+      "id": "R7",
+      "kind": "implicit",
+      "text": "The existing test suite (test/cart.test.ts) keeps passing, and new behaviour gets tests: the CSV route and formatter, and the toggle state.",
+      "status": "active",
+      "source": "Existing tests must not regress; verifiability",
+      "version": 1
+    },
+    {
+      "id": "R8",
+      "kind": "assumption",
+      "text": "CSV contains one row per order with a header row. Columns are the scalar fields of the Order type, such as id, date, status and total, in a stable order. Line items are not expanded into separate rows. Confirm after the Order type is inspected.",
+      "status": "superseded",
+      "source": "Planner assumption; the request does not specify columns",
+      "version": 1
+    },
+    {
+      "id": "R9",
+      "kind": "assumption",
+      "text": "The export covers all of the user's orders, with no date-range filter or pagination parameters in this iteration.",
+      "status": "active",
+      "source": "Planner assumption",
+      "version": 1
+    },
+    {
+      "id": "R10",
+      "kind": "assumption",
+      "text": "Dark-mode preference is stored on the client (e.g. localStorage) unless an existing server-side per-user settings store is found. The default is the OS prefers-color-scheme setting.",
+      "status": "active",
+      "source": "Planner assumption, to be confirmed by exploration X2",
+      "version": 1
+    },
+    {
+      "id": "R11",
+      "kind": "explicit",
+      "text": "The CSV export includes the customer's email as a column. The value passes through the same RFC 4180 quoting and formula-injection neutralization as every other text cell (R4), because an address may legally start with + or -.",
+      "status": "active",
+      "source": "user-message",
+      "version": 1
+    }
+  ],
+  "decisions": [
+    {
+      "id": "D1",
+      "text": "The orders CSV export must include the customer's email column.",
+      "type": "product",
+      "decidedBy": "user",
+      "rationale": "Explicit scope change from the user. E1 shows User has an email field and the route already resolves the current user, so this needs no new repository code.",
+      "relatedIds": [
+        "R11",
+        "R8",
+        "F1"
+      ],
+      "at": "2026-11-24T01:43:20.755Z"
+    }
+  ],
+  "questions": [
+    {
+      "id": "Q1",
+      "text": "Which fields should the CSV include, and should it cover all of a user's orders or support a date range? Unless you say otherwise, I will assume all scalar order fields (id, date, status, total) for all of the user's orders.",
+      "why": "This sets the CSV schema and the test fixtures. A date filter adds query parameters and validation. The Order type in src/types.ts shows what fields exist, but which ones you want exported is a product decision.",
+      "priority": 1,
+      "blocking": false,
+      "blocks": [],
+      "status": "open"
+    },
+    {
+      "id": "Q2",
+      "text": "Should the dark-mode preference follow the user across devices (stored server-side on their account), or is it fine as a per-browser setting? Unless you say otherwise, I will use per-browser storage.",
+      "why": "Server-side persistence adds an API endpoint, a data field and a migration. Per-browser needs only client code. Exploration X2 will show whether a server-side settings store already exists, in which case this question may disappear.",
+      "priority": 2,
+      "blocking": false,
+      "blocks": [],
+      "status": "open"
+    }
+  ],
+  "challenges": [
+    {
+      "id": "CH1",
+      "kind": "scope",
+      "claim": "The request bundles two unrelated features, and they should be planned and delivered independently.",
+      "argument": "The CSV export and the dark-mode toggle share no code or data path. If they are planned as one unit, an open detail in one (for example CSV columns) could stall the other. Each feature should have its own acceptance criteria and be verifiable alone.",
+      "evidenceIds": [],
+      "alternative": "Split into two features (F1: orders CSV, F2: dark-mode toggle), each with its own tasks and tests. A question about one never blocks the other.",
+      "status": "open"
+    },
+    {
+      "id": "CH2",
+      "kind": "missing-evidence",
+      "claim": "A toggle on the settings page does not by itself deliver dark mode. It is unknown whether the app has a theming or styling mechanism that can consume the setting.",
+      "argument": "The goal is a dark appearance, but the request only names a toggle. If src/ui/settings.tsx is the only UI file and styles are hard-coded, the work expands to a theme system, which could raise the size from C2. The repository listing alone cannot tell us.",
+      "evidenceIds": [],
+      "alternative": "Run exploration X2 first. If no theming exists, introduce the minimum: a data-theme attribute or class on the root element plus CSS variables or theme tokens.",
+      "status": "open"
+    },
+    {
+      "id": "CH3",
+      "kind": "risky-assumption",
+      "claim": "Assuming the orders repository can already return orders filtered by user, and in a size safe to serialize in memory, is risky.",
+      "argument": "R3 (no cross-user leakage) depends on the repository filtering by user id. If it only offers getAll or getById, a handler-level filter would be fragile. For users with very many orders, building the whole CSV in memory could be a problem. Neither fact is in the evidence.",
+      "evidenceIds": [],
+      "alternative": "Run exploration X1 to read src/orders/repository.ts and the routing/auth pattern, then decide between reusing an existing query and adding a user-scoped query.",
+      "status": "open"
+    }
+  ],
+  "proposals": [
+    {
+      "id": "P1",
+      "text": "Initialize the theme from the OS prefers-color-scheme setting when the user has not chosen one yet.",
+      "value": "This is a small addition that avoids a light flash for users who already use dark mode system-wide. It is not a requirement unless you accept it.",
+      "status": "proposed"
+    },
+    {
+      "id": "P2",
+      "text": "Build the CSV with a small pure formatter function (rows in, string out), separate from the route handler.",
+      "value": "Escaping and formula-injection rules (R4) can be unit-tested without HTTP. The repo's existing test pattern is plain unit tests (test/cart.test.ts).",
+      "status": "proposed"
+    }
+  ],
+  "features": [
+    {
+      "id": "F1",
+      "title": "Orders CSV export (GET /orders.csv) including customer email",
+      "actor": "Authenticated shop user",
+      "behavior": "The user requests GET /orders.csv with their session token. They get a CSV download of their own orders, built from listOrders(currentUser(token).id). Each row carries the customer's email, taken from the resolved session user, so no new repository code is needed. Unauthenticated callers get a 401 and no order data.",
+      "verifiableOutcome": "Formatter unit tests show the exact header row, one row per line item, RFC 4180 quoting, and formula neutralization on text cells, including an email that starts with + or -. Route tests show that an authenticated user gets 200, a text/csv content type, an attachment Content-Disposition and a body with only their own orders and their own email. An unauthenticated call gets 401 and no data.",
+      "constraints": [
+        "Add the route as a new key in the `routes` object in src/api/routes.ts. Do not change the existing POST /checkout and GET /orders behaviour. GET /orders still returns [] for unauthenticated callers.",
+        "Reuse listOrders(userId) from src/orders/repository.ts and currentUser(token) from src/auth/session.ts. The email comes from User.email (src/types.ts:2). Order has no email field, so the formatter must receive the email as a separate argument.",
+        "Columns, in this fixed order: orderId, createdAt, email, sku, priceCents, qty, onSale. There is no total or status field, and pricing is out of scope, so do not compute totals. Define the columns in one place, so Q1 can change them cheaply.",
+        "Only this route returns a response descriptor {status, headers, body}. The repo listing shows no server or dispatcher file that consumes `routes`, so tests call the handler directly. T2 still greps for other consumers first.",
+        "Keep the formatter pure (P2)."
+      ],
+      "edgeCases": [
+        "The user has no orders: return 200 with the header row only.",
+        "An order has zero items: still emit one row, with empty item columns.",
+        "Values contain commas, quotes, CR or LF.",
+        "String values start with =, +, -, @, tab or CR, including an email such as +a@x.com. Numeric values such as a negative priceCents must not be altered.",
+        "Missing, unknown or empty token.",
+        "Two users with orders: no cross-user leakage. Each user's email appears only on their own rows.",
+        "The test repository and session store are module-level state, so tests must clean up saved orders and use unique tokens."
+      ],
+      "requirementIds": [
+        "R1",
+        "R3",
+        "R4",
+        "R5",
+        "R7",
+        "R9",
+        "R11"
+      ],
+      "state": "plannable",
+      "blockedBy": []
+    },
+    {
+      "id": "F2",
+      "title": "Dark-mode toggle on the settings page",
+      "actor": "Any user on the settings page",
+      "behavior": "The settings page shows a Dark mode toggle. Switching it changes the app between light and dark appearance by setting a data-theme attribute and color-scheme on the document root. The choice is saved in localStorage and restored later. The default is the OS prefers-color-scheme setting.",
+      "verifiableOutcome": "Theme logic tests show that the stored choice or the OS default is resolved, that toggling persists and applies the theme, and that broken storage does not crash. The settings page renders a labelled Dark mode control next to the existing Email notifications checkbox.",
+      "constraints": [
+        "Per-browser storage (R10). E1 and E2 found no server-side settings store: there is no settings route and no theme field on User. Q2 stays open but non-blocking.",
+        "The app has no styles, no stylesheet and no theming. The minimum mechanism is a data-theme attribute plus style.colorScheme on the root. Do not build a design system.",
+        "Keep the logic (resolve, load, save, apply) in a small module with injected storage, root and matchMedia. It is then testable in vitest's default node environment without adding jsdom or testing-library.",
+        "Do not add dependencies such as React, jsdom or testing-library without asking. package.json declares no dependencies.",
+        "Do not change the existing Email notifications checkbox."
+      ],
+      "edgeCases": [
+        "Stored value is invalid or unexpected: ignore it and use the OS default.",
+        "localStorage throws (privacy mode or disabled): do not crash, and still apply the theme for this session.",
+        "matchMedia is missing: default to light.",
+        "The component is rendered without a DOM (for example server-side): it must not throw."
+      ],
+      "requirementIds": [
+        "R2",
+        "R6",
+        "R7",
+        "R10"
+      ],
+      "state": "partial",
+      "blockedBy": [
+        "CH2"
+      ]
+    }
+  ],
+  "stories": [
+    {
+      "id": "S3",
+      "featureId": "F2",
+      "text": "As a user I want a Dark mode toggle on the settings page that changes the appearance and is remembered in my browser, so that I can use the app in the theme I prefer.",
+      "requirementIds": [
+        "R2",
+        "R6",
+        "R7",
+        "R10"
+      ],
+      "detail": "detailed"
+    },
+    {
+      "id": "S1",
+      "featureId": "F1",
+      "text": "As a developer I want a pure function that turns a list of orders and the customer's email into RFC 4180 CSV text with formula-injection protection, so that the export is correct, safe to open in a spreadsheet and unit-testable without HTTP.",
+      "requirementIds": [
+        "R4",
+        "R7",
+        "R11"
+      ],
+      "detail": "detailed"
+    },
+    {
+      "id": "S2",
+      "featureId": "F1",
+      "text": "As an authenticated user I want to download my orders, with my email on each row, from GET /orders.csv as a CSV file, so that I can open them in a spreadsheet, and I want unauthenticated callers and other users to see none of my data.",
+      "requirementIds": [
+        "R1",
+        "R3",
+        "R5",
+        "R7",
+        "R9",
+        "R11"
+      ],
+      "detail": "detailed"
+    },
+    {
+      "id": "S4",
+      "featureId": "F2",
+      "text": "As a user I want my saved theme applied as soon as any page of the app loads, not only after I open the settings page, so that the dark theme is consistent across the app after a reload.",
+      "requirementIds": [
+        "R6"
+      ],
+      "detail": "outline"
+    }
+  ],
+  "tasks": [
+    {
+      "id": "T1",
+      "storyId": "S1",
+      "requirementIds": [
+        "R4",
+        "R7",
+        "R11"
+      ],
+      "objective": "Add a pure CSV formatter that takes an Order[] and the customer's email string and returns an RFC 4180 CSV string. The string includes the email column and neutralizes formula injection. Add unit tests for it.",
+      "context": "Order is { id, userId, items: Item[], createdAt } and Item is { sku, priceCents, qty, onSale? } (src/types.ts:1-3). User is { id, email } (src/types.ts:2). Order has no email, so the email is a separate argument. The only existing test is test/cart.test.ts, a plain vitest unit test run by `vitest run` (package.json). Put the formatter in a new file near the orders code (for example src/orders/csv.ts) and add a new test file under test/. Do not touch src/pricing.ts. The orders-and-rows granularity is one row per line item, a decision from exploration E1 that stays open as Q1.",
+      "constraints": [
+        "Pure function with no I/O and no imports from routes or session.",
+        "Header row exactly: orderId,createdAt,email,sku,priceCents,qty,onSale. Define the column list in one place.",
+        "One row per line item. The email is repeated on every row. An order with zero items yields one row with empty item columns.",
+        "Line terminator CRLF per RFC 4180. State in the tests whether a trailing CRLF is present, and keep it consistent.",
+        "Quote a cell when it contains a comma, double quote, CR or LF, and double any embedded quotes.",
+        "Neutralize string cells whose first character is =, +, -, @, tab or CR by prefixing a single quote, then apply RFC 4180 quoting. This applies to the email cell exactly as to sku and the other text cells. Number cells (priceCents, qty) are emitted as-is, so a negative priceCents stays -123.",
+        "onSale: undefined gives an empty cell. true and false give 'true' and 'false'.",
+        "No new dependencies."
+      ],
+      "dependsOn": [],
+      "acceptance": [
+        {
+          "id": "T1-A1",
+          "text": "For an empty order list, the output is exactly the header row orderId,createdAt,email,sku,priceCents,qty,onSale and nothing else (apart from the agreed line terminator).",
+          "critical": true,
+          "verification": "Unit test asserting the exact string for formatter([], 'a@x.com')."
+        },
+        {
+          "id": "T1-A2",
+          "text": "For two orders with 2 and 1 items, the output has a header plus 3 data rows. Each row carries the order id, createdAt, the given email and its own item fields in the fixed column order.",
+          "critical": true,
+          "verification": "Unit test asserting the exact output string for a fixed fixture."
+        },
+        {
+          "id": "T1-A3",
+          "text": "The email is present as a column on every row, including the row of a zero-item order.",
+          "critical": true,
+          "verification": "Unit test: a zero-item order gives one row with the email filled and sku, priceCents, qty and onSale empty."
+        },
+        {
+          "id": "T1-A4",
+          "text": "Cells with commas, double quotes, CR or LF are wrapped in quotes with embedded quotes doubled. An email such as \"a,b\"@x.com is handled the same way.",
+          "critical": true,
+          "verification": "Unit tests for sku and for email values containing a comma, a quote and a newline, asserting exact cell text."
+        },
+        {
+          "id": "T1-A5",
+          "text": "Text cells starting with =, +, -, @, tab or CR are prefixed with a single quote. This includes an email like +a@x.com or -a@x.com, which comes out as '+a@x.com or '-a@x.com. A negative numeric priceCents stays unchanged.",
+          "critical": true,
+          "verification": "Unit tests: sku '=SUM(A1)' and email '+a@x.com' are neutralized. priceCents -500 renders as -500 with no quote."
+        },
+        {
+          "id": "T1-A6",
+          "text": "The existing suite still passes.",
+          "critical": true,
+          "verification": "Run `npx vitest run` and see test/cart.test.ts and the new test file pass."
+        }
+      ],
+      "readiness": "ready",
+      "version": 3
+    },
+    {
+      "id": "T2",
+      "storyId": "S2",
+      "requirementIds": [
+        "R1",
+        "R3",
+        "R5",
+        "R7",
+        "R9",
+        "R11"
+      ],
+      "objective": "Register GET /orders.csv in the routes object. It returns the requesting user's orders as a CSV download using the T1 formatter and the session user's email. It returns 401 with no data for unauthenticated callers. Cover it with route tests.",
+      "context": "src/api/routes.ts:5-8 holds `routes`, a plain object keyed by 'METHOD /path' with handlers `(req) => result`. GET /orders does `const u = currentUser(req.token); return u ? listOrders(u.id) : [];`. Do not copy the empty-array behaviour. currentUser(token) in src/auth/session.ts returns User | null, and login(token, user) stores a session in a module-level Map. listOrders(userId), saveOrder(o) and deleteOrder(id) in src/orders/repository.ts use a module-level array. The repository listing shows no server or dispatcher file that consumes `routes`, so tests call the handler directly. Before editing, grep the repo for other uses of `routes` and report any you find. The formatter comes from T1.",
+      "constraints": [
+        "This route alone returns a descriptor {status: number, headers: Record<string,string>, body: string}. Existing routes keep their return shapes.",
+        "Success: status 200. headers has Content-Type starting with text/csv, and Content-Disposition equal to attachment; filename=\"orders.csv\". The body is the T1 formatter output for listOrders(user.id) and user.email.",
+        "Unauthenticated (token missing, empty or unknown): status 401 and a body with no order data. No Content-Disposition header.",
+        "Scope orders only through the user id from the session. Never take a user id from the request.",
+        "No pagination or date filter (R9). Do not change the repository or session modules.",
+        "Tests must clean up: delete the orders they save and use unique tokens."
+      ],
+      "dependsOn": [
+        "T1"
+      ],
+      "acceptance": [
+        {
+          "id": "T2-A1",
+          "text": "An authenticated user with orders gets status 200, a Content-Type starting with text/csv, and a Content-Disposition containing 'attachment' and a filename.",
+          "critical": true,
+          "verification": "Route test calls routes['GET /orders.csv']({token}) after login() and asserts status and headers."
+        },
+        {
+          "id": "T2-A2",
+          "text": "The body contains only that user's orders, and the email column on every row is that user's session email.",
+          "critical": true,
+          "verification": "Route test with two logged-in users who each have orders. Assert the body for user A has none of user B's order ids or email, and has A's email on every data row."
+        },
+        {
+          "id": "T2-A3",
+          "text": "Missing, empty and unknown tokens each return status 401 with no order data in the body, even when orders exist in the repository.",
+          "critical": true,
+          "verification": "Route tests for token undefined, '' and 'nope', asserting status 401 and that the body contains no order id or email."
+        },
+        {
+          "id": "T2-A4",
+          "text": "A user with no orders gets 200 and a body with only the header row.",
+          "critical": false,
+          "verification": "Route test for a logged-in user with zero orders."
+        },
+        {
+          "id": "T2-A5",
+          "text": "An email starting with + or - is neutralized in the route output.",
+          "critical": true,
+          "verification": "Route test: login a user with email '+evil@x.com' and assert the email cells start with '+ (single quote then plus) in the body."
+        },
+        {
+          "id": "T2-A6",
+          "text": "GET /orders and POST /checkout behave as before, and the full suite passes.",
+          "critical": true,
+          "verification": "Route test: GET /orders still returns [] for an unauthenticated call. `npx vitest run` passes, including test/cart.test.ts."
+        }
+      ],
+      "readiness": "ready",
+      "version": 3
+    },
+    {
+      "id": "T3",
+      "storyId": "S3",
+      "requirementIds": [
+        "R6",
+        "R7",
+        "R10"
+      ],
+      "objective": "Add a small theme module that resolves, persists and applies the light or dark theme. It takes injected storage, root element and matchMedia, and it has unit tests.",
+      "context": "No theming exists (E2). settings.tsx is a stateless stub with no storage. src/types.ts has no settings type. package.json declares no dependencies or UI test tooling, so tests must run in vitest's default node environment with fake storage, a fake root ({setAttribute, style}) and a fake matchMedia. The minimum visible mechanism is a data-theme attribute plus style.colorScheme on the document root. Create the module as a new file under src/ui/. Choose the name and storage key yourself and document the key.",
+      "constraints": [
+        "Pure logic with injected dependencies. Reference window, document and localStorage only inside thin default wiring, never at import time.",
+        "The default theme is the OS prefers-color-scheme setting when nothing valid is stored (P1 applied under R10). Use light when matchMedia is unavailable.",
+        "Storage failures (get or set throws) must never propagate.",
+        "Do not add dependencies, a stylesheet or a theme provider."
+      ],
+      "dependsOn": [],
+      "acceptance": [
+        {
+          "id": "T3.A1",
+          "text": "Resolution: a stored 'light' or 'dark' wins. Otherwise the OS preference decides (dark if matchMedia matches, else light). An invalid stored value is ignored. A missing matchMedia gives light.",
+          "critical": true,
+          "verification": "Unit tests with fake storage and matchMedia covering each case in the table."
+        },
+        {
+          "id": "T3.A2",
+          "text": "Setting or toggling a theme saves it to storage and applies it to the root. data-theme is set to the theme and style.colorScheme equals the theme.",
+          "critical": true,
+          "verification": "Unit test: toggle twice with a fake root and storage. Assert the stored value and the root attribute and colorScheme after each toggle."
+        },
+        {
+          "id": "T3.A3",
+          "text": "A reload simulation restores the choice. A new load with the same storage resolves and applies the previously saved theme, even when the OS preference is the opposite.",
+          "critical": true,
+          "verification": "Unit test: set 'dark' with the OS preferring light, then run a fresh load against the same fake storage and assert dark is applied."
+        },
+        {
+          "id": "T3.A4",
+          "text": "A storage that throws on get or set does not throw. The theme is still applied for the session.",
+          "critical": true,
+          "verification": "Unit test with a throwing fake storage."
+        },
+        {
+          "id": "T3.A5",
+          "text": "The existing suite still passes and no dependency was added.",
+          "critical": true,
+          "verification": "Run npm test, and run git diff -- package.json to show it is unchanged."
+        }
+      ],
+      "readiness": "ready",
+      "version": 1
+    },
+    {
+      "id": "T4",
+      "storyId": "S3",
+      "requirementIds": [
+        "R2",
+        "R6",
+        "R7"
+      ],
+      "objective": "Add a labelled Dark mode toggle to SettingsPage that uses the T3 theme module. It shows the current resolved theme, and switching it applies and saves the new theme. The existing Email notifications checkbox stays unchanged.",
+      "context": "src/ui/settings.tsx (lines 1-3) is a stateless SettingsPage() returning a <form> with one <label> 'Email notifications' wrapping an uncontrolled checkbox. It has no imports, hooks or props. package.json declares no dependencies, so React, jsdom and testing-library are not declared, and the JSX runtime and tsconfig are unknown. T3 creates the theme module (resolve, load, save and apply, with injected storage, root and matchMedia), and its path and API come from T3's output. First locate tsconfig and the JSX configuration, and check whether React is available, because that decides how the component can hold state and how it can be tested.",
+      "constraints": [
+        "Use only the T3 module for theme logic. Do not duplicate resolve, persist or apply logic in the component.",
+        "Do not add dependencies (React, jsdom, testing-library) without asking. If the toggle cannot be built or verified with what the repo has, stop and report the gap instead of adding tooling. The task then stays draft.",
+        "Do not change the existing Email notifications checkbox or its label.",
+        "Rendering without a DOM (no window, document or localStorage) must not throw. Use T3's injected defaults for that case.",
+        "No server calls and no API changes (R10)."
+      ],
+      "dependsOn": [
+        "T3"
+      ],
+      "acceptance": [
+        {
+          "id": "T4-A1",
+          "text": "SettingsPage renders a labelled 'Dark mode' checkbox or switch in addition to the unchanged Email notifications checkbox.",
+          "critical": true,
+          "verification": "Test or inspection of the SettingsPage element tree: a label with text 'Dark mode' wraps a control, and the 'Email notifications' markup is unchanged in the git diff."
+        },
+        {
+          "id": "T4-A2",
+          "text": "The control's initial checked state reflects the theme resolved by the T3 module: the stored choice, or else the OS preference.",
+          "critical": true,
+          "verification": "Test with injected storage holding 'dark' (checked) and 'light' (unchecked). With empty storage, an injected matchMedia returning dark gives checked."
+        },
+        {
+          "id": "T4-A3",
+          "text": "Switching the control calls the T3 module to apply the new theme to the root (data-theme and color-scheme) and to save it. Switching back reverts both.",
+          "critical": true,
+          "verification": "Test invoking the change handler with fake storage and a fake root, asserting data-theme, style.colorScheme and the stored value after each toggle."
+        },
+        {
+          "id": "T4-A4",
+          "text": "Rendering SettingsPage in the node test environment without a DOM does not throw.",
+          "critical": true,
+          "verification": "Test rendering or calling SettingsPage with no window or document defined. If JSX cannot be evaluated under vitest without a new dependency, report that in the task result instead of adding one."
+        },
+        {
+          "id": "T4-A5",
+          "text": "The full suite passes and no new dependency appears in package.json.",
+          "critical": true,
+          "verification": "Run `npx vitest run`, and check that `git diff package.json` is empty."
+        }
+      ],
+      "readiness": "draft",
+      "version": 2
+    }
+  ],
+  "taskHistory": [
+    {
+      "id": "T1",
+      "storyId": "S1",
+      "requirementIds": [
+        "R4",
+        "R7",
+        "R8"
+      ],
+      "objective": "Add a pure CSV formatter that takes an Order[] and returns a CSV string. Add unit tests for it.",
+      "context": "The Order type (src/types.ts:3) is { id, userId, items: Item[], createdAt }. The Item type (src/types.ts:1) is { sku, priceCents, qty, onSale? }. Order has no total or status. Evidence E1 shows the available columns are orderId, createdAt, sku, priceCents, qty, onSale, with one row per line item. The formatter is a new module, for example under src/orders/. Follow the plain unit-test style of test/cart.test.ts and put the new tests in test/. Column choice is the default assumption pending Q1, so keep the column list in one definition.",
+      "constraints": [
+        "The formatter is pure: no I/O, no repository or session access.",
+        "Do not compute order totals and do not import src/pricing.ts.",
+        "Records are separated by CRLF, and the document ends with a CRLF. State this rule in the tests.",
+        "Neutralize first, then quote. A string value starting with =, +, -, @, tab or CR gets a leading single quote.",
+        "Only string values are neutralized. Numbers are never altered.",
+        "Do not add dependencies."
+      ],
+      "dependsOn": [],
+      "acceptance": [
+        {
+          "id": "T1.A1",
+          "text": "The output starts with the header row orderId,createdAt,sku,priceCents,qty,onSale. An empty order list gives only the header row.",
+          "critical": true,
+          "verification": "Unit tests that assert the exact string for [] and for one order with two items."
+        },
+        {
+          "id": "T1.A2",
+          "text": "Each line item becomes one row. An order with zero items still gives one row, with empty item columns. onSale undefined is empty, and true or false is rendered as true or false.",
+          "critical": true,
+          "verification": "Unit tests with a multi-item order, a zero-item order and an item without onSale."
+        },
+        {
+          "id": "T1.A3",
+          "text": "Fields with a comma, double quote, CR or LF are wrapped in double quotes, and inner quotes are doubled (RFC 4180).",
+          "critical": true,
+          "verification": "Unit tests with sku values such as 'a,b', 'say \"hi\"' and 'line1\\nline2'. Compare to the expected strings."
+        },
+        {
+          "id": "T1.A4",
+          "text": "String values starting with =, +, -, @, tab or CR are prefixed with a single quote. This works together with quoting: a value like '=1,2' becomes a quoted field starting with '=. Numeric values, including a negative priceCents, are unchanged.",
+          "critical": true,
+          "verification": "Unit tests for each leading character, for the combined quote case, and for priceCents = -5 appearing as -5 without a quote."
+        },
+        {
+          "id": "T1.A5",
+          "text": "The existing suite still passes.",
+          "critical": true,
+          "verification": "Run npm test (vitest run). test/cart.test.ts passes and the new tests pass. If vitest is not installed, report that and stop. Do not add it silently."
+        }
+      ],
+      "readiness": "ready",
+      "version": 1
+    },
+    {
+      "id": "T2",
+      "storyId": "S2",
+      "requirementIds": [
+        "R1",
+        "R3",
+        "R5",
+        "R7",
+        "R9"
+      ],
+      "objective": "Register GET /orders.csv in the routes object. It returns the requesting user's orders as a CSV download, with 401 for unauthenticated callers. Cover it with route tests.",
+      "context": "The routes object in src/api/routes.ts:5-8 is keyed by 'METHOD /path'. Each handler takes a request like {token?} and returns a plain value. GET /orders (src/api/routes.ts:7) does `const u = currentUser(req.token); return u ? listOrders(u.id) : []`. currentUser(token) in src/auth/session.ts returns User | null from an in-memory session Map. login(token, user) creates sessions, which tests can use. src/orders/repository.ts exports the user-scoped listOrders(userId) and also saveOrder(o) and deleteOrder(id) for test setup and cleanup. No handler currently sets a status or headers, so this route introduces a response descriptor {status, headers, body}. Locate every consumer of `routes` with a repo search and record the result. The repository file list shows no server or dispatcher. The formatter comes from T1.",
+      "constraints": [
+        "Unauthenticated means no token, an unknown token or an empty token. It must return a 401 descriptor and must not return the empty-array behaviour of /orders. This is a decision: no existing 401 pattern exists, and R3 asked for the 'same way as other protected routes'. Record this in the task report.",
+        "The body is exactly the T1 formatter output for listOrders(user.id). The user id comes only from the session, never from query or body input.",
+        "Headers: Content-Type starts with text/csv, and Content-Disposition is attachment with filename orders.csv.",
+        "Do not modify the existing POST /checkout and GET /orders handlers or their return shapes.",
+        "If a consumer of `routes` outside this repo listing is found and it would break on a descriptor, stop and report. Do not change the consumer's contract on your own.",
+        "Tests must clean up saved orders (deleteOrder) and use unique tokens, because repository and session state is module-level."
+      ],
+      "dependsOn": [
+        "T1"
+      ],
+      "acceptance": [
+        {
+          "id": "T2.A1",
+          "text": "An authenticated user with orders gets status 200, a Content-Type starting with text/csv, Content-Disposition 'attachment; filename=\"orders.csv\"', and a body equal to the formatter output for their orders.",
+          "critical": true,
+          "verification": "Route test: login a token, saveOrder two orders for that user, call routes['GET /orders.csv']({token}), assert status, headers and body."
+        },
+        {
+          "id": "T2.A2",
+          "text": "There is no cross-user leakage. With orders saved for users A and B, A's CSV contains none of B's order ids or skus, and the reverse is also true.",
+          "critical": true,
+          "verification": "Route test with two sessions and distinctive ids and skus. Assert the absence of the other user's values in each body."
+        },
+        {
+          "id": "T2.A3",
+          "text": "Unauthenticated calls (no token, unknown token) get status 401. The response has no CSV body and no attachment Content-Disposition. No order data appears anywhere in the response.",
+          "critical": true,
+          "verification": "Route tests for undefined and unknown tokens, with orders saved for some user. Assert status 401 and that the serialized response contains none of the saved ids."
+        },
+        {
+          "id": "T2.A4",
+          "text": "An authenticated user with no orders gets 200 and a header-only CSV.",
+          "critical": false,
+          "verification": "Route test for a logged-in user with no saved orders."
+        },
+        {
+          "id": "T2.A5",
+          "text": "GET /orders and POST /checkout behave as before. The full suite passes, including test/cart.test.ts.",
+          "critical": true,
+          "verification": "Run npm test. A test asserts that GET /orders still returns [] for an unauthenticated call and returns the array for an authenticated one."
+        },
+        {
+          "id": "T2.A6",
+          "text": "The consumer search for `routes` is recorded in the task report.",
+          "critical": false,
+          "verification": "The report lists the search command and its result. It states whether any consumer exists and how the descriptor was reconciled."
+        }
+      ],
+      "readiness": "ready",
+      "version": 1
+    },
+    {
+      "id": "T1",
+      "storyId": "S1",
+      "requirementIds": [
+        "R4",
+        "R7",
+        "R8"
+      ],
+      "objective": "Add a pure CSV formatter that takes an Order[] and returns a CSV string. Add unit tests for it.",
+      "context": "The Order type (src/types.ts:3) is { id, userId, items: Item[], createdAt }. The Item type (src/types.ts:1) is { sku, priceCents, qty, onSale? }. Order has no total or status. Evidence E1 shows the available columns are orderId, createdAt, sku, priceCents, qty, onSale, with one row per line item. The formatter is a new module, for example under src/orders/. Follow the plain unit-test style of test/cart.test.ts and put the new tests in test/. Column choice is the default assumption pending Q1, so keep the column list in one definition.",
+      "constraints": [
+        "The formatter is pure: no I/O, no repository or session access.",
+        "Do not compute order totals and do not import src/pricing.ts.",
+        "Records are separated by CRLF, and the document ends with a CRLF. State this rule in the tests.",
+        "Neutralize first, then quote. A string value starting with =, +, -, @, tab or CR gets a leading single quote.",
+        "Only string values are neutralized. Numbers are never altered.",
+        "Do not add dependencies."
+      ],
+      "dependsOn": [],
+      "acceptance": [
+        {
+          "id": "T1.A1",
+          "text": "The output starts with the header row orderId,createdAt,sku,priceCents,qty,onSale. An empty order list gives only the header row.",
+          "critical": true,
+          "verification": "Unit tests that assert the exact string for [] and for one order with two items."
+        },
+        {
+          "id": "T1.A2",
+          "text": "Each line item becomes one row. An order with zero items still gives one row, with empty item columns. onSale undefined is empty, and true or false is rendered as true or false.",
+          "critical": true,
+          "verification": "Unit tests with a multi-item order, a zero-item order and an item without onSale."
+        },
+        {
+          "id": "T1.A3",
+          "text": "Fields with a comma, double quote, CR or LF are wrapped in double quotes, and inner quotes are doubled (RFC 4180).",
+          "critical": true,
+          "verification": "Unit tests with sku values such as 'a,b', 'say \"hi\"' and 'line1\\nline2'. Compare to the expected strings."
+        },
+        {
+          "id": "T1.A4",
+          "text": "String values starting with =, +, -, @, tab or CR are prefixed with a single quote. This works together with quoting: a value like '=1,2' becomes a quoted field starting with '=. Numeric values, including a negative priceCents, are unchanged.",
+          "critical": true,
+          "verification": "Unit tests for each leading character, for the combined quote case, and for priceCents = -5 appearing as -5 without a quote."
+        },
+        {
+          "id": "T1.A5",
+          "text": "The existing suite still passes.",
+          "critical": true,
+          "verification": "Run npm test (vitest run). test/cart.test.ts passes and the new tests pass. If vitest is not installed, report that and stop. Do not add it silently."
+        }
+      ],
+      "readiness": "draft",
+      "version": 2
+    },
+    {
+      "id": "T2",
+      "storyId": "S2",
+      "requirementIds": [
+        "R1",
+        "R3",
+        "R5",
+        "R7",
+        "R9"
+      ],
+      "objective": "Register GET /orders.csv in the routes object. It returns the requesting user's orders as a CSV download, with 401 for unauthenticated callers. Cover it with route tests.",
+      "context": "The routes object in src/api/routes.ts:5-8 is keyed by 'METHOD /path'. Each handler takes a request like {token?} and returns a plain value. GET /orders (src/api/routes.ts:7) does `const u = currentUser(req.token); return u ? listOrders(u.id) : []`. currentUser(token) in src/auth/session.ts returns User | null from an in-memory session Map. login(token, user) creates sessions, which tests can use. src/orders/repository.ts exports the user-scoped listOrders(userId) and also saveOrder(o) and deleteOrder(id) for test setup and cleanup. No handler currently sets a status or headers, so this route introduces a response descriptor {status, headers, body}. Locate every consumer of `routes` with a repo search and record the result. The repository file list shows no server or dispatcher. The formatter comes from T1.",
+      "constraints": [
+        "Unauthenticated means no token, an unknown token or an empty token. It must return a 401 descriptor and must not return the empty-array behaviour of /orders. This is a decision: no existing 401 pattern exists, and R3 asked for the 'same way as other protected routes'. Record this in the task report.",
+        "The body is exactly the T1 formatter output for listOrders(user.id). The user id comes only from the session, never from query or body input.",
+        "Headers: Content-Type starts with text/csv, and Content-Disposition is attachment with filename orders.csv.",
+        "Do not modify the existing POST /checkout and GET /orders handlers or their return shapes.",
+        "If a consumer of `routes` outside this repo listing is found and it would break on a descriptor, stop and report. Do not change the consumer's contract on your own.",
+        "Tests must clean up saved orders (deleteOrder) and use unique tokens, because repository and session state is module-level."
+      ],
+      "dependsOn": [
+        "T1"
+      ],
+      "acceptance": [
+        {
+          "id": "T2.A1",
+          "text": "An authenticated user with orders gets status 200, a Content-Type starting with text/csv, Content-Disposition 'attachment; filename=\"orders.csv\"', and a body equal to the formatter output for their orders.",
+          "critical": true,
+          "verification": "Route test: login a token, saveOrder two orders for that user, call routes['GET /orders.csv']({token}), assert status, headers and body."
+        },
+        {
+          "id": "T2.A2",
+          "text": "There is no cross-user leakage. With orders saved for users A and B, A's CSV contains none of B's order ids or skus, and the reverse is also true.",
+          "critical": true,
+          "verification": "Route test with two sessions and distinctive ids and skus. Assert the absence of the other user's values in each body."
+        },
+        {
+          "id": "T2.A3",
+          "text": "Unauthenticated calls (no token, unknown token) get status 401. The response has no CSV body and no attachment Content-Disposition. No order data appears anywhere in the response.",
+          "critical": true,
+          "verification": "Route tests for undefined and unknown tokens, with orders saved for some user. Assert status 401 and that the serialized response contains none of the saved ids."
+        },
+        {
+          "id": "T2.A4",
+          "text": "An authenticated user with no orders gets 200 and a header-only CSV.",
+          "critical": false,
+          "verification": "Route test for a logged-in user with no saved orders."
+        },
+        {
+          "id": "T2.A5",
+          "text": "GET /orders and POST /checkout behave as before. The full suite passes, including test/cart.test.ts.",
+          "critical": true,
+          "verification": "Run npm test. A test asserts that GET /orders still returns [] for an unauthenticated call and returns the array for an authenticated one."
+        },
+        {
+          "id": "T2.A6",
+          "text": "The consumer search for `routes` is recorded in the task report.",
+          "critical": false,
+          "verification": "The report lists the search command and its result. It states whether any consumer exists and how the descriptor was reconciled."
+        }
+      ],
+      "readiness": "draft",
+      "version": 2
+    },
+    {
+      "id": "T4",
+      "storyId": "S3",
+      "requirementIds": [
+        "R2",
+        "R6",
+        "R7"
+      ],
+      "objective": "Add a labelled Dark mode toggle to SettingsPage that uses the T3 module. It shows the current theme, and switching it applies and saves the new theme.",
+      "context": "src/ui/settings.tsx:1-3 is a stateless function component returning a form with one 'Email notifications' checkbox. The file has no imports, and the JSX is used without a React import. package.json does not declare React. Whether React and its automatic JSX runtime are available is unverified. Locate any node_modules, tsconfig or bundler config before starting. On mount the component loads the stored or OS-default theme and applies it, so the settings page itself restores the choice after a reload.",
+      "constraints": [
+        "Stop and report if React or the JSX runtime cannot be resolved. Do not install React or testing libraries without confirmation. The task stays draft until this is known.",
+        "The component delegates all persistence and DOM application to the T3 module. It holds no storage logic of its own.",
+        "Keep the existing Email notifications checkbox and label unchanged.",
+        "Rendering without a DOM must not throw. Guard any window or document access.",
+        "Do not edit package.json."
+      ],
+      "dependsOn": [
+        "T3"
+      ],
+      "acceptance": [
+        {
+          "id": "T4.A1",
+          "text": "SettingsPage renders a labelled 'Dark mode' checkbox or switch, and the existing 'Email notifications' checkbox is still present.",
+          "critical": true,
+          "verification": "If react-dom/server is resolvable, a vitest test uses renderToString(SettingsPage) and asserts both labels and inputs. Otherwise report the missing dependency as a blocker."
+        },
+        {
+          "id": "T4.A2",
+          "text": "Changing the control calls the T3 toggle and set logic. The control's checked state reflects the resolved theme.",
+          "critical": true,
+          "verification": "Code-level check: the change handler calls only the T3 module. Behaviour is covered by T3.A2 and T3.A3. State in the report how the handler was exercised, or why it could not be."
+        },
+        {
+          "id": "T4.A3",
+          "text": "Rendering the component without window, document or localStorage does not throw.",
+          "critical": true,
+          "verification": "The renderToString test in node runs without a DOM and passes."
+        },
+        {
+          "id": "T4.A4",
+          "text": "The full suite passes and package.json is unchanged.",
+          "critical": true,
+          "verification": "Run npm test and git diff -- package.json."
+        }
+      ],
+      "readiness": "draft",
+      "version": 1
+    }
+  ],
+  "evidence": [
+    {
+      "id": "E1",
+      "missionId": "X1",
+      "question": "How are routes registered and authenticated in src/api/routes.ts, how does src/auth/session.ts expose the current user, and what does src/orders/repository.ts offer for fetching orders (is there a per-user query, what does it return, is it sync or async)? Also quote the Order type from src/types.ts.",
+      "findings": [
+        "Routes are a plain exported object literal `routes` keyed by \"METHOD /path\" strings. Each value is a handler `(req) => result`. There is no router, middleware chain or framework (src/api/routes.ts:5-8).",
+        "Existing routes: \"POST /checkout\" takes `{token?, items}` and returns `{price: checkoutPrice(items, currentUser(token))}`. \"GET /orders\" takes `{token?}` (src/api/routes.ts:6-7).",
+        "Authentication is per handler. There is no middleware. A handler calls `currentUser(req.token)`. GET /orders does `const u = currentUser(req.token); return u ? listOrders(u.id) : [];`. An unauthenticated caller gets an empty array, not a 401 (src/api/routes.ts:7).",
+        "POST /checkout calls currentUser(req.token) and passes the possibly-null result straight to checkoutPrice. Whether it enforces auth is not visible in the files read (src/api/routes.ts:6).",
+        "src/auth/session.ts keeps an in-memory `Map<string, User>` of sessions keyed by token. `currentUser(token: string | undefined): User | null` returns the User, or null when the token is missing or unknown. `login(token, user)` stores a session. The user id is `currentUser(token)?.id` (src/auth/session.ts:3-7).",
+        "src/orders/repository.ts uses a module-level in-memory array `orders: Order[]` (src/orders/repository.ts:3). Everything is synchronous with no promises.",
+        "`listOrders(userId: string)` is a per-user query. It returns `Order[]` by synchronous `orders.filter(o => o.userId === userId)` (src/orders/repository.ts:5). Other exports: `saveOrder(o: Order): void` and `deleteOrder(id: string)`. There is no get-by-id and no list-all function.",
+        "Order type, quoted from src/types.ts:3: `export type Order = { id: string; userId: string; items: Item[]; createdAt: string };`",
+        "Item type, src/types.ts:1: `export type Item = { sku: string; priceCents: number; qty: number; onSale?: boolean };`. User type, src/types.ts:2: `export type User = { id: string; email: string };`",
+        "Order has no total or status field. The available CSV columns are id, userId, createdAt (an ISO string, by type only) and the per-item fields sku, priceCents, qty and optional onSale. A per-order total would have to be computed from the items, and src/pricing.ts is outside the allowed scope.",
+        "Handlers return plain values, either objects or arrays. No handler sets response headers, a status code or a content type. There is no response object in this layer, so there is no existing pattern for Content-Type or Content-Disposition."
+      ],
+      "refs": [
+        {
+          "kind": "file",
+          "ref": "src/api/routes.ts:5-8",
+          "excerpt": "\"GET /orders\": (req: { token?: string }) => { const u = currentUser(req.token); return u ? listOrders(u.id) : []; },"
+        },
+        {
+          "kind": "symbol",
+          "ref": "src/auth/session.ts:4",
+          "excerpt": "export function currentUser(token: string | undefined): User | null"
+        },
+        {
+          "kind": "symbol",
+          "ref": "src/orders/repository.ts:5",
+          "excerpt": "export const listOrders = (userId: string) => orders.filter((o) => o.userId === userId);"
+        },
+        {
+          "kind": "symbol",
+          "ref": "src/types.ts:3",
+          "excerpt": "export type Order = { id: string; userId: string; items: Item[]; createdAt: string };"
+        },
+        {
+          "kind": "file",
+          "ref": "src/types.ts:1-2"
+        }
+      ],
+      "conclusions": [
+        "Add \"GET /orders.csv\" as a new key in the `routes` object in src/api/routes.ts, next to \"GET /orders\". Follow the same pattern: `(req: {token?: string}) => ...`.",
+        "For R3, call `currentUser(req.token)` and use `listOrders(u.id)`. That query is already scoped to the user, so no new repository code is needed. If the user is null, don't copy the empty-array behaviour of /orders. Decide what an unauthenticated caller should get, such as a 401-style result. The current handler style has no way to express a status, so this needs a decision.",
+        "For R8, the CSV can use id, userId, createdAt, and either one row per item (sku, priceCents, qty, onSale) or an aggregate per order. The CSV string can be built synchronously, because listOrders is sync.",
+        "The routes layer returns raw values and has no header mechanism. A CSV route has to return the CSV string, or an object carrying the content type and body. Adding that depends on how the caller or server outside these files uses `routes`. Check the dispatcher before implementing."
+      ],
+      "uncertainties": [
+        "It is unclear how `routes` is consumed (the server or dispatcher), so I can't say how a handler could set Content-Type: text/csv, a status such as 401, or Content-Disposition.",
+        "I don't know whether checkoutPrice rejects a null user, so I can't say whether /checkout enforces authentication.",
+        "createdAt is typed as a string. Its actual format (ISO or otherwise) is not enforced by the type.",
+        "I can't say whether existing tests or other callers depend on the shape of the /orders response."
+      ],
+      "limitations": [
+        "Only the four allowed files were read: src/api/routes.ts, src/auth/session.ts, src/orders/repository.ts and src/types.ts. I did not read src/pricing.ts, the server or dispatcher, or any tests.",
+        "Nothing was run or modified. Findings come from static reading only.",
+        "No plan file was written, because the mission restricts me to a read-only structured report."
+      ],
+      "repoHead": "56f179abbe88e93e891fb702dc6d3b67f146341b:04d9f8ba03e23794",
+      "model": "claude-sonnet-5-5",
+      "scopeKey": "src/api/routes.ts, src/auth/session.ts, src/orders/repository.ts, src/types.ts|src/api/routes.ts,src/auth/session.ts,src/orders/repository.ts,src/types.ts",
+      "validated": true,
+      "stale": false,
+      "at": "2026-11-24T01:41:04.919Z"
+    },
+    {
+      "id": "E2",
+      "missionId": "X2",
+      "question": "What does src/ui/settings.tsx currently render and how does it hold or persist settings? Is there any existing theming mechanism (CSS variables, theme context, class or attribute on the root, stylesheet files) that a dark-mode toggle could plug into? Is there any server-side per-user settings store?",
+      "findings": [
+        "src/ui/settings.tsx is a 3-line stateless function component `SettingsPage()` that returns a `<form>` with one `<label>` 'Email notifications' wrapping an uncontrolled `<input type=\"checkbox\" />`.",
+        "The component has no state (no hooks), no props, no onChange or submit handler, and no persistence (no localStorage, cookie or fetch). The checkbox value is not saved anywhere.",
+        "The file has no imports. It has no CSS import, no className or style attributes, and no theme context or provider usage.",
+        "No theming mechanism appears in the files I was allowed to read: no CSS variables, theme context, root class or attribute, or stylesheet reference.",
+        "src/types.ts defines only Item, User ({id, email}) and Order. There is no Settings or Preferences type, and User has no theme or notification field.",
+        "package.json has only name 'shop', type 'module' and a script test = 'vitest run'. It lists no dependencies or devDependencies. Vitest is the test runner by script name, but it isn't declared.",
+        "package.json declares no UI framework (React isn't listed), and no UI testing libraries such as @testing-library or jsdom. The .tsx file uses JSX without importing React.",
+        "README.md is two lines: 'Tiny storefront: cart, pricing, orders, auth sessions and a settings page.' It has no information on theming, settings storage or architecture."
+      ],
+      "refs": [
+        {
+          "kind": "file",
+          "ref": "src/ui/settings.tsx:1-3",
+          "excerpt": "export function SettingsPage() { return <form><label>Email notifications <input type=\"checkbox\" /></label></form>; }"
+        },
+        {
+          "kind": "file",
+          "ref": "src/types.ts:1-3",
+          "excerpt": "Item, User, Order types only"
+        },
+        {
+          "kind": "file",
+          "ref": "package.json:5",
+          "excerpt": "\"test\": \"vitest run\""
+        },
+        {
+          "kind": "file",
+          "ref": "README.md:2"
+        }
+      ],
+      "conclusions": [
+        "The settings page is a bare stub, so a dark-mode toggle has nothing to plug into. The feature needs a new theme mechanism, for example a data-theme attribute or class on the document root plus CSS variables, and possibly a context.",
+        "There's no user-settings type, so one would need adding, for example a Settings or Preferences type in src/types.ts.",
+        "The preference could live client-side in localStorage, or server-side if a per-user store is added. I couldn't confirm whether the server has such a store (R10/Q2 depends on this).",
+        "Sizing: the UI side is small. The unknowns are the app entry point and stylesheets, the React setup, and the backend, all outside the files I read."
+      ],
+      "uncertainties": [
+        "Whether a server-side per-user settings store or API exists is unverified. I did not read src/api/routes.ts, because it wasn't in the allowed paths.",
+        "Whether other UI files, stylesheets (.css), an index.html or an app root exist elsewhere that apply a theme is unknown. I didn't search the repo.",
+        "I couldn't confirm the UI framework. The JSX suggests React, but package.json doesn't declare it, and the JSX runtime and tsconfig settings are unknown.",
+        "I couldn't confirm that vitest is installed, or whether any test files or UI testing libraries (jsdom, testing-library) exist. The package.json lists no dependencies."
+      ],
+      "limitations": [
+        "I read only the four allowed files: src/ui/settings.tsx, src/types.ts, package.json and README.md. src/api/routes.ts is in the question's scope but not in the allowed paths, so I didn't read it.",
+        "I did not search other directories, run any commands, or check lockfiles, node_modules or git history.",
+        "This was read-only, so I made no changes. I did not write a plan file."
+      ],
+      "repoHead": "56f179abbe88e93e891fb702dc6d3b67f146341b:04d9f8ba03e23794",
+      "model": "claude-sonnet-5-5",
+      "scopeKey": "src/ui/settings.tsx, src/types.ts, src/api/routes.ts, package.json (ui framework and test tooling), readme.md|README.md,package.json,src/types.ts,src/ui/settings.tsx",
+      "validated": true,
+      "stale": false,
+      "at": "2026-11-24T01:41:18.576Z"
+    }
+  ],
+  "budget": {
+    "quota": 8,
+    "ceiling": 16,
+    "ledger": [
+      {
+        "missionId": "X1",
+        "model": "claude-sonnet-5-5",
+        "units": 3,
+        "costUsd": 0.038549599999999996,
+        "outcome": "ok",
+        "at": "2026-11-24T01:40:47.361Z"
+      },
+      {
+        "missionId": "X2",
+        "model": "claude-sonnet-5-5",
+        "units": 3,
+        "costUsd": 0.0316289,
+        "outcome": "ok",
+        "at": "2026-11-24T01:41:04.940Z"
+      }
+    ],
+    "extensions": []
+  },
+  "approvals": {
+    "scope": null,
+    "plan": null,
+    "execution": null
+  },
+  "verifications": [],
+  "events": [
+    {
+      "id": "EV1",
+      "type": "requirement-change",
+      "taskIds": [],
+      "requirementIds": [
+        "R11",
+        "R8"
+      ],
+      "detail": "Change of scope: the CSV export must also include the customer's email column.",
+      "at": "2026-11-24T01:43:20.765Z"
+    }
+  ],
+  "published": [],
+  "closure": null
+}

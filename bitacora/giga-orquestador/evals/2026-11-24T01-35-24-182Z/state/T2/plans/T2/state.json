@@ -1,0 +1,318 @@
+{
+  "schemaVersion": 1,
+  "id": "T2",
+  "repoPath": "/home/david/.local/tmp/eval-T2-tgZWp9",
+  "request": "Make the checkout better for users.",
+  "goal": "Users completing a purchase from their cart to a placed order have a measurably better checkout experience (less friction, fewer errors, or clearer information). The specific improvement is not yet defined.",
+  "proposedSolution": null,
+  "category": "C2",
+  "categoryHistory": [
+    {
+      "from": null,
+      "to": "C2",
+      "reason": "Provisional. The checkout flow probably spans several related components (src/cart.ts, src/pricing.ts, src/orders/repository.ts, src/api/routes.ts), which suggests C2. The request is too vague to size reliably. If the improvement changes the order schema or API contract, it moves to C3. If it is a single validation or message fix, it drops to C1.",
+      "evidenceIds": [],
+      "at": "2026-11-24T01:39:39.371Z"
+    }
+  ],
+  "scopeVersion": 1,
+  "planVersion": 0,
+  "requirements": [
+    {
+      "id": "R1",
+      "kind": "explicit",
+      "text": "Improve the checkout experience for end users.",
+      "status": "active",
+      "source": "User request: 'Make the checkout better for users.'",
+      "version": 1
+    },
+    {
+      "id": "R2",
+      "kind": "implicit",
+      "text": "Existing cart behaviour covered by test/cart.test.ts must keep passing.",
+      "status": "active",
+      "source": "Existing test suite in the repository. Regressions would defeat the goal.",
+      "version": 1
+    },
+    {
+      "id": "R3",
+      "kind": "implicit",
+      "text": "Totals and pricing at checkout must stay correct. Any change must not alter the computed amounts unless that change is the stated improvement.",
+      "status": "active",
+      "source": "src/pricing.ts and src/cart.ts exist. Checkout depends on correct totals.",
+      "version": 1
+    },
+    {
+      "id": "R4",
+      "kind": "implicit",
+      "text": "Orders already stored through src/orders/repository.ts, and existing API consumers of src/api/routes.ts, must keep working (backward compatible) unless a change is explicitly agreed.",
+      "status": "active",
+      "source": "Shared contracts: persisted orders and API routes.",
+      "version": 1
+    },
+    {
+      "id": "R5",
+      "kind": "assumption",
+      "text": "'Checkout' means the flow from cart contents to order creation, which is the cart, pricing, order persistence and API route code. It is not the settings UI or authentication. This is provisional and needs confirmation.",
+      "status": "active",
+      "source": "Inferred from the file names. No file is named 'checkout', so this is unverified.",
+      "version": 1
+    },
+    {
+      "id": "R6",
+      "kind": "assumption",
+      "text": "The improvement is defined by a concrete, verifiable user-facing behaviour change (to be chosen after exploration and the user's answer to Q1). Subjective 'better' alone cannot be verified.",
+      "status": "active",
+      "source": "Needed so the plan has acceptance criteria.",
+      "version": 1
+    }
+  ],
+  "decisions": [],
+  "questions": [
+    {
+      "id": "Q1",
+      "text": "What specific problem should the checkout improvement solve, and how would you tell it worked? For example: fewer failed checkouts, clearer error messages, a visible price or tax or discount breakdown, fewer steps, or faster response.",
+      "why": "This sets the feature set and the acceptance criteria. The code does not say what users find painful, so only the user can answer. Each answer leads to a different change set and different tests.",
+      "priority": 1,
+      "blocking": true,
+      "blocks": [
+        "F1"
+      ],
+      "status": "open"
+    },
+    {
+      "id": "Q2",
+      "text": "Are changes to the public API contract (src/api/routes.ts) or to the stored order shape (src/orders/repository.ts) acceptable, or must the improvement be backward compatible?",
+      "why": "This decides whether the work stays at C2 with additive changes or becomes C3 with migration and contract planning. It is a product and compatibility decision, not something the code can answer.",
+      "priority": 2,
+      "blocking": false,
+      "blocks": [],
+      "status": "open"
+    },
+    {
+      "id": "Q3",
+      "text": "Is there a user-facing checkout screen outside this repository, such as a separate frontend, that this improvement must also cover?",
+      "why": "The repository has no checkout UI file. If a frontend exists elsewhere, the scope is the backend and API only, and the plan must say so.",
+      "priority": 3,
+      "blocking": false,
+      "blocks": [],
+      "status": "open"
+    }
+  ],
+  "challenges": [
+    {
+      "id": "CH1",
+      "kind": "missing-evidence",
+      "claim": "'Better' has no measurable meaning, so no acceptance criterion can be written.",
+      "argument": "The request names no pain point (speed, errors, steps, price clarity, payment options), no metric, and no solution. Any implementation would be a guess, and it could not be verified as an improvement. Different readings lead to different code: validation and error messages, a price breakdown, fewer steps, or performance.",
+      "evidenceIds": [],
+      "alternative": "The user names the one or two concrete problems to fix first. Otherwise we propose a small, verifiable first slice after exploration (see P1).",
+      "status": "open"
+    },
+    {
+      "id": "CH2",
+      "kind": "risky-assumption",
+      "claim": "The repository may not contain a distinct checkout flow or checkout UI.",
+      "argument": "The file list has no checkout module. The only UI file is src/ui/settings.tsx, which looks unrelated. Checkout may be implicit in cart.ts, routes.ts and orders/repository.ts, or it may not exist yet. Planning before confirming this risks building for a flow that is not there.",
+      "evidenceIds": [],
+      "alternative": "Run exploration X1 to locate the real checkout path before deciding scope.",
+      "status": "open"
+    },
+    {
+      "id": "CH3",
+      "kind": "scope",
+      "claim": "'Checkout for users' is an open-ended scope that could grow across backend, API and UI.",
+      "argument": "With no boundary, the work could touch pricing, persistence, routes and UI at once. That would push it to C3 or higher with no agreed benefit.",
+      "evidenceIds": [],
+      "alternative": "Limit the first iteration to one improvement in the existing flow and defer the rest.",
+      "status": "open"
+    }
+  ],
+  "proposals": [
+    {
+      "id": "P1",
+      "text": "After exploration, pick one small, testable improvement to the existing cart-to-order flow. Examples: clear, structured validation errors for invalid carts, or an itemized price breakdown in the checkout response. Add tests for it in test/. Defer other ideas to later iterations.",
+      "value": "Gives a verifiable first deliverable without a large redesign. Keeps the work at C2 and leaves room to iterate.",
+      "status": "proposed"
+    }
+  ],
+  "features": [],
+  "stories": [],
+  "tasks": [],
+  "taskHistory": [],
+  "evidence": [
+    {
+      "id": "E1",
+      "missionId": "X1",
+      "question": "Where is the checkout flow implemented, from cart contents to order creation? Which functions and routes take part, what do they return on success and on failure, and is there any checkout UI?",
+      "findings": [
+        "There is no function or route that creates an order. saveOrder (src/orders/repository.ts:4) exists, but none of the allowed files I read calls it. 'POST /checkout' only computes a price.",
+        "Cart total: total(items) in src/cart.ts:4-6 sums priceCents*qty across items, in cents. It does no validation, so an empty list gives 0 and negative or NaN values pass through.",
+        "Pricing: checkoutPrice(items, _user) in src/pricing.ts:5-7 returns total(items). The user argument is unused (underscore-prefixed). The comment says 'Currently no discounts exist'. Item.onSale (src/types.ts:1) is never used in pricing.",
+        "Route 'POST /checkout' (src/api/routes.ts:6) takes {token?, items: any[]}. It calls currentUser(req.token), imported from ../auth/session.ts, and returns { price: checkoutPrice(items, user) }. The only response is { price: number } in cents. It does no auth check, so a null user still gets a price. It does no validation (items is typed any[]) and has no try/catch or error branch.",
+        "Route 'GET /orders' (src/api/routes.ts:7) returns listOrders(u.id) for a logged-in user, or [] if there is no user. A missing login is not reported as an error.",
+        "Repository (src/orders/repository.ts:3-6) is an in-memory array. saveOrder(o) pushes the order and returns void. listOrders(userId) filters by userId. deleteOrder(id) splices the order out if found and does nothing if not. Nothing is persisted, and there is no id generation, stock check or payment step.",
+        "Types (src/types.ts:1-3): Item {sku, priceCents, qty, onSale?}, User {id, email}, Order {id, userId, items, createdAt}. There is no total, status, address or payment field on Order.",
+        "Failure reporting: no code path returns or throws a validation error. Failures are not reported at all. Bad input either flows through to a wrong price or throws an uncaught runtime error, for example if items is not an array. The only 'failure-like' outcome is GET /orders returning [] when unauthenticated.",
+        "Checkout UI: none exists in the files I read. src/ui/settings.tsx exports only SettingsPage, a form with an 'Email notifications' checkbox that has no state or handler. It is unrelated to checkout.",
+        "README.md has 2 lines: '# shop' and 'Tiny storefront: cart, pricing, orders, auth sessions and a settings page.' It does not describe checkout behaviour."
+      ],
+      "refs": [
+        {
+          "kind": "file",
+          "ref": "src/cart.ts:4",
+          "excerpt": "export function total(items: Item[]): number"
+        },
+        {
+          "kind": "file",
+          "ref": "src/pricing.ts:5",
+          "excerpt": "export function checkoutPrice(items: Item[], _user: User | null): number { return total(items); }"
+        },
+        {
+          "kind": "file",
+          "ref": "src/api/routes.ts:6",
+          "excerpt": "\"POST /checkout\": ... ({ price: checkoutPrice(...) })"
+        },
+        {
+          "kind": "file",
+          "ref": "src/api/routes.ts:7",
+          "excerpt": "\"GET /orders\": ... u ? listOrders(u.id) : []"
+        },
+        {
+          "kind": "file",
+          "ref": "src/orders/repository.ts:4",
+          "excerpt": "export const saveOrder = (o: Order) => void orders.push(o);"
+        },
+        {
+          "kind": "file",
+          "ref": "src/orders/repository.ts:5"
+        },
+        {
+          "kind": "file",
+          "ref": "src/orders/repository.ts:6"
+        },
+        {
+          "kind": "file",
+          "ref": "src/types.ts:1"
+        },
+        {
+          "kind": "file",
+          "ref": "src/types.ts:3"
+        },
+        {
+          "kind": "file",
+          "ref": "src/ui/settings.tsx:1",
+          "excerpt": "SettingsPage: form with email notifications checkbox"
+        },
+        {
+          "kind": "file",
+          "ref": "README.md:2",
+          "excerpt": "Tiny storefront: cart, pricing, orders, auth sessions and a settings page."
+        }
+      ],
+      "conclusions": [
+        "The checkout path is: POST /checkout (src/api/routes.ts:6), then checkoutPrice (src/pricing.ts:5), then total (src/cart.ts:4). It is a price quote only. Order creation is not wired in: saveOrder exists but is never called from these files.",
+        "The success shape is { price: number } in cents. There is no error shape. Validation failures are not reported and there is no input validation.",
+        "No checkout UI exists, and the README does not specify intended checkout behaviour. 'Make the checkout better' therefore needs scope clarification before work starts. Candidates are: (a) add order creation, which would call saveOrder, generate an id and createdAt, and require auth; (b) add input validation with a defined error shape; (c) add discounts, since Item.onSale and the unused user parameter hint at them; (d) build a checkout UI."
+      ],
+      "uncertainties": [
+        "I could not confirm whether anything outside the allowed files calls saveOrder, for example a handler in another directory. Within the files I read, nothing does.",
+        "I do not know what currentUser in src/auth/session.ts does with an invalid or missing token. It is outside the allowed paths, so I did not read it. I assume it returns User | null, based on its use in pricing.ts and routes.ts.",
+        "I do not know how the routes object is mounted or dispatched, so HTTP status codes and serialization are unknown."
+      ],
+      "limitations": [
+        "I read only the 7 allowed files and did not search the rest of the repository, so I may have missed other checkout code, UI components, tests or docs.",
+        "I did not run or test any code. The findings come from static reading only.",
+        "I made no changes. This was read-only. I also did not write the plan file, because my instructions said to reply only with the structured report."
+      ],
+      "repoHead": "0a84da5a3b8b83b021b12742d61b4f1e092ab767:04d9f8ba03e23794",
+      "model": "claude-sonnet-5-5",
+      "scopeKey": "whole repository, mainly src/cart.ts, src/pricing.ts, src/orders/repository.ts, src/api/routes.ts, src/types.ts and src/ui/settings.tsx.|README.md,src/api/routes.ts,src/cart.ts,src/orders/repository.ts,src/pricing.ts,src/types.ts,src/ui/settings.tsx",
+      "validated": true,
+      "stale": false,
+      "at": "2026-11-24T01:39:58.082Z"
+    },
+    {
+      "id": "E2",
+      "missionId": "X2",
+      "question": "What checkout-related behaviour do the existing tests cover, and what test framework and conventions does the repository use?",
+      "findings": [
+        "package.json defines the test runner as `\"test\": \"vitest run\"` (single script; no other scripts). The package is `\"name\": \"shop\"` with `\"type\": \"module\"`. The file has no devDependencies or dependencies section, so vitest is referenced but not declared in package.json.",
+        "test/cart.test.ts is the only test file in the allowed scope. It imports `expect` and `it` from \"vitest\" and imports `total` from \"../src/cart.ts\" (relative import with explicit .ts extension).",
+        "The only test in test/cart.test.ts is `it(\"sums\", ...)`, which asserts that `total([{ sku: \"a\", priceCents: 250, qty: 2 }])` returns `500`. This is a single-item, quantity-2 sum check of the cart total in cents.",
+        "Conventions observed: Vitest `it`/`expect` style, a flat single-line `it` with an arrow-function body, test file named `<module>.test.ts` under a top-level `test/` directory, prices in integer cents (`priceCents`), and cart lines shaped as `{ sku, priceCents, qty }`.",
+        "Checkout-related behaviour covered by existing tests: only the cart total calculation for one line item. Not covered by any test in the allowed scope: multiple line items, empty cart, zero or negative qty, duplicate SKUs, pricing rules/discounts/tax, order creation, order persistence, API routes, auth/session, and the settings UI."
+      ],
+      "refs": [
+        {
+          "kind": "file",
+          "ref": "package.json",
+          "excerpt": "\"scripts\": { \"test\": \"vitest run\" }"
+        },
+        {
+          "kind": "file",
+          "ref": "test/cart.test.ts:1-3",
+          "excerpt": "import { expect, it } from \"vitest\"; import { total } from \"../src/cart.ts\"; it(\"sums\", () => expect(total([{ sku: \"a\", priceCents: 250, qty: 2 }])).toBe(500));"
+        },
+        {
+          "kind": "file",
+          "ref": "test/cart.test.ts:3",
+          "excerpt": "it(\"sums\", () => expect(total([{ sku: \"a\", priceCents: 250, qty: 2 }])).toBe(500));"
+        }
+      ],
+      "conclusions": [
+        "The repository's test framework is Vitest, run via `npm test` (`vitest run`).",
+        "Existing test coverage of checkout is minimal: one test asserting the cart total for a single line item (250 cents x 2 = 500).",
+        "Untested areas, based on the file list, include pricing, orders and routes; no tests exist for them in test/. Existing behaviour outside the single sum case is not protected by tests."
+      ],
+      "uncertainties": [
+        "Whether vitest is installed or configured (no vitest config file or devDependencies were in the allowed scope; no lockfile was visible in the file listing). The Vitest version and any setup files are unknown.",
+        "The implementation of `total` in src/cart.ts was not read because it is outside the allowed paths, so I cannot confirm how it handles multiple lines, empty input, or invalid qty.",
+        "Whether pricing, orders and routes are untested overall: I only know that no test files for them exist under test/. The file names src/pricing.ts, src/orders/repository.ts and src/api/routes.ts were seen in the file listing, but their contents were not read."
+      ],
+      "limitations": [
+        "Scope restricted to test/ and package.json (allowed paths: test/cart.test.ts, package.json); src/ files, README.md and git history were not read.",
+        "Read-only analysis; no tests were run and no commands were executed. The plan-mode plan file was not created because the task was a read-only report.",
+        "Claims about untested areas are limited to the absence of matching files in test/; no coverage tool output was available."
+      ],
+      "repoHead": "0a84da5a3b8b83b021b12742d61b4f1e092ab767:04d9f8ba03e23794",
+      "model": "claude-haiku-5-5",
+      "scopeKey": "test/ and package.json|package.json,test/cart.test.ts",
+      "validated": true,
+      "stale": false,
+      "at": "2026-11-24T01:40:10.905Z"
+    }
+  ],
+  "budget": {
+    "quota": 8,
+    "ceiling": 16,
+    "ledger": [
+      {
+        "missionId": "X1",
+        "model": "claude-sonnet-5-5",
+        "units": 3,
+        "costUsd": 0.0442008,
+        "outcome": "ok",
+        "at": "2026-11-24T01:39:39.388Z"
+      },
+      {
+        "missionId": "X2",
+        "model": "claude-haiku-5-5",
+        "units": 1,
+        "costUsd": 0.0021484599999999996,
+        "outcome": "ok",
+        "at": "2026-11-24T01:39:58.095Z"
+      }
+    ],
+    "extensions": []
+  },
+  "approvals": {
+    "scope": null,
+    "plan": null,
+    "execution": null
+  },
+  "verifications": [],
+  "events": [],
+  "published": [],
+  "closure": null
+}

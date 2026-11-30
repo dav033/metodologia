@@ -1,0 +1,47 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Pictures · Servidor",
+    "subtitle": "Arquitectura objetivo en discusión. La lógica de servidor que sigue en Next.js migrará al backend.",
+    "locale": "es",
+    "output": "server.html",
+    "animation": "none",
+    "viewBox": [1500, 1320],
+    "views": [
+      {"id":"server-all","label":"Servidor completo","focus":["api","accounts","conversation","projects","environment","catalog","payments","materials","purchase","ai"],"note":"Módulos dentro de un backend modular. Cada bloque representa una responsabilidad, no un servicio independiente."},
+      {"id":"environment-view","label":"Entorno, catálogo y pagos","focus":["environment","catalog","payments","purchase"],"note":"El frontend se mantiene. El entorno cambia el catálogo y la lógica de pagos; el significado concreto de entorno sigue abierto."},
+      {"id":"business-view","label":"Módulos de negocio","focus":["accounts","conversation","projects","environment","catalog","payments","materials","purchase"],"note":"La capa de negocio conserva permisos, recorrido, diseños, cantidades, precios y compra."},
+      {"id":"ai-view","label":"Capa de IA","focus":["conversation","ai"],"note":"Análisis de fotografías y generación de imágenes en una capa aparte. Otros usos conversacionales de IA quedan por acordar."}
+    ]
+  },
+  "components": [
+    {"id":"api","type":"backend","icon":"cloud","label":"API del servidor · FastAPI","sublabel":"Entrada de web y adaptadores de canal","pos":[520,80],"size":[450,110]},
+    {"id":"accounts","type":"backend","icon":"security","label":"Cuentas y permisos","sublabel":"Usuarios · sesiones · planes · acceso","pos":[90,330],"size":[370,110]},
+    {"id":"conversation","type":"backend","icon":"messagebus","label":"Conversaciones y recorrido","sublabel":"Estado del customer journey compartido","pos":[560,330],"size":[380,110]},
+    {"id":"projects","type":"backend","icon":"briefcase","label":"Diseños y proyectos","sublabel":"Escenas · decoraciones · versiones","pos":[1030,330],"size":[370,110]},
+    {"id":"environment","type":"backend","icon":"flag","label":"Entorno","sublabel":"Contexto de catálogo y pagos","pos":[560,570],"size":[380,110]},
+    {"id":"catalog","type":"backend","icon":"database","label":"Catálogo y biblioteca","sublabel":"Oferta disponible según el entorno","pos":[90,570],"size":[370,110]},
+    {"id":"payments","type":"backend","icon":"security","label":"Pagos","sublabel":"Lógica de pagos según el entorno","pos":[1030,570],"size":[370,110]},
+    {"id":"materials","type":"backend","icon":"neutral","label":"Materiales y cotización","sublabel":"Cantidades · costos · precios","pos":[90,810],"size":[370,110]},
+    {"id":"purchase","type":"backend","icon":"briefcase","label":"Compra","sublabel":"Carrito e integración con la tienda","pos":[1030,810],"size":[370,110]},
+    {"id":"ai","type":"backend","icon":"active","label":"Capa de IA","sublabel":"Análisis de fotos y generación de imágenes","pos":[490,1120],"size":[520,120]}
+  ],
+  "boundaries": [
+    {"kind":"region","label":"Servidor · módulos de negocio propuestos","wraps":["accounts","conversation","projects","environment","catalog","payments","materials","purchase"],"pad":35},
+    {"kind":"region","label":"Capa de IA · separada de las reglas de negocio","wraps":["ai"],"pad":35}
+  ],
+  "connections": [
+    {"from":"api","to":"conversation","label":"Entrada al recorrido","fromSide":"bottom","toSide":"top","labelAt":[750,250]},
+    {"from":"environment","to":"catalog","label":"Selecciona la oferta","fromSide":"left","toSide":"right","labelAt":[510,540]},
+    {"from":"environment","to":"payments","label":"Selecciona las reglas","fromSide":"right","toSide":"left","labelAt":[985,540]},
+    {"from":"catalog","to":"materials","label":"Productos y precios","fromSide":"bottom","toSide":"top","labelAt":[275,745]},
+    {"from":"purchase","to":"payments","label":"Aplica el pago","fromSide":"top","toSide":"bottom","labelAt":[1215,745]},
+    {"from":"conversation","to":"ai","label":"Solicita capacidades de IA","fromSide":"bottom","toSide":"top","via":[[750,490],[985,490],[985,1020],[750,1020]],"labelAt":[750,1040]}
+  ],
+  "cards": [
+    {"dot":"violet","title":"Objetivo, no migración terminada","items":["FastAPI ya existe. Aún hay lógica de servidor en Next.js y servicios auxiliares.","Los módulos son una propuesta de organización; las conexiones muestran relaciones clave, no todas las dependencias."]},
+    {"dot":"emerald","title":"Un frontend, distintos entornos","items":["David confirmó que cambian el catálogo y la lógica de pagos.","No se presupone que entorno signifique país, tienda o empresa; falta acordarlo."]},
+    {"dot":"cyan","title":"Una capa de IA aparte","items":["Análisis de fotografías y generación de imágenes pertenecen a esta capa.","Cantidades, precios y permisos conservan sus dueños en los módulos de negocio.","La delegación por límites de Netlify/Vercel está prevista para eliminarse y no forma parte de esta vista."]}
+  ]
+}

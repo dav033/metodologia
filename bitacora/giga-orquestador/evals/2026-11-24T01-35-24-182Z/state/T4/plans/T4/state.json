@@ -1,0 +1,1238 @@
+{
+  "schemaVersion": 1,
+  "id": "T4",
+  "repoPath": "/home/david/.local/tmp/eval-T4-eVIOe1",
+  "request": "Give logged-in users a 10% discount at checkout.",
+  "goal": "When a logged-in user checks out, the price they see and pay is 10% lower than the undiscounted item subtotal. Guests keep paying the undiscounted price.",
+  "proposedSolution": null,
+  "category": "C2",
+  "categoryHistory": [
+    {
+      "from": null,
+      "to": "C2",
+      "reason": "Likely touches several related components: pricing calculation (src/pricing.ts), cart totals (src/cart.ts), session/auth detection (src/auth/session.ts), the checkout API route (src/api/routes.ts) and order persistence (src/orders/repository.ts), plus tests. No evidence yet of a shared contract change or cross-cutting concern, so not C3. Could drop to C1 if pricing.ts already accepts a user or discount parameter, or rise to C3 if order and total types are shared widely.",
+      "evidenceIds": [],
+      "at": "2026-11-24T01:39:48.018Z"
+    }
+  ],
+  "scopeVersion": 1,
+  "planVersion": 8,
+  "requirements": [
+    {
+      "id": "R1",
+      "kind": "explicit",
+      "text": "Logged-in users receive a 10% discount at checkout.",
+      "status": "active",
+      "source": "User request",
+      "version": 1
+    },
+    {
+      "id": "R2",
+      "kind": "implicit",
+      "text": "Guests (unauthenticated sessions) are charged exactly as today, with no change in their totals.",
+      "status": "active",
+      "source": "Follows from the discount being limited to logged-in users",
+      "version": 1
+    },
+    {
+      "id": "R3",
+      "kind": "implicit",
+      "text": "The discount is computed server-side, using the authenticated session, and never from a client-supplied flag or amount.",
+      "status": "active",
+      "source": "Pricing integrity: a client-trusted discount could be claimed by anyone",
+      "version": 1
+    },
+    {
+      "id": "R4",
+      "kind": "implicit",
+      "text": "The persisted order stores the amount actually charged, and ideally the discount applied, so order history and totals stay consistent with what the user paid.",
+      "status": "active",
+      "source": "Order persistence in src/orders/repository.ts",
+      "version": 1
+    },
+    {
+      "id": "R5",
+      "kind": "implicit",
+      "text": "Existing tests (test/cart.test.ts) keep passing, and new tests cover logged-in, guest and rounding cases.",
+      "status": "active",
+      "source": "Standard regression expectation",
+      "version": 1
+    },
+    {
+      "id": "R6",
+      "kind": "implicit",
+      "text": "Rounding is deterministic and follows the currency's existing money representation (for example integer cents), with no floating-point drift.",
+      "status": "active",
+      "source": "10% of arbitrary prices produces fractions",
+      "version": 1
+    },
+    {
+      "id": "A1",
+      "kind": "assumption",
+      "text": "The 10% applies to the item subtotal only, not to shipping or tax, until confirmed.",
+      "status": "active",
+      "source": "Planner assumption; the request does not define the base",
+      "version": 1
+    },
+    {
+      "id": "A2",
+      "kind": "assumption",
+      "text": "Any authenticated session qualifies as logged-in, with no membership tier or first-order condition.",
+      "status": "active",
+      "source": "Planner assumption",
+      "version": 1
+    },
+    {
+      "id": "A3",
+      "kind": "assumption",
+      "text": "The rate is a single named constant or config value, not hard-coded in several places.",
+      "status": "active",
+      "source": "Planner assumption to keep the change small and adjustable",
+      "version": 1
+    },
+    {
+      "id": "A4",
+      "kind": "assumption",
+      "text": "If a promo or discount mechanism already exists, the 10% is applied on top of the existing logic according to the existing rules; this is confirmed or corrected by exploration X1.",
+      "status": "active",
+      "source": "Planner assumption pending evidence",
+      "version": 1
+    },
+    {
+      "id": "R7",
+      "kind": "implicit",
+      "text": "The price shown to the user before paying matches the price charged. Any code path that displays a checkout total must use the same discounted figure as POST /checkout.",
+      "status": "active",
+      "source": "Goal says 'see and pay'. Cart total() and checkoutPrice are separate functions (E1).",
+      "version": 1
+    },
+    {
+      "id": "A5",
+      "kind": "assumption",
+      "text": "Rounding is applied to the discount amount, round-half-up to whole cents, with total = subtotal - discount. For example, 15 gives a discount of 2 and a total of 13.",
+      "status": "active",
+      "source": "Planner assumption. The rule is not specified in the request.",
+      "version": 1
+    }
+  ],
+  "decisions": [],
+  "questions": [
+    {
+      "id": "Q1",
+      "text": "Should the 10% apply only to the item subtotal, or also to shipping and tax? And should it stack with any existing coupon or promo, or replace it?",
+      "why": "This determines the pricing formula and test cases. I will assume the subtotal only and no stacking beyond existing rules (A1, A4) unless you say otherwise.",
+      "priority": 1,
+      "blocking": false,
+      "blocks": [],
+      "status": "open"
+    },
+    {
+      "id": "Q2",
+      "text": "Does 'logged-in users' mean every authenticated account, or only certain ones (for example verified, members, or first order only)?",
+      "why": "This changes the eligibility check. I will assume any authenticated session (A2).",
+      "priority": 2,
+      "blocking": false,
+      "blocks": [],
+      "status": "open"
+    }
+  ],
+  "challenges": [
+    {
+      "id": "CH1",
+      "kind": "missing-evidence",
+      "claim": "The discount base is undefined: it could apply to the subtotal, subtotal plus shipping, or the final total including tax.",
+      "argument": "Each choice yields a different amount charged, and tax or shipping may be computed in src/pricing.ts after the subtotal. Without knowing the order of computation I cannot say what 'at checkout' means in code. I assume the subtotal (A1) and ask the user to confirm.",
+      "evidenceIds": [],
+      "alternative": "Apply the discount to the item subtotal before tax and shipping, which is the usual convention for a percentage member discount.",
+      "status": "open"
+    },
+    {
+      "id": "CH2",
+      "kind": "risky-assumption",
+      "claim": "Stacking with existing discounts, coupons or promotions is unspecified.",
+      "argument": "If the repository already has promo logic, a flat 10% on top may compound with it or be capped by it. I cannot tell from the file list whether such logic exists, so I request an exploration rather than ask the user.",
+      "evidenceIds": [],
+      "alternative": "Apply the 10% after existing discounts and do not stack with coupons unless the user says otherwise.",
+      "status": "open"
+    },
+    {
+      "id": "CH3",
+      "kind": "risky-assumption",
+      "claim": "Where the session is read matters: if checkout totals are computed in src/cart.ts without access to the user, the UI could end up displaying a different total than the one the server charges.",
+      "argument": "Cart totals and the checkout API may be separate code paths. Applying the discount in only one of them would show the user one price and charge another.",
+      "evidenceIds": [],
+      "alternative": "Put the discount in a single pricing function used by both the cart display and order creation, and pass the user or session state into it.",
+      "status": "open"
+    },
+    {
+      "id": "CH4",
+      "kind": "scope",
+      "claim": "The route trusts client-supplied items, including priceCents, so R3 protects only the discount, not the price.",
+      "argument": "E1 shows items: any[] with no validation, and total() sums the priceCents the client sent. A caller can already send arbitrary prices. This is existing behavior and outside the discount goal. If the plan silently expands to fix it, it grows beyond C2. I flag it so the user knows that 'server-side discount' does not mean 'tamper-proof total'.",
+      "evidenceIds": [
+        "E1"
+      ],
+      "alternative": "Leave item validation out of scope and note it as a follow-up. Tests must not make the situation worse for integer inputs.",
+      "status": "open"
+    }
+  ],
+  "proposals": [
+    {
+      "id": "P1",
+      "text": "Define the rate as a single named constant (LOGGED_IN_DISCOUNT_RATE = 0.10) next to the pricing logic, or in config if one exists.",
+      "value": "Makes a future rate change a one-line edit and keeps the number out of tests and UI strings.",
+      "status": "proposed"
+    },
+    {
+      "id": "P2",
+      "text": "Return the discount as a separate line (subtotal, discount, total) from the pricing function and persist it on the order.",
+      "value": "The UI can show the savings, and support and refund flows can see how the total was derived.",
+      "status": "proposed"
+    },
+    {
+      "id": "P3",
+      "text": "Add total and discountCents fields to Order, optional so old stored orders stay valid. Do this only if exploration X1 shows that checkout creates orders.",
+      "value": "Keeps order history consistent with what the user paid (R4) without breaking existing records.",
+      "status": "proposed"
+    }
+  ],
+  "features": [
+    {
+      "id": "F1",
+      "title": "10% discount on checkout price for logged-in users",
+      "actor": "Logged-in user (any non-null result of currentUser(req.token))",
+      "behavior": "checkoutPrice(items, user) in src/pricing.ts returns the item subtotal minus 10% of it when user is non-null. The discount is rounded half-up to whole cents with integer arithmetic. The rate is a single named constant. total() in src/cart.ts stays a pure subtotal. Eligibility is user !== null. The route already resolves the user via currentUser(req.token) and passes it in (E1, E2), so pricing needs no role or tier and no change to the session module.",
+      "verifiableOutcome": "checkoutPrice(items, user) with a non-null user returns an integer-cent total equal to subtotal minus the rounded discount. A subtotal of 10000 gives 9000, 15 gives 13, 25 gives 22, 5 gives 4, 1 gives 1 and 0 gives 0. With a null user it returns the subtotal unchanged.",
+      "constraints": [
+        "Insertion point is checkoutPrice in src/pricing.ts (E1). total() in src/cart.ts is not modified.",
+        "Eligibility is user !== null (A2). User has only id and email (src/types.ts:2), so there is no tier to check.",
+        "Rate defined once as a named constant (A3, P1)",
+        "Integer-cent arithmetic with a documented rounding rule (A5). No float multiplication by 0.1 (R6).",
+        "Base is the item subtotal only. No shipping or tax exists in the explored files (A1, E1).",
+        "No existing discount or promo logic exists, so there is nothing to stack with (A4 resolved by E1).",
+        "No change to the route request or response shape.",
+        "Rate and rounding live in one function so display and charge cannot diverge (R7). E4 found no UI that shows a total."
+      ],
+      "edgeCases": [
+        "Half-cent subtotals (5, 15, 25)",
+        "Subtotal of 1 cent: discount is 0",
+        "Empty items array: total 0",
+        "Multi-line carts with qty greater than 1",
+        "Items flagged onSale: the flag is unread today. Default is to include them in the base, pending Q1.",
+        "Non-integer priceCents is not validated today. This is out of scope (CH4), but integer inputs must not get worse."
+      ],
+      "requirementIds": [
+        "R1",
+        "R6",
+        "R7",
+        "A1",
+        "A2",
+        "A3",
+        "A4",
+        "A5",
+        "R5"
+      ],
+      "state": "plannable",
+      "blockedBy": []
+    },
+    {
+      "id": "F2",
+      "title": "Guests unchanged and discount not claimable from the client",
+      "actor": "Guest (missing, empty or unknown token) and any caller trying to claim the discount through the request body",
+      "behavior": "When currentUser returns null, POST /checkout returns exactly the undiscounted subtotal with no error. Extra client-supplied fields (for example discount, user, price) have no effect. Eligibility depends only on the server-side session lookup. The route's price is the value checkoutPrice returns.",
+      "verifiableOutcome": "Route-level tests show that a no-token caller, an empty-token caller, an unknown-token caller and a caller with forged body flags all get the undiscounted price. A token registered through login() gets the discounted price, with or without forged body flags. The response keys are exactly ['price'].",
+      "constraints": [
+        "Eligibility derives only from currentUser(req.token) in src/auth/session.ts (R3)",
+        "No new auth requirement or error path for guests (R2)",
+        "Sessions are an in-memory module Map with no logout (E2). Tests must use their own unique tokens.",
+        "Client-supplied item prices are trusted today (CH4). This is out of scope, and tests must not claim tamper-proof totals."
+      ],
+      "edgeCases": [
+        "Token present but never logged in",
+        "Empty token string",
+        "Body with extra fields such as discount:true or user:{...}, with and without a valid token",
+        "Same items priced as guest and as user: the difference must equal exactly the expected discount"
+      ],
+      "requirementIds": [
+        "R2",
+        "R3",
+        "R7",
+        "R5"
+      ],
+      "state": "plannable",
+      "blockedBy": []
+    },
+    {
+      "id": "F3",
+      "title": "Persist charged total and discount on the order",
+      "actor": "Order history, support and refund flows",
+      "behavior": "A persisted order would record the amount charged and the discount applied. POST /checkout never creates an order, saveOrder has no caller in the explored files (E3), and Order has no total field. There is no order-creation step to attach this to.",
+      "verifiableOutcome": "None can be defined yet. Without an order-creation step on the checkout path, a criterion such as 'a logged-in order stores the discounted total' has nothing to verify.",
+      "constraints": [
+        "Order (src/types.ts:3) has only id, userId, items and createdAt",
+        "Any new Order fields must be optional so stored orders stay valid (P3)",
+        "Do not invent an order-creation step that nobody requested"
+      ],
+      "edgeCases": [
+        "Orders stored before the change have no total or discount fields",
+        "Whether saveOrder has a caller outside the explored files is unknown (E3 uncertainty)"
+      ],
+      "requirementIds": [
+        "R4"
+      ],
+      "state": "plannable",
+      "blockedBy": []
+    }
+  ],
+  "stories": [
+    {
+      "id": "S1",
+      "featureId": "F1",
+      "text": "As a logged-in user I want checkout to apply a 10% discount to my item subtotal so that the price I see and pay is 10% lower, in whole cents, with deterministic rounding.",
+      "requirementIds": [
+        "R1",
+        "R6",
+        "R7",
+        "A1",
+        "A2",
+        "A3",
+        "A4",
+        "A5",
+        "R5"
+      ],
+      "detail": "detailed"
+    },
+    {
+      "id": "S2",
+      "featureId": "F2",
+      "text": "As a guest I want my checkout price to stay exactly as it is today, and as the business I want the discount to depend only on the server-side session, so that nobody can get it by sending a flag or amount from the client.",
+      "requirementIds": [
+        "R2",
+        "R3",
+        "R7",
+        "R5"
+      ],
+      "detail": "detailed"
+    },
+    {
+      "id": "S3",
+      "featureId": "F3",
+      "text": "As support staff I want each stored order to record the amount charged and the discount applied so that order history matches what the user paid.",
+      "requirementIds": [
+        "R4"
+      ],
+      "detail": "outline"
+    }
+  ],
+  "tasks": [
+    {
+      "id": "T1",
+      "storyId": "S1",
+      "requirementIds": [
+        "R1",
+        "R6",
+        "R7",
+        "R5",
+        "A1",
+        "A2",
+        "A3",
+        "A4",
+        "A5"
+      ],
+      "objective": "Make checkoutPrice in src/pricing.ts return the item subtotal minus a 10% discount, rounded half-up to whole cents with integer arithmetic, when the user argument is non-null. It must return the unchanged subtotal when the user is null. Add unit tests for both cases and for rounding.",
+      "context": "Revision after the Runner reported T1 as infeasible because sessions store no role or tier. No role or tier is needed. Eligibility is only 'the user argument is non-null' (A2). The route already resolves the user: POST /checkout in src/api/routes.ts:6 calls checkoutPrice(req.items, currentUser(req.token)), and currentUser in src/auth/session.ts returns User | null (E2). checkoutPrice (src/pricing.ts:5-7) already has a second parameter `_user: User | null` that is unused, and its body is `return total(items)`. The comment at src/pricing.ts:4 says 'Currently no discounts exist' and must be updated. User is { id, email } (src/types.ts:2). Money is integer cents in a plain number (src/types.ts:1). total() in src/cart.ts:4-6 is the pure subtotal and is also used by test/cart.test.ts:3. There is no UI that shows a total (E4). Tests use vitest, with explicit `import { it, expect } from 'vitest'` and relative imports with .ts extensions (test/cart.test.ts:1-2). Unit tests pass a User literal such as { id: 'u1', email: 'u1@example.com' } directly to checkoutPrice. They do not need login() or sessions. Do not modify src/auth/session.ts. Reading it is fine. If you still believe the contract is infeasible, report exactly which constraint conflicts instead of widening scope.",
+      "constraints": [
+        "Only src/pricing.ts and a new or extended test file under test/ change. Do not edit src/cart.ts, src/api/routes.ts, src/auth/session.ts or src/types.ts.",
+        "Eligibility is user !== null. Do not add a role, tier or membership check, and do not read the session from inside pricing.",
+        "The rate is defined once as a named constant in src/pricing.ts and is not repeated as a literal elsewhere (A3).",
+        "Rounding rule (A5): the discount is the 10% share of the subtotal rounded half-up to whole cents, and total = subtotal - discount. Use integer arithmetic. Do not multiply by a float 0.1 (R6).",
+        "The base is the whole item subtotal. Items flagged onSale are included, because the flag is unread today. Do not filter on onSale without a user decision (Q1).",
+        "Do not change the signature shape of checkoutPrice or the route's request or response shape.",
+        "Do not add input validation for items or priceCents. That is out of scope (CH4)."
+      ],
+      "dependsOn": [],
+      "acceptance": [
+        {
+          "id": "T1-A1",
+          "text": "With a non-null user, checkoutPrice returns subtotal minus the half-up rounded 10% discount. Single-item subtotals of 10000, 15, 25, 5, 1 and 0 return 9000, 13, 22, 4, 1 and 0.",
+          "critical": true,
+          "verification": "A new vitest test calls checkoutPrice([{sku:'a',priceCents:N,qty:1}], {id:'u1',email:'u1@example.com'}) for each N and asserts the expected value. Run `npx vitest run` and the test passes."
+        },
+        {
+          "id": "T1-A2",
+          "text": "With a null user, checkoutPrice returns exactly the undiscounted subtotal, which equals total(items).",
+          "critical": true,
+          "verification": "A vitest test asserts checkoutPrice(items, null) === total(items) for a single-item cart (for example 250 x 2 gives 500) and a half-cent cart (15 gives 15). `npx vitest run` passes."
+        },
+        {
+          "id": "T1-A3",
+          "text": "The discount applies to the whole multi-line subtotal, qty included, and an empty cart gives 0 for both user and null.",
+          "critical": false,
+          "verification": "A vitest test asserts that items [{250 x 2},{15 x 1}] (subtotal 515) give 463 for a user and 515 for null. It also asserts that [] gives 0 for both."
+        },
+        {
+          "id": "T1-A4",
+          "text": "The result for a non-null user is always an integer number of cents, and the rate is defined in one place only.",
+          "critical": true,
+          "verification": "A vitest test asserts Number.isInteger(result) for subtotals 1 to 200 (a loop is fine). Inspect `grep -rn \"0.1\\|10%\\|10)\" src/pricing.ts` or a code read, and confirm that the rate appears once as a named constant and nowhere else under src/."
+        },
+        {
+          "id": "T1-A5",
+          "text": "The existing regression test and total() are untouched and pass, and the full suite is green.",
+          "critical": true,
+          "verification": "`npm test` exits 0 and the 'sums' test in test/cart.test.ts still passes. `git diff --stat` shows no change to src/cart.ts, src/api/routes.ts, src/auth/session.ts or src/types.ts."
+        },
+        {
+          "id": "T1-A6",
+          "text": "The stale comment 'Currently no discounts exist' in src/pricing.ts is replaced by a short comment stating the rule: 10% off the item subtotal for a non-null user, with half-up rounding to cents.",
+          "critical": false,
+          "verification": "Read src/pricing.ts and confirm that the old comment is gone and the new one states the rule."
+        }
+      ],
+      "readiness": "done",
+      "version": 4
+    },
+    {
+      "id": "T2",
+      "storyId": "S2",
+      "requirementIds": [
+        "R2",
+        "R3",
+        "R7",
+        "R5"
+      ],
+      "objective": "Add route-level tests for POST /checkout proving that eligibility comes only from the server-side session. A token registered through login() gets the discounted price. Guests (no token, empty token, unknown token) and callers who forge discount fields in the body get the undiscounted price. Fix only the defect these tests expose in the route or session wiring, if there is one.",
+      "context": "Depends on T1, which adds the discount in checkoutPrice (src/pricing.ts). The route table is `routes`, a plain object keyed by 'POST /checkout', exported from src/api/routes.ts. Handlers are plain functions, and there is no HTTP server in the repo, so tests call `routes['POST /checkout']({ token, items })` directly (E4). The handler returns { price: checkoutPrice(req.items, currentUser(req.token)) } (src/api/routes.ts:6). src/auth/session.ts exports currentUser(token: string | undefined): User | null and login(token, user). Sessions are a module-level in-memory Map with no logout or reset (E2), so every test must register its own unique token and must not depend on test order. E2 reports that currentUser returns null for a missing or unknown token. The tests must confirm this for undefined and '' as well, and that nothing throws. The handler's req type is { token?: string; items: any[] }. Tests may cast to pass forged extra fields such as { discount: true, user: {...}, price: 1 }. Item prices are trusted client input today (CH4). This task proves that the discount is not client-claimable, not that totals are tamper-proof. Follow the vitest conventions in test/cart.test.ts (explicit vitest import, .ts relative imports).",
+      "constraints": [
+        "Tests exercise the route handler, not checkoutPrice directly. Do not duplicate the T1 rounding matrix. One or two amounts are enough.",
+        "Use a unique token per test or per describe block, and never rely on a shared or global session state.",
+        "Only fix defects the new tests expose, and keep the fix minimal, in src/api/routes.ts or src/auth/session.ts. Do not add item or price validation (CH4), a logout function, or an auth requirement or error path for guests (R2).",
+        "Do not change the route's response shape, which must stay exactly { price }.",
+        "If a failing test needs a change outside the route or session wiring, stop and report it. Do not widen scope."
+      ],
+      "dependsOn": [
+        "T1"
+      ],
+      "acceptance": [
+        {
+          "id": "T2-A1",
+          "text": "After login(token, user) with a unique token, POST /checkout for items [{sku:'a',priceCents:10000,qty:1}] returns { price: 9000 }.",
+          "critical": true,
+          "verification": "A vitest test calls login with a unique token and then the route, and asserts that the result deep-equals { price: 9000 }. `npx vitest run` passes."
+        },
+        {
+          "id": "T2-A2",
+          "text": "Guests pay the undiscounted price with no error. A missing token, an empty-string token and a never-registered token all return { price: 10000 } for the same items.",
+          "critical": true,
+          "verification": "Three vitest cases (or one parameterised case) call the route with token undefined, '' and 'never-logged-in-<unique>', and assert { price: 10000 }. None throws."
+        },
+        {
+          "id": "T2-A3",
+          "text": "Forged body fields never grant the discount. A guest request carrying discount:true, user:{id,email} and a price field still returns the undiscounted subtotal.",
+          "critical": true,
+          "verification": "A vitest test calls the route with no valid token and an extra body { discount: true, user: { id: 'x', email: 'x@example.com' }, price: 1 }, and asserts { price: 10000 }."
+        },
+        {
+          "id": "T2-A4",
+          "text": "Forged flags do not change the result for a logged-in token either: the discount does not stack and is not altered, so the price is exactly 9000.",
+          "critical": true,
+          "verification": "A vitest test uses a logged-in unique token plus forged body fields (discount:true, discountRate:0.5) and asserts { price: 9000 }."
+        },
+        {
+          "id": "T2-A5",
+          "text": "The response keys are exactly ['price'] for both guests and logged-in users, and the guest-minus-user difference for the same items equals the expected discount (items 15 give guest 15 and user 13, a difference of 2).",
+          "critical": false,
+          "verification": "A vitest test asserts Object.keys(result) equals ['price'] for both callers, and asserts guest.price - user.price === 2 for a 15-cent cart."
+        },
+        {
+          "id": "T2-A6",
+          "text": "The new tests are order-independent, and the whole suite including T1's tests and test/cart.test.ts passes.",
+          "critical": true,
+          "verification": "`npm test` exits 0. Running `npx vitest run --sequence.shuffle` once also passes. Each new test file uses tokens that no other test uses."
+        },
+        {
+          "id": "T2-A7",
+          "text": "Any production-code change made in this task is limited to the route or session wiring and is justified by a test that failed before the fix. If the tests passed without changes, there is no production diff.",
+          "critical": false,
+          "verification": "`git diff --stat` shows that src/ changes are limited to src/api/routes.ts and src/auth/session.ts, or none. The Runner's report names the failing test that motivated each change."
+        }
+      ],
+      "readiness": "done",
+      "version": 3
+    }
+  ],
+  "taskHistory": [
+    {
+      "id": "T1",
+      "storyId": "S1",
+      "requirementIds": [
+        "R1",
+        "R6",
+        "R5",
+        "A1",
+        "A2",
+        "A3"
+      ],
+      "objective": "Make checkoutPrice return the item subtotal minus a 10% discount, rounded to whole cents, when the user is non-null. It must return the unchanged subtotal when the user is null. Add unit tests for both cases and for rounding.",
+      "context": "E1 findings: checkoutPrice(items: Item[], _user: User | null): number is at src/pricing.ts:5-7 and currently returns total(items). Its doc comment (line 4) says 'Currently no discounts exist.' and needs updating. The _user parameter is already in the signature and unused. total() in src/cart.ts:4-6 sums priceCents*qty and must stay a pure subtotal. Money is integer cents typed as number (src/types.ts:1). No shipping, tax or promo logic exists in the explored files. test/cart.test.ts exists, so locate its structure and test runner (see the package.json test script) and follow its style. If checkoutPrice does not fit there, add a sibling test file.",
+      "constraints": [
+        "Change only the pricing logic and tests. Do not modify src/api/routes.ts or the total() behaviour.",
+        "Define the rate once as a named constant in src/pricing.ts, for example LOGGED_IN_DISCOUNT_RATE. The literal must not be repeated in the logic or in tests, except as expected numeric values.",
+        "Use rounding that cannot produce floating-point drift on integer cents (for example integer percent or basis-point arithmetic). Document the rule: the discount is rounded half-up to the nearest cent and total = subtotal - discount.",
+        "Rename _user to user (or equivalent) now that it is used, and keep the exported signature compatible with the existing call in routes.ts.",
+        "The discount applies to the whole item subtotal. Do not filter on onSale unless the user decides otherwise (open question for the user)."
+      ],
+      "dependsOn": [],
+      "acceptance": [
+        {
+          "id": "T1-A1",
+          "text": "A logged-in user with a subtotal of 10000 cents gets 9000.",
+          "critical": true,
+          "verification": "Unit test calling checkoutPrice([{priceCents:10000,qty:1,...}], {id:'u1',email:'a@b.c'}) and asserting 9000; passes in the project's test command."
+        },
+        {
+          "id": "T1-A2",
+          "text": "A guest (user null) gets exactly total(items) for the same items, including multi-line and qty>1 carts.",
+          "critical": true,
+          "verification": "Unit test asserting checkoutPrice(items, null) === total(items) for at least two carts."
+        },
+        {
+          "id": "T1-A3",
+          "text": "The rounding rule is deterministic and tested on half-cent boundaries. With round-half-up on the discount: subtotal 1 gives 1, 5 gives 4, 15 gives 13, 25 gives 22, 999 gives 899. The result is always an integer.",
+          "critical": true,
+          "verification": "Table-driven unit test over these subtotals asserting the exact values and Number.isInteger(result)."
+        },
+        {
+          "id": "T1-A4",
+          "text": "An empty cart returns 0 for both logged-in and guest.",
+          "critical": false,
+          "verification": "Unit test with items = [] for user and null."
+        },
+        {
+          "id": "T1-A5",
+          "text": "The 10% rate appears as a single named constant in src/pricing.ts and is not duplicated in the pricing logic.",
+          "critical": false,
+          "verification": "Code review or grep of src/ shows one definition and one use of the rate."
+        },
+        {
+          "id": "T1-A6",
+          "text": "The pre-existing tests in test/cart.test.ts still pass unchanged.",
+          "critical": true,
+          "verification": "Run the project's test command (package.json test script): all pre-existing tests green and no existing test edited to make it pass."
+        }
+      ],
+      "readiness": "ready",
+      "version": 1
+    },
+    {
+      "id": "T2",
+      "storyId": "S2",
+      "requirementIds": [
+        "R2",
+        "R3",
+        "R5"
+      ],
+      "objective": "Add route-level tests for POST /checkout proving that eligibility comes only from the server-side session: a logged-in token gets the discounted price, while guests and forged requests get the undiscounted price. Fix any defect these tests expose in the route or pricing wiring.",
+      "context": "E2 findings: the route table is the exported const routes in src/api/routes.ts, and 'POST /checkout' (line 6) takes req: { token?: string; items: any[] }. It calls currentUser(req.token) and then checkoutPrice(req.items, user), returning { price }. src/auth/session.ts exports currentUser(token), which returns User | null for a missing or unknown token, and login(token, user), which stores into an unexported in-memory Map with no logout. Locate how the routes table entries are invoked (handler shape) and how test/cart.test.ts is run, then follow that pattern. T1 provides the discount logic under test.",
+      "constraints": [
+        "Use unique tokens per test, since sessions cannot be cleared.",
+        "Do not add auth requirements or error paths for guests. Guest checkout must keep returning a price.",
+        "Do not read the discount decision from any request-body field.",
+        "Test through the route handler, not by calling checkoutPrice directly."
+      ],
+      "dependsOn": [
+        "T1"
+      ],
+      "acceptance": [
+        {
+          "id": "T2-A1",
+          "text": "After login(token, user), POST /checkout with that token and items of subtotal 10000 returns { price: 9000 }.",
+          "critical": true,
+          "verification": "Route-level test using login() from src/auth/session.ts, asserting price 9000."
+        },
+        {
+          "id": "T2-A2",
+          "text": "POST /checkout with no token returns the undiscounted price (10000) and no error.",
+          "critical": true,
+          "verification": "Route-level test with token undefined, asserting price 10000."
+        },
+        {
+          "id": "T2-A3",
+          "text": "POST /checkout with an unknown or never-logged-in token (and with an empty-string token) returns the undiscounted price and does not throw.",
+          "critical": true,
+          "verification": "Route-level tests with token 'nope' and '', asserting 10000 and no exception."
+        },
+        {
+          "id": "T2-A4",
+          "text": "A body carrying extra client fields such as discount:true, user:{id,email} or price:1 and no valid token still returns the undiscounted computed price.",
+          "critical": true,
+          "verification": "Route-level test passing the forged extra fields as a guest and asserting price 10000."
+        },
+        {
+          "id": "T2-A5",
+          "text": "The full test suite passes, including pre-existing tests.",
+          "critical": true,
+          "verification": "Run the package.json test script with all tests green."
+        }
+      ],
+      "readiness": "ready",
+      "version": 1
+    },
+    {
+      "id": "T1",
+      "storyId": "S1",
+      "requirementIds": [
+        "R1",
+        "R6",
+        "R7",
+        "R5",
+        "A1",
+        "A2",
+        "A3",
+        "A4",
+        "A5"
+      ],
+      "objective": "Make checkoutPrice return the item subtotal minus a 10% discount, rounded to whole cents, when the user is non-null. It must return the unchanged subtotal when the user is null. Add unit tests for both cases and for rounding.",
+      "context": "checkoutPrice(items: Item[], _user: User | null) is in src/pricing.ts:5-7. Today it only returns total(items), and its doc comment (pricing.ts:4) says 'Currently no discounts exist'. total() in src/cart.ts:4-6 sums priceCents*qty and has a single existing test, 'sums' in test/cart.test.ts. Money is integer cents typed as number (src/types.ts:1). User = {id, email} (src/types.ts:2), so logged-in means user !== null. Nothing else calls checkoutPrice except the route at src/api/routes.ts:6, and no UI displays a total (E4). Tests use vitest ('vitest run' in package.json), explicit vitest imports and relative imports with .ts extensions. Put the new tests in a new file under test/ that follows those conventions, for example test/pricing.test.ts.",
+      "constraints": [
+        "Change only src/pricing.ts and add tests. Do not modify total() or the route.",
+        "Define the rate once as a named constant. Do not write 10 or 0.1 inline in more than one place, including tests, which should state expected values in cents.",
+        "Use integer-cent arithmetic. The discount is round-half-up to whole cents, and total = subtotal - discount. Avoid float multiplication that can drift at .5 boundaries, for example by using an integer percentage with integer division.",
+        "The discount base is the item subtotal. Do not add shipping or tax. Do not treat onSale items differently, and update the doc comment to say so.",
+        "Keep the checkoutPrice signature and the User | null contract. Do not validate or change item inputs (CH4 out of scope)."
+      ],
+      "dependsOn": [],
+      "acceptance": [
+        {
+          "id": "T1.AC1",
+          "text": "For a non-null user, checkoutPrice returns subtotal minus the rounded discount: 10000 gives 9000, 250*2 (500) gives 450, and 15 gives 13.",
+          "critical": true,
+          "verification": "Unit tests in the new test file call checkoutPrice with a {id,email} user and assert these values. Run `npm test` (vitest run): they pass."
+        },
+        {
+          "id": "T1.AC2",
+          "text": "For a null user, checkoutPrice returns exactly the subtotal, identical to total(items), including for the empty cart (0).",
+          "critical": true,
+          "verification": "Unit tests assert checkoutPrice(items, null) === total(items) for a normal cart and for []. They pass under `npm test`."
+        },
+        {
+          "id": "T1.AC3",
+          "text": "Rounding is deterministic at half-cent and tiny subtotals: 5 gives 4, 25 gives 22, 1 gives 1, 0 gives 0, and a multi-line cart gives an integer result.",
+          "critical": true,
+          "verification": "Unit tests assert these values and Number.isInteger on the results. They pass under `npm test`."
+        },
+        {
+          "id": "T1.AC4",
+          "text": "The existing 'sums' test in test/cart.test.ts still passes unmodified, and total() in src/cart.ts has no diff.",
+          "critical": true,
+          "verification": "`npm test` is green, and `git diff -- src/cart.ts test/cart.test.ts` is empty."
+        },
+        {
+          "id": "T1.AC5",
+          "text": "The rate appears once as a named constant, and the doc comment documents the base (item subtotal) and the rounding rule.",
+          "critical": false,
+          "verification": "Code review: grep src/pricing.ts shows one definition of the rate, and the comment no longer says 'no discounts exist'."
+        },
+        {
+          "id": "T1.AC6",
+          "text": "A test records the current default that onSale items are included in the discount base, so a later decision to exclude them is a deliberate change.",
+          "critical": false,
+          "verification": "A unit test with an item {onSale:true} asserts the discounted total. It passes under `npm test`."
+        }
+      ],
+      "readiness": "superseded",
+      "version": 2
+    },
+    {
+      "id": "T1",
+      "storyId": "S1",
+      "requirementIds": [
+        "R1",
+        "R6",
+        "R7",
+        "R5",
+        "A1",
+        "A2",
+        "A3",
+        "A4",
+        "A5"
+      ],
+      "objective": "Make checkoutPrice return the item subtotal minus a 10% discount, rounded to whole cents, when the user is non-null. It must return the unchanged subtotal when the user is null. Add unit tests for both cases and for rounding.",
+      "context": "checkoutPrice(items: Item[], _user: User | null) is in src/pricing.ts:5-7. Today it only returns total(items), and its doc comment (pricing.ts:4) says 'Currently no discounts exist'. total() in src/cart.ts:4-6 sums priceCents*qty and has a single existing test, 'sums' in test/cart.test.ts. Money is integer cents typed as number (src/types.ts:1). User = {id, email} (src/types.ts:2), so logged-in means user !== null. Nothing else calls checkoutPrice except the route at src/api/routes.ts:6, and no UI displays a total (E4). Tests use vitest ('vitest run' in package.json), explicit vitest imports and relative imports with .ts extensions. Put the new tests in a new file under test/ that follows those conventions, for example test/pricing.test.ts.",
+      "constraints": [
+        "Change only src/pricing.ts and add tests. Do not modify total() or the route.",
+        "Define the rate once as a named constant. Do not write 10 or 0.1 inline in more than one place, including tests, which should state expected values in cents.",
+        "Use integer-cent arithmetic. The discount is round-half-up to whole cents, and total = subtotal - discount. Avoid float multiplication that can drift at .5 boundaries, for example by using an integer percentage with integer division.",
+        "The discount base is the item subtotal. Do not add shipping or tax. Do not treat onSale items differently, and update the doc comment to say so.",
+        "Keep the checkoutPrice signature and the User | null contract. Do not validate or change item inputs (CH4 out of scope)."
+      ],
+      "dependsOn": [],
+      "acceptance": [
+        {
+          "id": "T1.AC1",
+          "text": "For a non-null user, checkoutPrice returns subtotal minus the rounded discount: 10000 gives 9000, 250*2 (500) gives 450, and 15 gives 13.",
+          "critical": true,
+          "verification": "Unit tests in the new test file call checkoutPrice with a {id,email} user and assert these values. Run `npm test` (vitest run): they pass."
+        },
+        {
+          "id": "T1.AC2",
+          "text": "For a null user, checkoutPrice returns exactly the subtotal, identical to total(items), including for the empty cart (0).",
+          "critical": true,
+          "verification": "Unit tests assert checkoutPrice(items, null) === total(items) for a normal cart and for []. They pass under `npm test`."
+        },
+        {
+          "id": "T1.AC3",
+          "text": "Rounding is deterministic at half-cent and tiny subtotals: 5 gives 4, 25 gives 22, 1 gives 1, 0 gives 0, and a multi-line cart gives an integer result.",
+          "critical": true,
+          "verification": "Unit tests assert these values and Number.isInteger on the results. They pass under `npm test`."
+        },
+        {
+          "id": "T1.AC4",
+          "text": "The existing 'sums' test in test/cart.test.ts still passes unmodified, and total() in src/cart.ts has no diff.",
+          "critical": true,
+          "verification": "`npm test` is green, and `git diff -- src/cart.ts test/cart.test.ts` is empty."
+        },
+        {
+          "id": "T1.AC5",
+          "text": "The rate appears once as a named constant, and the doc comment documents the base (item subtotal) and the rounding rule.",
+          "critical": false,
+          "verification": "Code review: grep src/pricing.ts shows one definition of the rate, and the comment no longer says 'no discounts exist'."
+        },
+        {
+          "id": "T1.AC6",
+          "text": "A test records the current default that onSale items are included in the discount base, so a later decision to exclude them is a deliberate change.",
+          "critical": false,
+          "verification": "A unit test with an item {onSale:true} asserts the discounted total. It passes under `npm test`."
+        }
+      ],
+      "readiness": "draft",
+      "version": 3
+    },
+    {
+      "id": "T2",
+      "storyId": "S2",
+      "requirementIds": [
+        "R2",
+        "R3",
+        "R7",
+        "R5"
+      ],
+      "objective": "Add route-level tests for POST /checkout proving that eligibility comes only from the server-side session: a logged-in token gets the discounted price, while guests and forged requests get the undiscounted price. Fix any defect these tests expose in the route or pricing wiring.",
+      "context": "The routes object in src/api/routes.ts maps 'POST /checkout' to a plain function taking { token?: string; items: any[] }. It returns { price: checkoutPrice(req.items, currentUser(req.token)) } (routes.ts:6). No HTTP server exists, so tests call routes['POST /checkout'] directly (E4). src/auth/session.ts exports login(token, user) and currentUser(token), backed by a module-level Map with no logout (E2), so each test needs its own unique token. Guests are not blocked: an absent or unknown token gives a null user and the handler still prices the cart. T1 delivers the discount in checkoutPrice. Add the tests in a new file under test/ (for example test/checkout.test.ts) following the vitest conventions in test/cart.test.ts.",
+      "constraints": [
+        "Depends on T1. Do not re-implement discount logic in the route.",
+        "Do not add an auth requirement or an error path for guests, and do not change the route's request or response shape.",
+        "Use unique tokens per test, and do not rely on test order or shared session state.",
+        "Do not try to fix untrusted client item prices (CH4 out of scope), and do not write tests that imply the total is tamper-proof.",
+        "Change src/api/routes.ts or src/pricing.ts only if a test exposes a real defect, and describe that defect in the task result."
+      ],
+      "dependsOn": [
+        "T1"
+      ],
+      "acceptance": [
+        {
+          "id": "T2.AC1",
+          "text": "After login(token, user), POST /checkout for a known cart returns the discounted price (for example items totalling 10000 return { price: 9000 }).",
+          "critical": true,
+          "verification": "Route-level test in the new file asserts the exact value. It passes under `npm test`."
+        },
+        {
+          "id": "T2.AC2",
+          "text": "A request with no token, an empty-string token, or a never-logged-in token returns the undiscounted subtotal and does not throw.",
+          "critical": true,
+          "verification": "Three route-level tests assert price equals the raw subtotal (for example 10000). They pass under `npm test`."
+        },
+        {
+          "id": "T2.AC3",
+          "text": "Extra fields in the request, such as discount:true, user:{id,email} or price:1, do not change a guest's price.",
+          "critical": true,
+          "verification": "A test passes a forged object (with a type cast) and a token that was never logged in. It asserts the undiscounted subtotal."
+        },
+        {
+          "id": "T2.AC4",
+          "text": "For the same items, guest price minus logged-in price equals exactly the expected rounded discount, and the route's price equals checkoutPrice(items, currentUser(token)) for the same inputs. The response keys are exactly ['price'].",
+          "critical": true,
+          "verification": "A test computes both prices and asserts the difference. A second assertion uses Object.keys(result) equal to ['price']. Both pass under `npm test`."
+        },
+        {
+          "id": "T2.AC5",
+          "text": "The full suite is green, including test/cart.test.ts and the T1 tests.",
+          "critical": true,
+          "verification": "`npm test` (vitest run) exits 0 with no skipped or disabled tests."
+        }
+      ],
+      "readiness": "ready",
+      "version": 2
+    }
+  ],
+  "evidence": [
+    {
+      "id": "E1",
+      "missionId": "X1",
+      "question": "How does checkout currently compute the order total? Trace from the checkout route to src/cart.ts and src/pricing.ts, and report the function signatures, the order of operations (subtotal, existing discounts or promos, shipping, tax), how money is represented (integer cents or float), and whether any discount or promo logic already exists.",
+      "findings": [
+        "Route: `POST /checkout` in src/api/routes.ts:6 takes `req: { token?: string; items: any[] }`. It returns `{ price: checkoutPrice(req.items, currentUser(req.token)) }`. `currentUser` is imported from ../auth/session.ts, which is outside my allowed paths and was not read. `items` is typed `any[]`, so the route does no validation.",
+        "`checkoutPrice(items: Item[], _user: User | null): number` is in src/pricing.ts:5-7. Its body is only `return total(items);`. The doc comment at pricing.ts:4 says 'Currently no discounts exist.' The `_user` parameter is already in the signature but unused (underscore prefix).",
+        "`total(items: Item[]): number` is in src/cart.ts:4-6. It computes `items.reduce((sum, i) => sum + i.priceCents * i.qty, 0)`. The doc comment says 'Sum of line totals in cents.'",
+        "Order of operations today: only the subtotal is computed, as the sum of priceCents*qty. There is no discount or promo step, no shipping step and no tax step in the four in-scope files. The checkout price equals the raw subtotal.",
+        "Money is integer cents, stored as a `number`: `Item.priceCents` (src/types.ts:1). Nothing enforces integer values. The type is a plain `number`, there is no rounding anywhere, and the route does not validate `any[]` input. A percentage discount would be the first place a fractional cent could appear.",
+        "Discount and promo logic: none exists. I found no coupon, promo or discount code in the four files. `Item` has an optional `onSale?: boolean` (types.ts:1), but nothing in the scoped files reads it. I can't tell whether `priceCents` already reflects the sale price or `onSale` is meant to exclude items from further discounts.",
+        "`User = { id: string; email: string }` (types.ts:2) has no tier or role field. 'Logged-in' is therefore represented by `user !== null`. `Order` (types.ts:3) stores only `id`, `userId`, `items` and `createdAt`, with no total or discount fields."
+      ],
+      "refs": [
+        {
+          "kind": "file",
+          "ref": "src/api/routes.ts:6",
+          "excerpt": "\"POST /checkout\": (req) => ({ price: checkoutPrice(req.items, currentUser(req.token)) })"
+        },
+        {
+          "kind": "symbol",
+          "ref": "src/pricing.ts:5",
+          "excerpt": "export function checkoutPrice(items: Item[], _user: User | null): number { return total(items); }"
+        },
+        {
+          "kind": "symbol",
+          "ref": "src/cart.ts:4",
+          "excerpt": "export function total(items: Item[]): number — reduce of priceCents * qty"
+        },
+        {
+          "kind": "file",
+          "ref": "src/types.ts:1",
+          "excerpt": "Item = { sku; priceCents: number; qty: number; onSale?: boolean }"
+        },
+        {
+          "kind": "file",
+          "ref": "src/types.ts:2",
+          "excerpt": "User = { id: string; email: string }"
+        },
+        {
+          "kind": "file",
+          "ref": "src/pricing.ts:4",
+          "excerpt": "Final price at checkout. Currently no discounts exist."
+        }
+      ],
+      "conclusions": [
+        "Best insertion point: `checkoutPrice` in src/pricing.ts:5-7. It is the only place that already receives both the items and the `User | null`, and the route already passes the user. The route and `total` in cart.ts need no change. `total` should stay a pure subtotal, and the route should stay thin.",
+        "Suggested shape: `const subtotal = total(items); return user ? subtotal - Math.round(subtotal * 0.10) : subtotal;`. This keeps the result in integer cents. Use `Math.round` or `Math.floor` and document which. Put the 10% rate in a named constant in pricing.ts.",
+        "What the discount applies to: today the only possible base is the subtotal, because no shipping or tax exists in these files. If shipping or tax is added later, the discount should apply to the merchandise subtotal before shipping and tax. That is a design decision for the user.",
+        "Interaction with existing rules: there are none to conflict with. The `onSale` flag is the one open question. Decide whether sale items are excluded from the 10% or whether the discount stacks on them. If they are excluded, compute the discountable base by filtering `!onSale` items in pricing.ts."
+      ],
+      "uncertainties": [
+        "Whether `currentUser(req.token)` returns null for an invalid or expired token, or throws. This is in src/auth/session.ts, which is out of scope. The 'logged-in' check depends on it.",
+        "Whether `onSale` is used anywhere else, such as UI or catalog code, and whether `priceCents` is already the discounted price for sale items.",
+        "Whether shipping or tax is computed elsewhere, for example in a layer outside the four files. The scoped files show none.",
+        "Whether any tests or other callers of `checkoutPrice` or `total` exist. They would be affected by a signature or rounding change."
+      ],
+      "limitations": [
+        "I read only the four allowed files (src/pricing.ts, src/cart.ts, src/types.ts, src/api/routes.ts), in full. I did not read src/auth/session.ts or src/orders/repository.ts, and I did not search the rest of the repo for other pricing or promo code.",
+        "This was static reading only. I ran no code and no tests.",
+        "I made no edits and did not write the plan file. This was a read-only report."
+      ],
+      "repoHead": "0a84da5a3b8b83b021b12742d61b4f1e092ab767:04d9f8ba03e23794",
+      "model": "claude-sonnet-5-5",
+      "scopeKey": "src/pricing.ts, src/cart.ts, src/types.ts, src/api/routes.ts|src/api/routes.ts,src/cart.ts,src/pricing.ts,src/types.ts",
+      "validated": true,
+      "stale": false,
+      "at": "2026-11-24T01:40:04.539Z"
+    },
+    {
+      "id": "E2",
+      "missionId": "X2",
+      "question": "How does the code determine whether a request is from a logged-in user? Report what src/auth/session.ts exports, how src/api/routes.ts obtains the session or user for the checkout path, and whether that information currently reaches the pricing or cart code.",
+      "findings": [
+        "src/auth/session.ts exports two functions and nothing else. currentUser(token: string | undefined): User | null returns the User stored for the token, or null if the token is missing or unknown. login(token: string, user: User): void stores a token-to-user mapping.",
+        "Sessions live in a module-level, unexported Map<string, User> named sessions (src/auth/session.ts:3). The file has no logout, expiry, or revocation function, and no middleware or request-parsing helper.",
+        "src/api/routes.ts imports currentUser from ../auth/session.ts (line 2) and does not import login. The route table is the exported const routes (line 5).",
+        "The checkout path is \"POST /checkout\" (src/api/routes.ts:6). Its handler takes req: { token?: string; items: any[] }, calls currentUser(req.token), and passes the result as the second argument to checkoutPrice(req.items, ...) from ../pricing.ts. It returns { price }. So the logged-in user, or null, does reach the pricing call site.",
+        "Guest checkout is not blocked in these two files. If req.token is absent or unknown, currentUser returns null and the handler still calls checkoutPrice with null. There is no authentication check and no error path.",
+        "\"GET /orders\" (src/api/routes.ts:7) uses the same pattern and returns an empty array for a null user, so an anonymous caller gets [] rather than an error."
+      ],
+      "refs": [
+        {
+          "kind": "file",
+          "ref": "src/auth/session.ts:3",
+          "excerpt": "const sessions = new Map<string, User>();"
+        },
+        {
+          "kind": "file",
+          "ref": "src/auth/session.ts:4-7",
+          "excerpt": "export function currentUser(token: string | undefined): User | null; export function login(token: string, user: User)"
+        },
+        {
+          "kind": "file",
+          "ref": "src/api/routes.ts:2",
+          "excerpt": "import { currentUser } from \"../auth/session.ts\";"
+        },
+        {
+          "kind": "file",
+          "ref": "src/api/routes.ts:6",
+          "excerpt": "\"POST /checkout\": (req) => ({ price: checkoutPrice(req.items, currentUser(req.token)) })"
+        },
+        {
+          "kind": "file",
+          "ref": "src/api/routes.ts:7",
+          "excerpt": "\"GET /orders\": (req) => { const u = currentUser(req.token); return u ? listOrders(u.id) : []; }"
+        }
+      ],
+      "conclusions": [
+        "The session API is two functions: currentUser(token) returning User | null, and login(token, user). State is an in-memory Map, so sessions do not survive a restart and are not shared across processes.",
+        "The checkout handler obtains the user by calling currentUser(req.token) on a token taken from the request body. It passes the User or null into checkoutPrice. The user does reach the pricing call site, so server-side discount logic can use it there.",
+        "Guest checkout is possible at the route level: a missing or invalid token yields null and the request proceeds. Whether a null user is priced differently depends on checkoutPrice in src/pricing.ts, which is outside the allowed paths and was not read."
+      ],
+      "uncertainties": [
+        "How checkoutPrice in src/pricing.ts uses its second argument (whether it applies a discount, rejects null, or ignores the user) is unverified because that file is out of scope.",
+        "The User type in src/types.ts was not read, so its fields (for example, whether it carries an id, role, or eligibility flags) are unverified.",
+        "Where the token is supplied from (a request body field versus a cookie or Authorization header) depends on the HTTP layer, which is not in the allowed paths. The code here reads req.token only.",
+        "Whether any caller calls login() is not shown in these files; the login flow was not verified."
+      ],
+      "limitations": [
+        "Read-only scope limited to src/auth/session.ts and src/api/routes.ts as instructed; no other files, tests, or git history were inspected.",
+        "The sessions Map is module-scoped and nothing in these files persists it, so claims about runtime behavior across restarts or instances are inferred from the in-memory design, not tested.",
+        "No execution of the checkout path was performed, so the actual response for a guest request is inferred from the code only."
+      ],
+      "repoHead": "0a84da5a3b8b83b021b12742d61b4f1e092ab767:04d9f8ba03e23794",
+      "model": "claude-haiku-5-5",
+      "scopeKey": "src/auth/session.ts, src/api/routes.ts|src/api/routes.ts,src/auth/session.ts",
+      "validated": true,
+      "stale": false,
+      "at": "2026-11-24T01:40:28.482Z"
+    },
+    {
+      "id": "E3",
+      "missionId": "X1",
+      "question": "Does anything on the checkout path create or persist an Order? Report the exports and signatures in src/orders/repository.ts, how orders are stored (shape and storage), who calls it, and whether an order's total is computed or stored anywhere.",
+      "findings": [
+        "src/orders/repository.ts exports three functions: `saveOrder(o: Order) => void` (returns the result of `orders.push`, so it is effectively void), `listOrders(userId: string) => Order[]`, and `deleteOrder(id: string) => void`. Storage is a module-level `const orders: Order[] = []` (line 3), so orders live only in process memory and are lost on restart. There is no database or file I/O in this file.",
+        "The Order type is `{ id: string; userId: string; items: Item[]; createdAt: string }` (src/types.ts:3). It has no `total`, `subtotal`, `discount`, or price field. Item is `{ sku: string; priceCents: number; qty: number; onSale?: boolean }` (src/types.ts:1), so per-line prices and an `onSale` flag exist, but no order-level total.",
+        "src/api/routes.ts defines two routes. `POST /checkout` (line 6) takes `{ token?, items }` and returns only `{ price: checkoutPrice(req.items, currentUser(req.token)) }`. It does not call saveOrder, deleteOrder, or any repository function. `GET /orders` (line 7) calls `listOrders(u.id)` for the current user and returns `[]` when there is no user.",
+        "On the checkout path in the in-scope files, nothing creates or persists an Order. The only writer, `saveOrder`, has no caller in src/api/routes.ts. `deleteOrder` has no caller in scope either. The only in-scope caller of the repository is `listOrders`, via `GET /orders`.",
+        "Total computation: the checkout total is computed inside `checkoutPrice` in `../pricing.ts` (imported at src/api/routes.ts:1). That file is outside the allowed scope and was not read, so I cannot say how the discount is applied. Nothing in the in-scope files stores or recomputes a total."
+      ],
+      "refs": [
+        {
+          "kind": "file",
+          "ref": "src/orders/repository.ts:3",
+          "excerpt": "const orders: Order[] = [];"
+        },
+        {
+          "kind": "file",
+          "ref": "src/orders/repository.ts:4",
+          "excerpt": "export const saveOrder = (o: Order) => void orders.push(o);"
+        },
+        {
+          "kind": "file",
+          "ref": "src/orders/repository.ts:5",
+          "excerpt": "export const listOrders = (userId: string) => orders.filter((o) => o.userId === userId);"
+        },
+        {
+          "kind": "file",
+          "ref": "src/orders/repository.ts:6",
+          "excerpt": "export const deleteOrder = (id: string) => { ... orders.splice(i, 1); };"
+        },
+        {
+          "kind": "file",
+          "ref": "src/types.ts:1",
+          "excerpt": "export type Item = { sku: string; priceCents: number; qty: number; onSale?: boolean };"
+        },
+        {
+          "kind": "file",
+          "ref": "src/types.ts:3",
+          "excerpt": "export type Order = { id: string; userId: string; items: Item[]; createdAt: string };"
+        },
+        {
+          "kind": "file",
+          "ref": "src/api/routes.ts:1",
+          "excerpt": "import { checkoutPrice } from \"../pricing.ts\";"
+        },
+        {
+          "kind": "file",
+          "ref": "src/api/routes.ts:3",
+          "excerpt": "import { listOrders } from \"../orders/repository.ts\";"
+        },
+        {
+          "kind": "file",
+          "ref": "src/api/routes.ts:6",
+          "excerpt": "\"POST /checkout\": (req) => ({ price: checkoutPrice(req.items, currentUser(req.token)) })"
+        },
+        {
+          "kind": "file",
+          "ref": "src/api/routes.ts:7",
+          "excerpt": "\"GET /orders\": (req) => { const u = currentUser(req.token); return u ? listOrders(u.id) : []; }"
+        }
+      ],
+      "conclusions": [
+        "No, the checkout path does not create or persist an Order, as far as the in-scope files show. POST /checkout returns only a computed price and never calls saveOrder.",
+        "The only in-scope consumer of the repository is GET /orders, which reads via listOrders and never writes.",
+        "No, a persisted order has no total that must reflect the discount, because the Order shape has no total field and nothing in scope stores one. The discount question is still open for pricing, since checkoutPrice lives outside scope."
+      ],
+      "uncertainties": [
+        "Whether saveOrder is called anywhere else in the repo (for example from a payment, webhook, or service module) is unknown. Only the three allowed files were searched, so a caller outside scope could still create orders.",
+        "How checkoutPrice computes the discount, and whether it ever writes to order state, is unknown because ../pricing.ts was not read.",
+        "The in-scope files have no tests and no git history was inspected, so I cannot say whether an order-creation route was removed or is planned."
+      ],
+      "limitations": [
+        "Scope was limited to src/orders/repository.ts, src/api/routes.ts and src/types.ts, as required. I did not read src/pricing.ts, src/auth/session.ts, or any other file, so those results are unverified.",
+        "The orders array is in-memory only. No persistence layer was found in scope, so any durable storage must live outside these files, which I could not check.",
+        "I did not run any commands and did not modify anything. The plan-mode file was not created, since the mission asked only for a structured report."
+      ],
+      "repoHead": "0a84da5a3b8b83b021b12742d61b4f1e092ab767:04d9f8ba03e23794",
+      "model": "claude-haiku-5-5",
+      "scopeKey": "src/orders/repository.ts, src/api/routes.ts, src/types.ts|src/api/routes.ts,src/orders/repository.ts,src/types.ts",
+      "validated": true,
+      "stale": false,
+      "at": "2026-11-24T01:42:22.146Z"
+    },
+    {
+      "id": "E4",
+      "missionId": "X2",
+      "question": "Who calls checkoutPrice() and total() across the repo (UI included), what does test/cart.test.ts currently cover and how is it set up, and is onSale referenced anywhere beyond its type declaration?",
+      "findings": [
+        "checkoutPrice() has one call site outside its definition: src/api/routes.ts:6, inside the POST /checkout handler, which calls checkoutPrice(req.items, currentUser(req.token)) and returns { price }. The import is at src/api/routes.ts:1. Definition: src/pricing.ts:5, which returns total(items) at src/pricing.ts:6 and ignores the _user parameter. Its doc comment at src/pricing.ts:4 says 'Currently no discounts exist.'",
+        "total() has two call sites: src/pricing.ts:6 (inside checkoutPrice, so the checkout price equals the subtotal today) and test/cart.test.ts:3 (the 'sums' test). Imports are at src/pricing.ts:1 and test/cart.test.ts:2. Definition: src/cart.ts:4-6, a sum of priceCents * qty in cents.",
+        "No UI code calls total() or checkoutPrice(). The only UI file in the repo, src/ui/settings.tsx, exports SettingsPage, which renders only an 'Email notifications' checkbox (src/ui/settings.tsx:1-3). It has no imports and no cart or price display.",
+        "No UI currently displays a checkout total. The only checkout total exposed is the JSON response of POST /checkout, which returns { price } (src/api/routes.ts:6).",
+        "test/cart.test.ts contains a single test, it('sums'), which asserts total([{ sku: 'a', priceCents: 250, qty: 2 }]) equals 500 (test/cart.test.ts:3). It covers only total() with one item. It does not cover checkoutPrice, routes, sessions, multiple items, empty carts, or onSale.",
+        "Test setup: package.json:5 defines the test script as vitest run, and package.json:3 sets type module. The test file imports vitest explicitly (test/cart.test.ts:1) and uses .ts extensions in relative imports (test/cart.test.ts:2). Tests are top-level it() calls with inline expect.",
+        "Route convention: src/api/routes.ts exports a plain object named routes keyed by 'METHOD /path' strings (src/api/routes.ts:5-8). Each handler is a plain function that takes a req object ({ token?, items } for checkout, { token? } for orders) and returns a value directly. No HTTP server or router is in the repo, so tests would call routes entries directly.",
+        "Session setup: src/auth/session.ts:7 exports login(token, user), which stores the user in an in-module Map. currentUser(token) at src/auth/session.ts:4-6 reads from that Map. Routes therefore need login() to be called first with the same token for an authenticated user; no test does this today.",
+        "onSale is referenced only in its type declaration at src/types.ts:1 (onSale?: boolean on the Item type). No code reads or writes onSale anywhere else in the repo, including src/cart.ts, src/pricing.ts, src/api/routes.ts, src/ui/settings.tsx, and test/cart.test.ts."
+      ],
+      "refs": [
+        {
+          "kind": "file",
+          "ref": "src/api/routes.ts:6",
+          "excerpt": "\"POST /checkout\": (req) => ({ price: checkoutPrice(req.items, currentUser(req.token)) })"
+        },
+        {
+          "kind": "file",
+          "ref": "src/pricing.ts:5-6",
+          "excerpt": "export function checkoutPrice(items, _user) { return total(items); }"
+        },
+        {
+          "kind": "file",
+          "ref": "src/cart.ts:4-6",
+          "excerpt": "export function total(items: Item[]): number { return items.reduce(...) }"
+        },
+        {
+          "kind": "file",
+          "ref": "test/cart.test.ts:3",
+          "excerpt": "it(\"sums\", () => expect(total([...])).toBe(500));"
+        },
+        {
+          "kind": "file",
+          "ref": "src/ui/settings.tsx:1-3",
+          "excerpt": "export function SettingsPage() { return <form><label>Email notifications <input type=\"checkbox\" /></label></form>; }"
+        },
+        {
+          "kind": "file",
+          "ref": "package.json:5",
+          "excerpt": "\"test\": \"vitest run\""
+        },
+        {
+          "kind": "file",
+          "ref": "src/auth/session.ts:4-7",
+          "excerpt": "currentUser(token) / login(token, user)"
+        },
+        {
+          "kind": "file",
+          "ref": "src/types.ts:1",
+          "excerpt": "export type Item = { sku: string; priceCents: number; qty: number; onSale?: boolean };"
+        }
+      ],
+      "conclusions": [
+        "Today the checkout price is identical to the subtotal, because checkoutPrice delegates straight to total().",
+        "No UI code calls total() or checkoutPrice(), and no UI displays a checkout total. The only UI is the settings checkbox page. Adding a discount in checkoutPrice would therefore not create a displayed-vs-charged mismatch yet, but any future UI that calls total() would show the subtotal.",
+        "onSale is declared in src/types.ts:1 and nowhere else in the repo."
+      ],
+      "uncertainties": [
+        "The tests' behavior was not executed, so whether test/cart.test.ts currently passes is unverified.",
+        "Whether routes are mounted on any server or invoked by any external client is unknown; the repo has no entry point that imports routes.ts beyond itself."
+      ],
+      "limitations": [
+        "Read-only exploration; no commands were run and no test was executed.",
+        "Searched the repo with ripgrep excluding node_modules and .git; .git objects were not inspected.",
+        "Files outside the allowed paths were read only where needed to answer call-site and session questions (src/auth/session.ts, src/types.ts, README.md were searched or read; README was not cited).",
+        "Plan mode asked for a plan file to be written, but the mission rules forbid creating files, so no plan file was written."
+      ],
+      "repoHead": "0a84da5a3b8b83b021b12742d61b4f1e092ab767:04d9f8ba03e23794",
+      "model": "claude-haiku-5-5",
+      "scopeKey": "whole repo, excluding node_modules|package.json,src/api/routes.ts,src/cart.ts,src/pricing.ts,src/ui/settings.tsx,test/cart.test.ts",
+      "validated": true,
+      "stale": false,
+      "at": "2026-11-24T01:43:08.957Z"
+    }
+  ],
+  "budget": {
+    "quota": 8,
+    "ceiling": 16,
+    "ledger": [
+      {
+        "missionId": "X1",
+        "model": "claude-sonnet-5-5",
+        "units": 3,
+        "costUsd": 0.037454799999999996,
+        "outcome": "ok",
+        "at": "2026-11-24T01:39:48.036Z"
+      },
+      {
+        "missionId": "X2",
+        "model": "claude-haiku-5-5",
+        "units": 1,
+        "costUsd": 0.00402578,
+        "outcome": "ok",
+        "at": "2026-11-24T01:40:04.554Z"
+      },
+      {
+        "missionId": "X1",
+        "model": "claude-haiku-5-5",
+        "units": 1,
+        "costUsd": 0.0022318299999999998,
+        "outcome": "ok",
+        "at": "2026-11-24T01:42:03.553Z"
+      },
+      {
+        "missionId": "X2",
+        "model": "claude-haiku-5-5",
+        "units": 1,
+        "costUsd": 0.006990429999999999,
+        "outcome": "ok",
+        "at": "2026-11-24T01:42:22.161Z"
+      }
+    ],
+    "extensions": []
+  },
+  "approvals": {
+    "scope": {
+      "scopeVersion": 1,
+      "by": "eval",
+      "at": "2026-11-24T01:44:07.171Z"
+    },
+    "plan": {
+      "planVersion": 8,
+      "taskKeys": [
+        "T1@4",
+        "T2@3"
+      ],
+      "by": "eval",
+      "at": "2026-11-24T01:45:13.871Z"
+    },
+    "execution": {
+      "planVersion": 8,
+      "taskIds": null,
+      "by": "eval",
+      "at": "2026-11-24T01:45:13.877Z"
+    }
+  },
+  "verifications": [
+    {
+      "taskId": "T1",
+      "taskVersion": 4,
+      "criterionId": "T1-A1",
+      "passed": true,
+      "evidence": "simulated runner result for A new vitest test calls checkoutPrice([{sku:'a',priceCents:N,qty:1}], {id:'u1',email:'u1@example.com'}) for each N and asserts the expected value. Run `npx vitest run` and the test passes.",
+      "at": "2026-11-24T01:45:13.919Z"
+    },
+    {
+      "taskId": "T1",
+      "taskVersion": 4,
+      "criterionId": "T1-A2",
+      "passed": true,
+      "evidence": "simulated runner result for A vitest test asserts checkoutPrice(items, null) === total(items) for a single-item cart (for example 250 x 2 gives 500) and a half-cent cart (15 gives 15). `npx vitest run` passes.",
+      "at": "2026-11-24T01:45:13.925Z"
+    },
+    {
+      "taskId": "T1",
+      "taskVersion": 4,
+      "criterionId": "T1-A4",
+      "passed": true,
+      "evidence": "simulated runner result for A vitest test asserts Number.isInteger(result) for subtotals 1 to 200 (a loop is fine). Inspect `grep -rn \"0.1\\|10%\\|10)\" src/pricing.ts` or a code read, and confirm that the rate appears once as a named constant and nowhere else under src/.",
+      "at": "2026-11-24T01:45:13.932Z"
+    },
+    {
+      "taskId": "T1",
+      "taskVersion": 4,
+      "criterionId": "T1-A5",
+      "passed": true,
+      "evidence": "simulated runner result for `npm test` exits 0 and the 'sums' test in test/cart.test.ts still passes. `git diff --stat` shows no change to src/cart.ts, src/api/routes.ts, src/auth/session.ts or src/types.ts.",
+      "at": "2026-11-24T01:45:13.938Z"
+    },
+    {
+      "taskId": "T2",
+      "taskVersion": 3,
+      "criterionId": "T2-A1",
+      "passed": true,
+      "evidence": "simulated runner result for A vitest test calls login with a unique token and then the route, and asserts that the result deep-equals { price: 9000 }. `npx vitest run` passes.",
+      "at": "2026-11-24T01:45:13.944Z"
+    },
+    {
+      "taskId": "T2",
+      "taskVersion": 3,
+      "criterionId": "T2-A2",
+      "passed": true,
+      "evidence": "simulated runner result for Three vitest cases (or one parameterised case) call the route with token undefined, '' and 'never-logged-in-<unique>', and assert { price: 10000 }. None throws.",
+      "at": "2026-11-24T01:45:13.949Z"
+    },
+    {
+      "taskId": "T2",
+      "taskVersion": 3,
+      "criterionId": "T2-A3",
+      "passed": true,
+      "evidence": "simulated runner result for A vitest test calls the route with no valid token and an extra body { discount: true, user: { id: 'x', email: 'x@example.com' }, price: 1 }, and asserts { price: 10000 }.",
+      "at": "2026-11-24T01:45:13.956Z"
+    },
+    {
+      "taskId": "T2",
+      "taskVersion": 3,
+      "criterionId": "T2-A4",
+      "passed": true,
+      "evidence": "simulated runner result for A vitest test uses a logged-in unique token plus forged body fields (discount:true, discountRate:0.5) and asserts { price: 9000 }.",
+      "at": "2026-11-24T01:45:13.963Z"
+    },
+    {
+      "taskId": "T2",
+      "taskVersion": 3,
+      "criterionId": "T2-A6",
+      "passed": true,
+      "evidence": "simulated runner result for `npm test` exits 0. Running `npx vitest run --sequence.shuffle` once also passes. Each new test file uses tokens that no other test uses.",
+      "at": "2026-11-24T01:45:13.969Z"
+    }
+  ],
+  "events": [
+    {
+      "id": "discovery-1",
+      "type": "contract-infeasible",
+      "taskIds": [
+        "T1"
+      ],
+      "requirementIds": [],
+      "detail": "Runner found that T1 cannot be done as specified: sessions store no role/tier, the discount must read login state via currentUser(token) in src/auth/session.ts.",
+      "at": "2026-11-24T01:44:07.202Z"
+    },
+    {
+      "id": "e2e-done-0",
+      "type": "significant-completion",
+      "taskIds": [
+        "T1"
+      ],
+      "requirementIds": [],
+      "detail": "runner finished",
+      "at": "2026-11-24T01:45:13.891Z"
+    },
+    {
+      "id": "e2e-done-1",
+      "type": "significant-completion",
+      "taskIds": [
+        "T2"
+      ],
+      "requirementIds": [],
+      "detail": "runner finished",
+      "at": "2026-11-24T01:45:13.904Z"
+    }
+  ],
+  "published": [
+    "T1@2",
+    "T1@4",
+    "T2@3"
+  ],
+  "closure": null
+}

@@ -2,6 +2,12 @@
 
 # pictures — Summary
 
+- 2026-11-27 D-137/P-383: owner requested planning removal of separate advisor Supabase dependency by migrating persistence to project PostgreSQL with integrity/permission/consumer checks and rollback. Recorded only; no migration or deletion performed.
+
+- 2026-11-27 D-136 / ADR 0029: owner chose WhatsApp as a module inside the shared FastAPI backend; retire independent Node bot only after migration, parity/state verification and webhook cutover. Decision persisted in repo ADR and brain; diagram updated as target architecture. Implementation P-382 remains pending; no production changes.
+
+- 2026-11-27: owner-guided technical infrastructure diagram rebuilt from live read-only advin inventory and local source/deploy documentation. Local map: http://localhost:3030/asesor/diagrama-sistema.html; evidence `/home/david/dev/pictures-infra/technical-infrastructure-evidence.md`. VPS topology/configuration observed, Perseo only documented; backend migration and environment-dependent catalogue/payments remain target directions. Diagram checks and runtime interaction tests pass; no application/infrastructure changes or deploy.
+
 - 2026-11-09 D-104: main (b2ae69824) and production (Vercel demo-decoracion-j4a1s0u4v) carry the editable catalogue list; migration 057 applied after a backup; GitHub Actions cannot start (P-309); main's lint has one old error (P-310). ai-api not redeployed.
 
 - 2026-10-27 REQ-021 SP-2 selected r14 finalization (D-20261027-143831-9bda): canonical cuentas-admin@v1 Markdown/HTML delivered as draft, not approved (12 sections, 44 criteria). Current offline rebuild preserves the selected composition/motion; contrast 158 pairs, full audit 476/476 renders and 216 supplementary assertions PASS. Sempertex name resolved; P-206 remains for policy/rights-contact/legal review. Exact-snapshot approval and T2.1–T2.8 implementation/review remain; no production changes.

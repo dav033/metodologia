@@ -1,0 +1,15 @@
+{
+ "kind": "diagram",
+ "type": "architecture",
+ "name": "frontend",
+ "title": "Pictures \u00b7 Dominio frontend",
+ "ir_sha256": "8a7559d4bfd6f582aecf78c9dd1d94ccb26e2a9528fd7020c781592afbf3e04d",
+ "html_sha256": "a212d996747ba71afb503118d9f71ce11c905d7d99209be6865a73e702ab4520",
+ "renderer": {
+  "name": "archify",
+  "version": "3.1.0",
+  "commit": "c21c31ffb879668900c5487ea24993bf45d89b15",
+  "tree_sha256": "80a3d5b793902bf31ff4d236501c1eacf151e0cbd6231bd8799edb2c033adbc0"
+ },
+ "generated_at": "2026-11-27T10:39:27-0500"
+}

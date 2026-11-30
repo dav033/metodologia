@@ -1,0 +1,350 @@
+{
+  "schemaVersion": 1,
+  "id": "T1",
+  "repoPath": "/home/david/.local/tmp/eval-T1-CAvYHB",
+  "request": "In src/cart.ts rename the function `total` to `cartTotal` and update every caller and test. No behaviour change.",
+  "goal": "The cart total function in src/cart.ts is named `cartTotal` everywhere in the codebase (definition, callers, tests), and the build and tests behave exactly as before.",
+  "proposedSolution": "Rename the exported function `total` to `cartTotal` in src/cart.ts, then update every import and call site and the tests that reference it.",
+  "category": "C1",
+  "categoryHistory": [
+    {
+      "from": null,
+      "to": "C1",
+      "reason": "This is a mechanical rename of one symbol with no behaviour change. The callers are probably a few files (candidates are src/pricing.ts, src/api/routes.ts, src/orders/repository.ts and test/cart.test.ts), but I haven't confirmed that. If the exploration finds many consumers, re-exports or a public API, move it up to C2.",
+      "evidenceIds": [],
+      "at": "2026-11-24T01:39:28.483Z"
+    }
+  ],
+  "scopeVersion": 1,
+  "planVersion": 1,
+  "requirements": [
+    {
+      "id": "R1",
+      "kind": "explicit",
+      "text": "Rename the function `total` in src/cart.ts to `cartTotal`.",
+      "status": "active",
+      "source": "User request",
+      "version": 1
+    },
+    {
+      "id": "R2",
+      "kind": "explicit",
+      "text": "Update every caller of the renamed function, including imports and re-exports, so none reference the old name.",
+      "status": "active",
+      "source": "User request: 'update every caller'",
+      "version": 1
+    },
+    {
+      "id": "R3",
+      "kind": "explicit",
+      "text": "Update the tests (at least test/cart.test.ts) to use `cartTotal`.",
+      "status": "active",
+      "source": "User request: 'and test'",
+      "version": 1
+    },
+    {
+      "id": "R4",
+      "kind": "explicit",
+      "text": "No behaviour change: the signature, return values and side effects stay identical.",
+      "status": "active",
+      "source": "User request",
+      "version": 1
+    },
+    {
+      "id": "R5",
+      "kind": "implicit",
+      "text": "The project must still type-check and the existing test suite must pass after the rename. This is the check that no caller was missed.",
+      "status": "active",
+      "source": "Needed for R2 and R4 to be verifiable",
+      "version": 1
+    },
+    {
+      "id": "R6",
+      "kind": "implicit",
+      "text": "Only references to the cart `total` function are renamed. Unrelated identifiers called `total` (local variables, object properties, other modules' functions) must not be touched.",
+      "status": "active",
+      "source": "`total` is a common word, so a blind find-and-replace could change unrelated code and break R4",
+      "version": 1
+    },
+    {
+      "id": "A1",
+      "kind": "assumption",
+      "text": "The old name is removed outright. No deprecated alias `total` is kept for backward compatibility, because the request says to rename and the repository has no sign of external consumers. Confirmable.",
+      "status": "active",
+      "source": "Planner assumption",
+      "version": 1
+    },
+    {
+      "id": "A2",
+      "kind": "assumption",
+      "text": "If README.md or other docs mention the function by name, they are updated too, so the docs match the code.",
+      "status": "active",
+      "source": "Planner assumption",
+      "version": 1
+    }
+  ],
+  "decisions": [],
+  "questions": [],
+  "challenges": [],
+  "proposals": [],
+  "features": [
+    {
+      "id": "F1",
+      "title": "Rename cart `total` function to `cartTotal`",
+      "actor": "Developer maintaining the shop codebase",
+      "behavior": "The exported function `total` in src/cart.ts is named `cartTotal`. Its import and call site in src/pricing.ts and its import and use in test/cart.test.ts use the new name. The old name `total` no longer exists as an export. Signature, return values and side effects are unchanged.",
+      "verifiableOutcome": "The test suite (`vitest run`) passes as before. No identifier reference to the old `total` function remains anywhere in the repository. `cartTotal` is defined once in src/cart.ts and referenced by src/pricing.ts and test/cart.test.ts. The diff touches only the rename.",
+      "constraints": [
+        "No behaviour change: signature `(items: Item[]): number` and the sum of priceCents * qty stay identical (R4).",
+        "Rename only references to the cart function. Do not touch unrelated identifiers or the prose in the doc comment 'line totals' (R6).",
+        "Remove the old name outright. Do not leave a deprecated alias `total` (A1).",
+        "Keep the existing `.ts` import specifiers and ESM style."
+      ],
+      "edgeCases": [
+        "src/auth/session.ts, src/api/routes.ts, src/orders/repository.ts, src/types.ts and src/ui/settings.tsx were not all opened. The repo-wide search found no `total` in them, and the Runner must re-confirm this with a search after the change.",
+        "Gitignored files are not covered by the ripgrep search used in E1. Check whether any exist.",
+        "`vitest run` does not type-check. A missed caller would only show up as a runtime import error in a test that imports it. The repository file list shows no tsconfig.json, so a type-check script may not exist. The search is the primary guard against a missed caller.",
+        "README.md has no mention of the function (A2), so no doc change is expected. Confirm this with a search."
+      ],
+      "requirementIds": [
+        "R1",
+        "R2",
+        "R3",
+        "R4",
+        "R5",
+        "R6",
+        "A1",
+        "A2"
+      ],
+      "state": "plannable",
+      "blockedBy": []
+    }
+  ],
+  "stories": [
+    {
+      "id": "S1",
+      "featureId": "F1",
+      "text": "As a developer maintaining the shop codebase, I want the cart total function renamed from `total` to `cartTotal` in its definition, its callers and its tests, so that the name is specific and unambiguous and the application behaves exactly as before.",
+      "requirementIds": [
+        "R1",
+        "R2",
+        "R3",
+        "R4",
+        "R5",
+        "R6",
+        "A1",
+        "A2"
+      ],
+      "detail": "detailed"
+    }
+  ],
+  "tasks": [
+    {
+      "id": "T1",
+      "storyId": "S1",
+      "requirementIds": [
+        "R1",
+        "R2",
+        "R3",
+        "R4",
+        "R5",
+        "R6",
+        "A1",
+        "A2"
+      ],
+      "objective": "Rename the exported function `total` to `cartTotal` in src/cart.ts and update its import and call site in src/pricing.ts and its import and use in test/cart.test.ts. Behaviour stays identical and no alias for the old name is kept.",
+      "context": "Evidence E1 found three places that reference the function. (1) Definition: src/cart.ts:4 `export function total(items: Item[]): number`, with a doc comment at line 3 that says 'line totals' and is prose to leave as it is. (2) src/pricing.ts:1 `import { total } from \"./cart.ts\";` and src/pricing.ts:6 `return total(items);` inside `checkoutPrice`. (3) test/cart.test.ts:2 `import { total } from \"../src/cart.ts\";` and test/cart.test.ts:3, the `it(\"sums\", ...)` case that calls `total([...])`. There are no re-exports. README.md has no mention. `cartTotal` does not exist anywhere in the repository, so there is no collision. package.json has type 'module' and only the script `test` = `vitest run`. It declares no main, exports or types, so there is no sign of external consumers. The repository file list shows no tsconfig.json, so locate whether a type-check setup exists before relying on `tsc`.",
+      "constraints": [
+        "Do not change the function signature, body, return values or side effects (R4).",
+        "Do not keep a `total` alias or re-export (A1).",
+        "Rename only identifier references to the cart function. Do not use a blind repo-wide find-and-replace of the word `total`, and do not edit the prose comment 'line totals' (R6).",
+        "Keep the diff limited to the rename. Do not reformat, reorder imports or refactor.",
+        "Do not add or remove tests. Only update the references in the existing test (R3).",
+        "Edit only src/cart.ts, src/pricing.ts and test/cart.test.ts unless the final search finds another reference. If it does, rename that reference too and report it."
+      ],
+      "dependsOn": [],
+      "acceptance": [
+        {
+          "id": "T1-A1",
+          "text": "`cartTotal` is exported from src/cart.ts with the same signature `(items: Item[]): number` and an unchanged body. The export `total` no longer exists.",
+          "critical": true,
+          "verification": "Run `git diff -- src/cart.ts`. The only changed line is the function name (plus a doc-comment tweak only if one was needed). Run `grep -n \"export function\" src/cart.ts` and confirm it shows `cartTotal` and not `total`."
+        },
+        {
+          "id": "T1-A2",
+          "text": "No reference to the old function name remains as an identifier anywhere in the repository (definition, imports, calls, re-exports, tests, docs).",
+          "critical": true,
+          "verification": "Run `grep -rnw \"total\" --exclude-dir=.git --exclude-dir=node_modules .` and confirm no hit is a reference to the cart function. At most the prose 'line totals' remains, and `-w` should not match it. Run `grep -rnw \"cartTotal\" --exclude-dir=.git --exclude-dir=node_modules .` and confirm hits only in src/cart.ts (definition), src/pricing.ts (import and call) and test/cart.test.ts (import and use)."
+        },
+        {
+          "id": "T1-A3",
+          "text": "The existing test suite passes after the rename, including test/cart.test.ts, which now imports and calls `cartTotal`.",
+          "critical": true,
+          "verification": "Run `npx vitest run`. Exit code 0, and the 'sums' test in test/cart.test.ts is reported as passed with its assertion unchanged."
+        },
+        {
+          "id": "T1-A4",
+          "text": "src/pricing.ts `checkoutPrice` still returns the same result. Its import and call use `cartTotal`.",
+          "critical": true,
+          "verification": "Open src/pricing.ts. Line 1 imports `{ cartTotal }` from \"./cart.ts\" and `checkoutPrice` returns `cartTotal(items)`. The checkoutPrice signature is unchanged in `git diff -- src/pricing.ts`."
+        },
+        {
+          "id": "T1-A5",
+          "text": "The change is limited to the rename: no unrelated files or identifiers were modified.",
+          "critical": true,
+          "verification": "Run `git diff --stat`. It lists only src/cart.ts, src/pricing.ts and test/cart.test.ts (or any extra file the final search proved necessary, which is called out in the report). Each hunk is a name change only."
+        },
+        {
+          "id": "T1-A6",
+          "text": "If the project has a type-check setup (a tsconfig.json or a script in package.json), it passes. If none exists, say so in the report instead of inventing one.",
+          "critical": false,
+          "verification": "Locate tsconfig.json and check the package.json scripts. If a type-check exists, run it (for example `npx tsc --noEmit`) and confirm exit code 0. Otherwise record 'no type-check configured' in the report."
+        },
+        {
+          "id": "T1-A7",
+          "text": "README.md and other docs need no change because they do not mention the function. This is confirmed.",
+          "critical": false,
+          "verification": "Run `grep -rniw \"total\" README.md` and confirm there are no matches for the function name. Make no README edit."
+        }
+      ],
+      "readiness": "done",
+      "version": 1
+    }
+  ],
+  "taskHistory": [],
+  "evidence": [
+    {
+      "id": "E1",
+      "missionId": "X1",
+      "question": "Which files reference the `total` function exported from src/cart.ts (imports, re-exports, call sites, test references, README mentions)? Does the symbol `cartTotal` already exist anywhere, and is `total` used for unrelated identifiers that a text search would wrongly match?",
+      "findings": [
+        "Definition: src/cart.ts:4 `export function total(items: Item[]): number` (sums priceCents * qty; doc comment at line 3).",
+        "Import: src/pricing.ts:1 `import { total } from \"./cart.ts\";`.",
+        "Call site: src/pricing.ts:6 `return total(items);` inside `checkoutPrice` (src/pricing.ts:5).",
+        "Test: test/cart.test.ts:2 `import { total } from \"../src/cart.ts\";` and test/cart.test.ts:3 `it(\"sums\", ... total([...]) ...)`.",
+        "Re-exports: none found. No file re-exports `total` from src/cart.ts (no `export * from` or `export { total }` matches).",
+        "README.md: no mention of `total` (README.md:2 only contains the word 'cart' in a description sentence, not the function).",
+        "cartTotal: a case-sensitive and case-insensitive search of the whole repo (excluding .git) found no occurrence of `cartTotal`. It does not already exist.",
+        "Unrelated `total` identifiers: none in the allowed files. Case-insensitive search for `total` across the repo returned only the hits listed above (src/cart.ts:3-4, src/pricing.ts:1 and 6, test/cart.test.ts:2-3) plus the word 'cart' in README.md:2. src/types.ts, src/api/routes.ts, src/orders/repository.ts and src/ui/settings.tsx contain no `total` text. Text-search false positives are therefore not present in the repository, though the only text match in comments is the doc comment 'line totals' at src/cart.ts:3.",
+        "package.json: name 'shop', type 'module', only a 'test' script (`vitest run`). It has no `main`, `exports`, `module`, `types` or `files` field, so it does not declare src/cart.ts or any other file as a public entry point. It appears to be a private application rather than a published library."
+      ],
+      "refs": [
+        {
+          "kind": "file",
+          "ref": "src/cart.ts:4",
+          "excerpt": "export function total(items: Item[]): number {"
+        },
+        {
+          "kind": "file",
+          "ref": "src/pricing.ts:1",
+          "excerpt": "import { total } from \"./cart.ts\";"
+        },
+        {
+          "kind": "file",
+          "ref": "src/pricing.ts:6",
+          "excerpt": "return total(items);"
+        },
+        {
+          "kind": "file",
+          "ref": "test/cart.test.ts:2",
+          "excerpt": "import { total } from \"../src/cart.ts\";"
+        },
+        {
+          "kind": "file",
+          "ref": "test/cart.test.ts:3",
+          "excerpt": "it(\"sums\", () => expect(total([{ sku: \"a\", priceCents: 250, qty: 2 }])).toBe(500));"
+        },
+        {
+          "kind": "file",
+          "ref": "src/cart.ts:3",
+          "excerpt": "/** Sum of line totals in cents. */"
+        },
+        {
+          "kind": "file",
+          "ref": "README.md:2",
+          "excerpt": "Tiny storefront: cart, pricing, orders, auth sessions and a settings page."
+        },
+        {
+          "kind": "file",
+          "ref": "package.json",
+          "excerpt": "\"name\": \"shop\", \"type\": \"module\", \"scripts\": { \"test\": \"vitest run\" }"
+        }
+      ],
+      "conclusions": [
+        "The `total` function from src/cart.ts is referenced in exactly three places: its definition (src/cart.ts:4), one import and call site in src/pricing.ts (lines 1 and 6), and the test file test/cart.test.ts (lines 2-3). No re-exports or README references exist.",
+        "`cartTotal` does not exist anywhere in the repository, so renaming to it would not collide with an existing symbol.",
+        "No unrelated `total` identifiers were found in the repository, so a plain text rename of `total` would only touch the cart-function references listed above (plus the comment wording 'line totals' at src/cart.ts:3, which is prose and not an identifier).",
+        "package.json does not expose src/cart.ts as a public entry point; it has no main/exports/types/files fields and looks like a private app."
+      ],
+      "uncertainties": [
+        "Whether any file outside the allowed paths (for example src/auth/session.ts, which exists but was outside the allowed list) references `total`. A repo-wide grep found no `total` there, but I did not open it.",
+        "Whether untracked, gitignored, or non-text files contain references. The search used ripgrep, which respects .gitignore, so ignored files were not searched.",
+        "Whether git history or other branches contain other references; only the working tree was inspected."
+      ],
+      "limitations": [
+        "Read-only exploration only. I did not write the plan file requested by the plan-mode instructions, since the task asked for a structured report and no edits were permitted.",
+        "Search was done with ripgrep (which respects .gitignore) over the working tree excluding .git; it does not cover non-text files or dependencies in node_modules (none were listed in the file glob).",
+        "No runtime or TypeScript type checking was performed, so dynamic references (for example string-based property access or dynamic imports) would not be detected by text search."
+      ],
+      "repoHead": "0a84da5a3b8b83b021b12742d61b4f1e092ab767:04d9f8ba03e23794",
+      "model": "claude-haiku-5-5",
+      "scopeKey": "whole repository, read-only: src/**, test/**, readme.md and package.json (to see if the package is a published library or has an entry point that re-exports it).|README.md,package.json,src/api/routes.ts,src/cart.ts,src/orders/repository.ts,src/pricing.ts,src/types.ts,src/ui/settings.tsx,test/cart.test.ts",
+      "validated": true,
+      "stale": false,
+      "at": "2026-11-24T01:39:44.797Z"
+    }
+  ],
+  "budget": {
+    "quota": 8,
+    "ceiling": 16,
+    "ledger": [
+      {
+        "missionId": "X1",
+        "model": "claude-haiku-5-5",
+        "units": 1,
+        "costUsd": 0.0031894999999999996,
+        "outcome": "ok",
+        "at": "2026-11-24T01:39:28.517Z"
+      }
+    ],
+    "extensions": []
+  },
+  "approvals": {
+    "scope": {
+      "scopeVersion": 1,
+      "by": "eval",
+      "at": "2026-11-24T01:40:12.583Z"
+    },
+    "plan": {
+      "planVersion": 1,
+      "taskKeys": [
+        "T1@1"
+      ],
+      "by": "eval",
+      "at": "2026-11-24T01:40:12.589Z"
+    },
+    "execution": {
+      "planVersion": 1,
+      "taskIds": null,
+      "by": "eval",
+      "at": "2026-11-24T01:40:12.595Z"
+    }
+  },
+  "verifications": [],
+  "events": [
+    {
+      "id": "done-0",
+      "type": "significant-completion",
+      "taskIds": [
+        "T1"
+      ],
+      "requirementIds": [],
+      "detail": "runner finished",
+      "at": "2026-11-24T01:40:12.606Z"
+    }
+  ],
+  "published": [
+    "T1@1"
+  ],
+  "closure": null
+}

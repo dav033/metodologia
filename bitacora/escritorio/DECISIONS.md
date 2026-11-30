@@ -36,3 +36,11 @@ with `Supersedes: D-xxx` and edit only the old entry's `Status` line to `Superse
 - **Alternatives:** Use only the free `vercel.app` URL — rejected because it does not demonstrate David's domain ownership; buy a custom domain — not chosen because David asked for a free option; publish the MCP endpoint — rejected because it would expose a local service and is outside this task.
 - **Consequences:** + real, accessible policy pages are ready; − free DNS subdomains may be rejected by Google, and provider account authorization is still required.
 - **Source:** [2026-10-16](2026-10/W3/2026-10-16.md) · REQ-004
+
+## D-004 — Use Celluloid and mpv instead of Wine-based PotPlayer
+- **Date:** 2026-11-22 · **Status:** Accepted
+- **Context:** PotPlayer, run through a dedicated Wine prefix, did not play the multi-subtitle Toradora MKVs reliably and its 96-DPI Wine UI was impractically small on the 4K scaled display.
+- **Decision:** Install supported Arch packages `mpv` and Celluloid, use Celluloid as the default handler for MKV, MP4, AVI, and WebM, and retire the isolated PotPlayer launcher, desktop entry, download directory, and Wine prefix.
+- **Alternatives:** VLC — not selected because Celluloid combines mpv playback with a simpler GTK interface and readily available speed controls; a user-space AppImage — rejected because it would be an unmanaged third-party build.
+- **Consequences:** + native hardware-accelerated playback and accessible speed shortcuts / - the active Celluloid interface follows its upstream GTK styling rather than a custom desktop theme.
+- **Source:** [2026-11-22](2026-11/W4/2026-11-22.md)

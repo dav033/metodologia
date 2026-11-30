@@ -1,24 +1,29 @@
 ---
-status: draft
+status: final
 ---
 # escritorio — Week 2026-10 W3 (2026-10-12 → 2026-10-18)
 
 _Rewritten at the end of each session that week. Set `status: final` once the week is over and rolled up._
 
 ## Highlights
-- Replaced the pending Surfingkeys approach with a standalone Firefox image-saving extension prepared for Mozilla self-distribution signing.
-- Improved the Rofi launcher contrast so light wallpapers no longer wash out its controls.
+- Standalone Firefox image-saving extension replaced Surfingkeys.
+- Local Google Drive MCP service for Codex, Claude Code and Gemini CLI (REQ-004).
+- Energy tab and resource dashboard in the Super launcher; better Rofi contrast.
 
 ## Done
-- Added the `Backquote` page hotkey, secure native token bridge, Firefox native messaging manifest, and loopback image receiver configuration. Ordinary Firefox downloads remain unchanged.
-- Neutralized the unused Surfingkeys snippet and rotated the receiver token.
-- Made Rofi's generated backgrounds opaque, raised secondary-label visibility, and enlarged launcher text in both dynamic and Catppuccin palettes.
+- Extension, native messaging bridge and receiver; AMO validation 0 errors, 1 warning.
+- workspace-mcp 1.29.0 on 127.0.0.1:8000, OAuth consent, privacy pages on Vercel.
+- REQ-003 requirement and plan drafted.
 
 ## Decisions
-- Keep the receiver token outside the Mozilla upload package; provide it to the fixed-ID extension through an allowlisted native messaging host.
+- Keep the receiver token outside the extension package.
+- Drive deletion means recoverable trash; local-path access disabled.
 
 ## Not done / dropped
-- Permanent personal Firefox installation awaits Mozilla signing and manual installation; agents must not automate the personal profile.
+- Signed XPI not saved or installed.
+- OAuth stays External/Testing (no verified domain).
+- REQ-003 implementation was awaiting plan approval in the 2026-10-13 log.
+- Official Drive MCP authorization awaiting the owner decision.
 
 ## Carried over to next week
-- P-002: sign and install the custom Firefox image saver.
+- P-002 (signed extension), P-003 (OAuth Production).

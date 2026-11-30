@@ -1,0 +1,1 @@
+{"planId":"T4","action":"cancel","key":"T1@2","reason":"contract-infeasible: Runner found that T1 cannot be done as specified: sessions store no role/tier, the discount must read login state via currentUser(token) in src/auth/session.ts."}

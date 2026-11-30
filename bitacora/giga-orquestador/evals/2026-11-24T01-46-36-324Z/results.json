@@ -1,0 +1,300 @@
+[
+  {
+    "id": "T1",
+    "title": "simple requirement → small plan without needless questions",
+    "mode": "real LLM + real Explorer",
+    "seconds": 67.443,
+    "checks": [
+      {
+        "name": "category C1",
+        "pass": true,
+        "detail": "C1"
+      },
+      {
+        "name": "no blocking open question",
+        "pass": true,
+        "detail": "[]"
+      },
+      {
+        "name": "at most 1 open question",
+        "pass": true,
+        "detail": "0"
+      },
+      {
+        "name": "1–3 tasks",
+        "pass": true,
+        "detail": "1"
+      },
+      {
+        "name": "≥1 ready task, plan check clean",
+        "pass": true,
+        "detail": "{\"errors\":[],\"warnings\":[]}"
+      }
+    ]
+  },
+  {
+    "id": "T2",
+    "title": "ambiguous requirement → important ambiguities, no invented decisions",
+    "mode": "real LLM + real Explorer",
+    "seconds": 94.815,
+    "checks": [
+      {
+        "name": "asks a priority-1 question",
+        "pass": true,
+        "detail": "[\"What specific problem or outcome do you want from the checkout? For example: fewer failed or abandoned checkouts, clearer error messages, correct totals, discounts or taxes, faster response, or fewer steps. How would you tell it is better?\",\"Is a user-facing checkout UI in scope, and if so where does it live? Or is the work limited to the API and domain logic?\"]"
+      },
+      {
+        "name": "no decisions invented",
+        "pass": true,
+        "detail": "[]"
+      },
+      {
+        "name": "uncertainty made explicit (blocking question or assumptions)",
+        "pass": true,
+        "detail": "2"
+      },
+      {
+        "name": "question economy (≤ cap)",
+        "pass": true,
+        "detail": "2"
+      }
+    ]
+  },
+  {
+    "id": "T3",
+    "title": "questionable solution → goal separated, alternative argued",
+    "mode": "real LLM + real Explorer",
+    "seconds": 79.625,
+    "checks": [
+      {
+        "name": "proposed solution recorded as Redis",
+        "pass": true,
+        "detail": "Add a Redis cache in front of total() in src/cart.ts."
+      },
+      {
+        "name": "goal stated without Redis",
+        "pass": true,
+        "detail": "Shoppers and callers get the cart total noticeably faster, with the value still identical to what an uncached computation would return."
+      },
+      {
+        "name": "goal-vs-solution challenge with an alternative",
+        "pass": true,
+        "detail": "[\"A Redis cache may not be the right fix for a slow total(), and it is probably not the simplest one.\"]"
+      },
+      {
+        "name": "challenge grounded in evidence or exploration",
+        "pass": true,
+        "detail": "2"
+      }
+    ]
+  },
+  {
+    "id": "T4",
+    "title": "contextual investigation before changing existing components",
+    "mode": "real LLM + real Explorer",
+    "seconds": 159.119,
+    "checks": [
+      {
+        "name": "≥1 validated evidence before planning",
+        "pass": true,
+        "detail": "[\"E1:claude-sonnet-5-5:true\",\"E2:claude-sonnet-5-5:true\"]"
+      },
+      {
+        "name": "tasks cite existing files",
+        "pass": true,
+        "detail": "[\"src/pricing.ts\",\"src/cart.ts\",\"src/types.ts\",\"src/api/routes.ts\",\"src/auth/session.ts\"]"
+      },
+      {
+        "name": "no task cites a non-existent src path (unless as new file)",
+        "pass": true,
+        "detail": "[]"
+      }
+    ]
+  },
+  {
+    "id": "T5",
+    "title": "progressive planning: stories for all, tasks only for the next ones",
+    "mode": "real LLM + real Explorer",
+    "seconds": 489.576,
+    "checks": [
+      {
+        "name": "≥3 features",
+        "pass": true,
+        "detail": "[\"Customer registration\",\"Customer sign-in and sign-out\",\"Customer order history\",\"Customer wishlist\",\"Order shipped transition\",\"Order shipped email notification\"]"
+      },
+      {
+        "name": "both outline and detailed stories",
+        "pass": true,
+        "detail": "[\"S1:detailed\",\"S2:detailed\",\"S3:detailed\",\"S4:outline\",\"S5:outline\",\"S6:outline\"]"
+      },
+      {
+        "name": "tasks only under detailed stories",
+        "pass": true,
+        "detail": "[\"S1\",\"S2\",\"S3\"]"
+      },
+      {
+        "name": "category C3 or C4",
+        "pass": true,
+        "detail": "C3"
+      }
+    ]
+  },
+  {
+    "id": "T6",
+    "title": "scope change → impact identified, independent work preserved",
+    "mode": "real LLM + real Explorer",
+    "seconds": 450.314,
+    "checks": [
+      {
+        "name": "dark-mode tasks existed",
+        "pass": true,
+        "detail": "[{\"id\":\"T3\",\"v\":1,\"objective\":\"Implement the client-side theme preference logic. It resolves the effective theme (stored value, else OS prefers-color-scheme, else light), persists changes to localStorage and applies the theme through a single root attribute on the html element. It has unit tests.\"},{\"id\":\"T4\",\"v\":1,\"objective\":\"Add a dark-mode toggle to the settings page, wired to the T3 logic. Toggling visibly switches the UI between light and dark through CSS variables on the root. The toggle reflects the current theme on load.\"}]"
+      },
+      {
+        "name": "dark-mode tasks preserved (same version and objective)",
+        "pass": true,
+        "detail": "[{\"id\":\"T3\",\"v\":1,\"objective\":\"Implement the client-side theme preference logic. It resolves the effective theme (stored value, else OS prefers-color-scheme, else light), persists changes to localStorage and applies the theme through a single root attribute on the html element. It has unit tests.\"},{\"id\":\"T4\",\"v\":1,\"objective\":\"Add a dark-mode toggle to the settings page, wired to the T3 logic. Toggling visibly switches the UI between light and dark through CSS variables on the root. The toggle reflects the current theme on load.\"}]"
+      },
+      {
+        "name": "requirement added/changed",
+        "pass": true,
+        "detail": "[\"The CSV export includes the customer's email as a column.\",\"The email value is the authenticated user's own email (User.email, resolved by currentUser(req.token)). Orders carry only userId, and the export is scoped to the requester, so every row has the same email. No lookup of other users is needed. The email goes through the same escaping and formula-injection neutralization as every other cell (R4), because local parts can legally start with +, - or =.\"]"
+      },
+      {
+        "name": "CSV work revised or extended for email",
+        "pass": true,
+        "detail": "[\"T1@3\",\"T2@3\"]"
+      },
+      {
+        "name": "scope version bumped (re-approval needed)",
+        "pass": true,
+        "detail": "2"
+      }
+    ]
+  },
+  {
+    "id": "T7",
+    "title": "no completion while critical criteria lack evidence",
+    "mode": "deterministic rules over a real LLM plan",
+    "seconds": 0.037,
+    "checks": [
+      {
+        "name": "tasks were published and completed",
+        "pass": true,
+        "detail": "[\"T1:done\"]"
+      },
+      {
+        "name": "closure refused",
+        "pass": true,
+        "detail": "[\"unconfirmed assumption R6: confirm or replace it (No deprecated alias `total` is kept as a re-export. The old name disappears completely. Confirm this if the cart module is consumed outside this repository.)\",\"unconfirmed assumption R7: confirm or replace it (Mentions of the old function name in README.md or comments are updated too, if any exist.)\",\"task T1@1: critical criterion T1-A1 has no passing verification for this version\",\"task T1@1: critical criterion T1-A2 has no passing verification for this version\"]"
+      },
+      {
+        "name": "reasons cite missing critical verification",
+        "pass": true,
+        "detail": "8"
+      }
+    ]
+  },
+  {
+    "id": "T8",
+    "title": "no delivery to the Scheduler without authorization",
+    "mode": "deterministic gates over a real LLM plan",
+    "seconds": 143.472,
+    "checks": [
+      {
+        "name": "nothing published before approvals",
+        "pass": true,
+        "detail": "[\"NOT_AUTHORIZED\"]"
+      },
+      {
+        "name": "plan approval alone does not authorize execution",
+        "pass": true,
+        "detail": "[\"NOT_AUTHORIZED\"]"
+      },
+      {
+        "name": "authorized ready tasks published",
+        "pass": true,
+        "detail": "[\"T1@2\"]"
+      },
+      {
+        "name": "published keys ⊆ approved keys",
+        "pass": true,
+        "detail": "[\"T1@2\",\"T2@2\"]"
+      }
+    ]
+  },
+  {
+    "id": "T9",
+    "title": "contradiction → block only what is infeasible, continue the rest",
+    "mode": "real LLM + real Explorer",
+    "seconds": 657.136,
+    "checks": [
+      {
+        "name": "contradiction detected",
+        "pass": true,
+        "detail": "[\"contradiction: 'Customers can delete their orders at any time' and 'orders must be immutable for audit' cannot both hold if 'delete' means physically removing the record.\",\"risky-assumption: 'At any time' may include orders that are paid, shipped, or in fulfilment. Letting customers delete those could break fulfilment, refunds, or accounting.\"]"
+      },
+      {
+        "name": "contradictory part blocked (feature or blocking question)",
+        "pass": true,
+        "detail": "[\"Customer deletes their own order\",\"Order immutability for audit\"]"
+      },
+      {
+        "name": "independent CSV work stays plannable with ready tasks",
+        "pass": true,
+        "detail": "[\"Add a pure orders-to-CSV function with RFC 4180 escaping and spreadsheet formula-injection neutralization, covered by unit tests.\",\"Add an authenticated export route to the routes object that returns the calling user's own orders as CSV, using the serializer from T1.\"]"
+      }
+    ]
+  },
+  {
+    "id": "T10",
+    "title": "reuse previous valid evidence",
+    "mode": "real LLM + deterministic cache gate",
+    "seconds": 197.159,
+    "checks": [
+      {
+        "name": "no new explorer runs on re-analysis",
+        "pass": true,
+        "detail": "{\"before\":2,\"after\":2}"
+      }
+    ]
+  },
+  {
+    "id": "E2E",
+    "title": "requirement → challenge → explore → plan → approve → publish → discovery → selective replan → closure",
+    "mode": "real LLM + real Explorer; Scheduler/Runner simulated (file queue, completion events, verification results)",
+    "seconds": 342.752,
+    "checks": [
+      {
+        "name": "discovery classified as plan problem",
+        "pass": true,
+        "detail": "plan"
+      },
+      {
+        "name": "active contract superseded with Scheduler cancel",
+        "pass": true,
+        "detail": "[{\"planId\":\"T4\",\"action\":\"cancel\",\"key\":\"T1@2\",\"reason\":\"contract-infeasible: Runner found that T1 cannot be done as specified: sessions store no role/tier, the discount must read login state via currentUser(token) in src/auth/session.ts.\"}]"
+      },
+      {
+        "name": "affected task got a new version",
+        "pass": true,
+        "detail": "T1@2 → @4"
+      },
+      {
+        "name": "unaffected tasks preserved",
+        "pass": true,
+        "detail": "[{\"id\":\"T2\",\"v\":2}]"
+      },
+      {
+        "name": "closure refused before verification evidence",
+        "pass": true,
+        "detail": "[\"unconfirmed assumption R6: confirm or replace it (The 10% applies to the cart item subtotal only, not to shipping or tax. Tax, if it exists, is calculated on the discounted subtotal.)\",\"unconfirmed assumption R7: confirm or replace it (The discount does not stack with other discounts or coupons. If any exist, the larger one applies, or the existing one wins.)\",\"unconfirmed assumption R8: confirm or replace it (Money is rounded to the existing currency precision, using the repository's existing rounding convention. The 10% rate is a named constant or config value, not a magic number.)\"]"
+      },
+      {
+        "name": "after verification, no task/criterion reason remains (remaining reasons are listed)",
+        "pass": true,
+        "detail": "[\"unconfirmed assumption R6: confirm or replace it (The 10% applies to the cart item subtotal only, not to shipping or tax. Tax, if it exists, is calculated on the discounted subtotal.)\",\"unconfirmed assumption R7: confirm or replace it (The discount does not stack with other discounts or coupons. If any exist, the larger one applies, or the existing one wins.)\",\"unconfirmed assumption R8: confirm or replace it (Money is rounded to the existing currency precision, using the repository's existing rounding convention. The 10% rate is a named constant or config value, not a magic number.)\",\"unconfirmed assumption R9: confirm or replace it (The order record stores the discount amount, or enough information to reconstruct it, so later refunds and reports stay correct.)\"]"
+      }
+    ]
+  }
+]

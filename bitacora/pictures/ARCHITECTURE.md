@@ -1,5 +1,15 @@
 # pictures — Architecture
 
+## 2026-11-27 bounded infrastructure snapshot (supersedes stale deployment statements below)
+
+Target update D-136 / ADR 0029: WhatsApp will become a channel module inside FastAPI, invoking shared backend use cases. Diagram groups the API and WhatsApp module inside the FastAPI target boundary and uses planned webhook/internal-use-case relationships. Node bot migration/state verification/cutover/retirement are pending P-382, not completed deployment changes.
+
+The owner needs the diagram to explain technical and infrastructure implications. A read-only VPS inspection found Pictures Next.js, FastAPI, WhatsApp, MCP, previews/curator, local vision/voice/Claude bridge, PostgreSQL, Garage objects, thumbnails and a DB gateway running. Web and Python currently configure req021-db; the advisor additionally configures Supabase. Older descriptions of Vercel-only web or test-only req021-db are not reliable current topology statements.
+
+Perseo's IIS → Next.js deployment is documented in ADR 0026/runbook/workflow but was not inspected live. The proposed migration of eligible Next server logic into a modular backend, separate AI analysis/generation and environment-dependent catalogue/payment logic are pending, not completed infrastructure changes. P-381 tracks removal of obsolete hosting-timeout delegation.
+
+Evidence and limitations: `/home/david/dev/pictures-infra/technical-infrastructure-evidence.md`. Current interactive map: http://localhost:3030/asesor/diagrama-sistema.html (local 3030 server reused). Includes click-to-enter areas, animated external blur and per-component operational/evidence details. No capacity/restore/paid-provider or end-to-end production acceptance was run; no infrastructure was changed.
+
 _Living document: how the thing is built (or, for business projects, how the process/organization works).
 Edit in place; record the *why* of changes in DECISIONS.md._
 

@@ -1,0 +1,921 @@
+{
+  "schemaVersion": 1,
+  "id": "T6",
+  "repoPath": "/home/david/.local/tmp/eval-T6-N2Y2KL",
+  "request": "Add a CSV export of a user's orders (GET /orders.csv) and a dark-mode toggle on the settings page.",
+  "goal": "An authenticated user can download their own orders as a CSV file from GET /orders.csv, and can switch the app between light and dark mode from the settings page.",
+  "proposedSolution": null,
+  "category": "C2",
+  "categoryHistory": [
+    {
+      "from": null,
+      "to": "C2",
+      "reason": "There are two independent, small features. The CSV export touches the API route, the session or auth lookup and the orders repository. The dark-mode toggle touches the settings UI and possibly shared styling. No shared contract changes are evident, but I haven't confirmed that against the code yet. The evidence could move this to C1 per feature or up to C3 if theming is cross-cutting.",
+      "evidenceIds": [],
+      "at": "2026-11-24T01:48:33.936Z"
+    }
+  ],
+  "scopeVersion": 2,
+  "planVersion": 5,
+  "requirements": [
+    {
+      "id": "R1",
+      "kind": "explicit",
+      "text": "GET /orders.csv returns the user's orders as a CSV document.",
+      "status": "active",
+      "source": "request",
+      "version": 1
+    },
+    {
+      "id": "R2",
+      "kind": "explicit",
+      "text": "The settings page has a dark-mode toggle that switches the UI theme.",
+      "status": "active",
+      "source": "request",
+      "version": 1
+    },
+    {
+      "id": "R3",
+      "kind": "implicit",
+      "text": "The export only contains orders of the authenticated user, resolved through the existing session mechanism. Unauthenticated requests are rejected the way other routes reject them.",
+      "status": "active",
+      "source": "Exporting personal data requires scoping to the requester (src/auth/session.ts, src/api/routes.ts).",
+      "version": 1
+    },
+    {
+      "id": "R4",
+      "kind": "implicit",
+      "text": "CSV output is well-formed: fields containing commas, quotes or newlines are quoted and escaped, and values starting with =, +, - or @ are neutralized against spreadsheet formula injection.",
+      "status": "active",
+      "source": "Order data can contain user-controlled text, and the file is meant to be opened in spreadsheets.",
+      "version": 1
+    },
+    {
+      "id": "R5",
+      "kind": "implicit",
+      "text": "Existing behaviour and tests (test/cart.test.ts) keep passing, and no existing route or settings behaviour regresses.",
+      "status": "active",
+      "source": "Standard non-regression.",
+      "version": 1
+    },
+    {
+      "id": "R6",
+      "kind": "assumption",
+      "text": "The CSV has a header row and one row per order, using the fields of the Order type. It is served with Content-Type text/csv and Content-Disposition: attachment; filename=orders.csv.",
+      "status": "superseded",
+      "source": "Provisional default, to be confirmed. The exact columns depend on src/types.ts.",
+      "version": 1
+    },
+    {
+      "id": "R7",
+      "kind": "assumption",
+      "text": "The dark-mode preference is stored client-side (e.g. localStorage) per browser, and defaults to the OS prefers-color-scheme when unset. It is not stored server-side per user.",
+      "status": "active",
+      "source": "Provisional default, to be confirmed. It avoids adding a new API or storage.",
+      "version": 1
+    },
+    {
+      "id": "R8",
+      "kind": "explicit",
+      "text": "The CSV export includes the customer's email as a column.",
+      "status": "active",
+      "source": "user-message",
+      "version": 1
+    },
+    {
+      "id": "R9",
+      "kind": "assumption",
+      "text": "The email value is the authenticated user's own email (User.email, resolved by currentUser(req.token)). Orders carry only userId, and the export is scoped to the requester, so every row has the same email. No lookup of other users is needed. The email goes through the same escaping and formula-injection neutralization as every other cell (R4), because local parts can legally start with +, - or =.",
+      "status": "active",
+      "source": "user-message",
+      "version": 1
+    }
+  ],
+  "decisions": [
+    {
+      "id": "D1",
+      "text": "The CSV export of orders must include a customer email column.",
+      "type": "product",
+      "decidedBy": "user",
+      "rationale": "Explicit scope change from the user. It adds one column to the export contract and does not affect the dark-mode feature.",
+      "relatedIds": [
+        "R8",
+        "R6",
+        "R9"
+      ],
+      "at": "2026-11-24T01:54:24.950Z"
+    }
+  ],
+  "questions": [
+    {
+      "id": "Q1",
+      "text": "Should the dark-mode preference follow the user across devices (stored on their account), or is a per-browser setting enough?",
+      "why": "Per-browser means a client-only change (localStorage). Per-account means adding a persisted preference, an API endpoint and a repository or session change, which moves the feature from C1 to C2/C3. I will assume per-browser (R7) unless told otherwise.",
+      "priority": 1,
+      "blocking": false,
+      "blocks": [],
+      "status": "open"
+    },
+    {
+      "id": "Q2",
+      "text": "Do you need specific CSV columns, ordering or formatting (e.g. money in decimal units, ISO dates, line items as one row each)?",
+      "why": "If there is a spec, the serializer follows it. Otherwise I will export the scalar fields of the Order type, one row per order (R6). One row per line item would change the data shape.",
+      "priority": 2,
+      "blocking": false,
+      "blocks": [],
+      "status": "open"
+    }
+  ],
+  "challenges": [
+    {
+      "id": "CH1",
+      "kind": "scope",
+      "claim": "The request bundles two unrelated features that should be planned and verified independently.",
+      "argument": "The CSV export (backend, auth, data) and the dark-mode toggle (frontend, styling) share no code path or acceptance test. If they are planned as one unit, a problem in one (e.g. theming turns out to be cross-cutting) would block the other. I will plan them as separate features with no dependency between them.",
+      "evidenceIds": [],
+      "requirementIds": [
+        "R1",
+        "R2"
+      ],
+      "alternative": "Two independent features, each with its own acceptance criteria, deliverable and releasable on its own.",
+      "status": "open"
+    },
+    {
+      "id": "CH2",
+      "kind": "risky-assumption",
+      "claim": "Building the CSV in memory from the full order list may not be safe if users can have many orders. The route path /orders.csv may also not match the existing routing conventions.",
+      "argument": "I have no evidence yet of how src/orders/repository.ts returns data (full list, pagination, streaming) or how src/api/routes.ts registers and authenticates routes. If the repository paginates or the volume is large, a naive implementation could be slow or incomplete. This only matters if the data is large, so I'm asking for evidence rather than assuming it is a problem.",
+      "evidenceIds": [],
+      "requirementIds": [
+        "R1",
+        "R3"
+      ],
+      "alternative": "After the explorations, either serialize the full list if the repository already returns it in one call, or iterate over pages.",
+      "status": "open"
+    }
+  ],
+  "proposals": [
+    {
+      "id": "P1",
+      "text": "Implement the theme through a single root attribute (e.g. data-theme on the html element) and CSS variables. The toggle only sets the attribute and the stored preference.",
+      "value": "Keeps the toggle small and lets later components adopt dark mode without touching the settings page. It does not touch every component up front.",
+      "status": "proposed"
+    },
+    {
+      "id": "P2",
+      "text": "Put CSV serialization in a small pure function (escaping and formula-injection neutralization) with its own unit tests, next to the existing test layout in test/.",
+      "value": "Lets R4 be verified without HTTP or database setup, and the escaping edge cases are the likeliest source of bugs.",
+      "status": "proposed"
+    }
+  ],
+  "features": [
+    {
+      "id": "F1",
+      "title": "CSV serialization of orders (with customer email)",
+      "actor": "System (used by the export route)",
+      "behavior": "A pure function takes a list of Order and the requester's email, and returns a CSV string. It has a header row and one row per order, with columns in this fixed order: id, userId, email, createdAt, items. The email cell holds the same value on every row. The items cell is a single cell listing each item's sku and qty. Every cell, including email, goes through the same pipeline: neutralize formula triggers (leading =, +, -, @, tab or CR), then quote and escape per RFC 4180.",
+      "verifiableOutcome": "Unit tests show that (a) the header is exactly id,userId,email,createdAt,items, (b) every row carries the email passed in, (c) commas, quotes and newlines in any cell yield well-formed CSV, (d) trigger prefixes in id, sku, createdAt and email are neutralized, and (e) an empty list yields only the header row.",
+      "constraints": [
+        "No I/O and no dependency on session or repository. The email is a parameter, not looked up inside the function.",
+        "Do not change src/types.ts or src/orders/repository.ts.",
+        "Column set and order may change if Q2 is answered. Until then the order above is the contract."
+      ],
+      "edgeCases": [
+        "Empty order list gives a header-only CSV.",
+        "Order with an empty items array gives an empty items cell.",
+        "Email whose local part starts with +, - or = (legal in emails) is neutralized like any other cell.",
+        "Email containing a comma or quote (quoted local part) is quoted and escaped.",
+        "sku or id containing a comma, double quote, CR/LF or a leading =,+,-,@.",
+        "createdAt is a plain string with unknown format, so it is emitted as-is (escaped)."
+      ],
+      "requirementIds": [
+        "R4",
+        "R8",
+        "R9",
+        "R5"
+      ],
+      "state": "plannable",
+      "blockedBy": []
+    },
+    {
+      "id": "F2",
+      "title": "GET /orders.csv export route",
+      "actor": "Authenticated user",
+      "behavior": "GET /orders.csv resolves the user with currentUser(req.token). It reads only that user's orders with listOrders(user.id) and serializes them with F1, passing user.email as the email column. It delivers the result as text/csv with Content-Disposition: attachment; filename=orders.csv. Unauthenticated requests get no order data and no email, in line with how GET /orders returns an empty result.",
+      "verifiableOutcome": "A test logs in user A (with a known email) and user B, saves orders for both, and calls the route as A. The CSV contains only A's orders, and every row carries A's email. B's data and email never appear. An unauthenticated or unknown-token call returns no data rows and no email, and never reaches listOrders. Content type and attachment header are observable at the layer that sets headers.",
+      "constraints": [
+        "Follow the existing registration style in src/api/routes.ts: a \"METHOD /path\" key mapped to a handler.",
+        "Do not change the behaviour or return shape of existing routes (POST /checkout, GET /orders).",
+        "The email comes only from the session user (User.email). It is never read from the request or from an order.",
+        "Handlers return plain values and cannot set headers. How routes is mounted is not visible in the repository files explored so far, so the header mechanism must be located first."
+      ],
+      "edgeCases": [
+        "No token or unknown token must never reach listOrders with an undefined user.",
+        "A user with zero orders gets a header-only CSV.",
+        "An order from another user with a similar id must never appear.",
+        "listOrders is synchronous, in-memory and unpaginated, so serializing the whole list at once is acceptable (CH2).",
+        "The logged-in user's email starts with a formula trigger character."
+      ],
+      "requirementIds": [
+        "R1",
+        "R3",
+        "R8",
+        "R9",
+        "R5"
+      ],
+      "state": "partial",
+      "blockedBy": []
+    },
+    {
+      "id": "F3",
+      "title": "Dark-mode toggle on the settings page",
+      "actor": "Any user of the settings page",
+      "behavior": "The settings page shows a dark-mode toggle. Switching it changes the UI theme immediately and stores the choice per browser (localStorage). When nothing is stored, the OS prefers-color-scheme decides. The theme is applied through a single root attribute plus CSS variables (P1).",
+      "verifiableOutcome": "Toggling on the settings page changes the root theme attribute and the visible colours. The choice survives a reload. With nothing stored, the theme follows the OS preference. Unit tests cover the preference logic.",
+      "constraints": [
+        "Client-side only, with no new API or server storage (R7, Q1 assumed per-browser).",
+        "Locate the existing styling approach and the test setup in src/ui/settings.tsx and package.json before coding. Their contents were not explored.",
+        "Do not restyle every component up front. Provide the mechanism plus the root-level and settings-page colours."
+      ],
+      "edgeCases": [
+        "localStorage unavailable or throwing (private mode): fall back without crashing.",
+        "Invalid stored value is ignored.",
+        "Brief flash of the wrong theme on load."
+      ],
+      "requirementIds": [
+        "R2",
+        "R7",
+        "R5"
+      ],
+      "state": "partial",
+      "blockedBy": []
+    }
+  ],
+  "stories": [
+    {
+      "id": "S3",
+      "featureId": "F3",
+      "text": "As a user I want my theme preference to be resolved, saved and applied consistently so that my choice persists and defaults to my OS setting.",
+      "requirementIds": [
+        "R7",
+        "R2",
+        "R5"
+      ],
+      "detail": "detailed"
+    },
+    {
+      "id": "S4",
+      "featureId": "F3",
+      "text": "As a user I want a dark-mode toggle on the settings page so that I can switch the app between light and dark mode.",
+      "requirementIds": [
+        "R2",
+        "R7",
+        "R5"
+      ],
+      "detail": "detailed"
+    },
+    {
+      "id": "S1",
+      "featureId": "F1",
+      "text": "As the export route I want a tested function that serializes orders and the requester's email to safe CSV so that exports open correctly in spreadsheets and cannot carry formula injection, including through the email cell.",
+      "requirementIds": [
+        "R4",
+        "R8",
+        "R9",
+        "R5"
+      ],
+      "detail": "detailed"
+    },
+    {
+      "id": "S2",
+      "featureId": "F2",
+      "text": "As an authenticated user I want to download my orders, with my email in each row, from GET /orders.csv so that I can analyse them in a spreadsheet, without ever seeing another user's orders.",
+      "requirementIds": [
+        "R1",
+        "R3",
+        "R8",
+        "R9",
+        "R5"
+      ],
+      "detail": "detailed"
+    }
+  ],
+  "tasks": [
+    {
+      "id": "T1",
+      "storyId": "S1",
+      "requirementIds": [
+        "R4",
+        "R8",
+        "R9",
+        "R5"
+      ],
+      "objective": "Add a pure CSV serializer that takes Order[] and the requester's email string, and returns CSV text. It writes a header row and one row per order with columns in this exact order: id, userId, email, createdAt, items. The email column repeats the supplied email on every row. All cells, including email, are neutralized against formula injection and then quoted and escaped per RFC 4180. Add unit tests.",
+      "context": "Order is { id, userId, items: Item[], createdAt: string } and Item is { sku, priceCents, qty, onSale? } (src/types.ts:1-3). User is { id, email } (src/types.ts:2). listOrders returns Order[] synchronously (src/orders/repository.ts:5). The existing test is test/cart.test.ts. Locate the test runner and conventions in package.json and follow them. Choose a module location under src/ that fits the existing layout (for example near src/orders/). Do not invent a path beyond that. The serializer is only a function. It does not look up the user, so the route (T2) supplies the email. The email-column requirement replaced the old column set (R6 is superseded). This task replaces the earlier version of the contract, which had no email column.",
+      "constraints": [
+        "Pure function: no I/O, and no import of session or repository modules.",
+        "Do not modify src/types.ts or src/orders/repository.ts.",
+        "Apply one pipeline to every cell, with no special case for email: neutralize first (values starting with =, +, -, @, tab or CR must not reach the file as an active formula, for example by prefixing a single quote), then quote and escape.",
+        "Quote any cell containing a comma, double quote, CR or LF, and double embedded quotes. Use a consistent line terminator.",
+        "The items cell lists each item's sku and qty in one cell. Document the chosen format in the tests.",
+        "Do not add columns beyond id, userId, email, createdAt, items unless Q2 is answered."
+      ],
+      "dependsOn": [],
+      "acceptance": [
+        {
+          "id": "T1-AC1",
+          "text": "For a non-empty list the first line is exactly `id,userId,email,createdAt,items`. There is one data row per order, and the email cell in every row equals the email argument.",
+          "critical": true,
+          "verification": "Unit test: serialize 2 orders with email `a@x.com`, parse the output, and assert the header, the row count and the email cell of each row."
+        },
+        {
+          "id": "T1-AC2",
+          "text": "An email whose local part starts with +, - or = (for example `+a@x.com`, `-a@x.com`, `=a@x.com`) and an `@`-prefixed value do not appear as an active formula cell. The output cell is neutralized.",
+          "critical": true,
+          "verification": "Unit test: for each trigger value passed as email, and as id, sku and createdAt, parse the output and assert the cell does not start with the trigger character and still contains the original text."
+        },
+        {
+          "id": "T1-AC3",
+          "text": "Cells containing commas, double quotes, CR or LF are quoted with embedded quotes doubled. Parsing the output with a standard CSV parser returns the original (neutralization aside) values and the correct number of rows and columns.",
+          "critical": true,
+          "verification": "Unit test with an order whose id, sku and createdAt contain `,`, `\"` and a newline, plus an email with a comma in a quoted local part. Round-trip through a CSV parser (or a minimal RFC 4180 reader in the test) and assert column count per row."
+        },
+        {
+          "id": "T1-AC4",
+          "text": "An empty order list returns only the header row, with no data rows. An order with an empty items array gives an empty items cell.",
+          "critical": false,
+          "verification": "Unit tests: `serialize([], email)` equals the header line only (optionally with a trailing line terminator). An order with `items: []` yields an empty items cell."
+        },
+        {
+          "id": "T1-AC5",
+          "text": "The existing test suite and the new tests pass, and no non-test files other than the new serializer module are modified.",
+          "critical": true,
+          "verification": "Run the project's test command from package.json (including test/cart.test.ts) and check `git status` and `git diff --stat` for unintended edits."
+        }
+      ],
+      "readiness": "ready",
+      "version": 3
+    },
+    {
+      "id": "T2",
+      "storyId": "S2",
+      "requirementIds": [
+        "R1",
+        "R3",
+        "R8",
+        "R9",
+        "R5"
+      ],
+      "objective": "Register GET /orders.csv so that an authenticated user receives only their own orders as CSV, built with the T1 serializer. The email column is the session user's email. The response has Content-Type text/csv and Content-Disposition: attachment; filename=orders.csv. Unauthenticated requests receive no order data and no email.",
+      "context": "Routes are a keyed object literal `routes` in src/api/routes.ts:5, with keys of the form \"METHOD /path\". The existing handlers are POST /checkout (line 6) and GET /orders (line 7). Handlers take `(req: { token?: string })` and return plain values. There is no response, status or headers argument (E1). The user comes from `currentUser(req.token)` (src/auth/session.ts:4-6), which returns User or null. Sessions are populated by `login(token, user)` (session.ts:7). Orders come from `listOrders(user.id)` (src/orders/repository.ts:5), which is sync, in-memory and unpaginated, and `saveOrder` seeds test data. The existing GET /orders returns [] when unauthenticated. User.email exists in src/types.ts:2. How `routes` is mounted on a server, and what layer sets headers or status, is NOT visible in the explored files. The Runner must locate it (search the repo for imports of routes and for the HTTP entry point) before deciding how headers are delivered. This task replaces the earlier contract, which had no email column and referred to the superseded R6.",
+      "constraints": [
+        "Depends on the T1 serializer. Pass user.email from currentUser(req.token). Never take the email from the request or from an order.",
+        "Scope strictly through `currentUser(req.token)` and `listOrders(user.id)`. When the user is null, do not call listOrders and do not emit any order row or email.",
+        "Do not change the behaviour or return shape of POST /checkout and GET /orders.",
+        "Follow the existing \"METHOD /path\" registration style.",
+        "If no layer exists in the repo that can set response headers for a route, do not invent an HTTP server or framework. Stop and report what was found so the plan can be revised. The data and scoping part can still be tested at the handler level.",
+        "Do not implement pagination or streaming. The repository returns the full list synchronously."
+      ],
+      "dependsOn": [
+        "T1"
+      ],
+      "acceptance": [
+        {
+          "id": "T2-AC1",
+          "text": "A logged-in user A (known email) gets CSV that contains only A's orders. Every row's email cell equals A's email. Orders and email of user B, who also has saved orders, never appear.",
+          "critical": true,
+          "verification": "Handler-level test: `login(tokA, {id:'a', email:'a@x.com'})`, `login(tokB, ...)`, `saveOrder` for A and B, call `routes['GET /orders.csv']({token: tokA})`, parse the result, and assert the ids, the user ids and the email column. Assert B's ids and email are absent."
+        },
+        {
+          "id": "T2-AC2",
+          "text": "A request with no token, an empty token or an unknown token returns no data rows and no email, and listOrders is not called with an undefined or null user.",
+          "critical": true,
+          "verification": "Tests for `{}`, `{token:''}` and `{token:'nope'}`: assert no data rows and no email string in the output (it may be empty, or header-only, consistent with the GET /orders empty result). Spy or stub listOrders and assert it was not called."
+        },
+        {
+          "id": "T2-AC3",
+          "text": "A user whose email starts with a formula trigger (for example `+a@x.com`) gets a neutralized email cell in the route output.",
+          "critical": true,
+          "verification": "Test: login a user with email `+a@x.com`, save an order, call the route, and assert the email cell does not start with `+`."
+        },
+        {
+          "id": "T2-AC4",
+          "text": "The delivered response has Content-Type text/csv and Content-Disposition: attachment; filename=orders.csv, observable at the layer that sets headers. A user with zero orders gets a header-only CSV.",
+          "critical": true,
+          "verification": "Locate the mounting layer, then test or manually request GET /orders.csv with a valid token and inspect the response headers (for example the layer's test or `curl -i`). If no such layer exists, the Runner reports it instead of marking this criterion passed."
+        },
+        {
+          "id": "T2-AC5",
+          "text": "Existing routes and tests are unchanged: GET /orders and POST /checkout behave as before, and test/cart.test.ts and the T1 tests pass.",
+          "critical": true,
+          "verification": "Run the project's test command from package.json. Add or run a check that `routes['GET /orders']({token: tokA})` still returns A's orders as an array, and check `git diff` for src/api/routes.ts contains only the added route and imports."
+        }
+      ],
+      "readiness": "draft",
+      "version": 3
+    },
+    {
+      "id": "T3",
+      "storyId": "S3",
+      "requirementIds": [
+        "R7",
+        "R2",
+        "R5"
+      ],
+      "objective": "Implement the client-side theme preference logic. It resolves the effective theme (stored value, else OS prefers-color-scheme, else light), persists changes to localStorage and applies the theme through a single root attribute on the html element. It has unit tests.",
+      "context": "No evidence yet about src/ui/settings.tsx, the styling approach or the test environment (DOM or jsdom availability in package.json). Locate these first. test/cart.test.ts shows the existing test layout. Proposal P1: one data-theme-style root attribute plus CSS variables, so components adopt dark mode without touching the settings page. Draft until the UI stack and test setup are confirmed.",
+      "constraints": [
+        "Client-side only: no API, no server storage, no session change.",
+        "Tolerate unavailable or throwing localStorage and ignore invalid stored values.",
+        "Keep the logic in a small module that does not depend on React, so it is testable without rendering.",
+        "Do not restyle existing components beyond defining the variables for the root level."
+      ],
+      "dependsOn": [],
+      "acceptance": [
+        {
+          "id": "T3.A1",
+          "text": "With nothing stored, the resolved theme follows the OS preference (dark if prefers-color-scheme: dark, otherwise light).",
+          "critical": true,
+          "verification": "Unit tests with a mocked matchMedia returning dark and light and empty storage."
+        },
+        {
+          "id": "T3.A2",
+          "text": "A stored valid preference wins over the OS preference, and setting a theme persists it and updates the root attribute.",
+          "critical": true,
+          "verification": "Unit test: set('dark'), then the stored value is 'dark' and the root attribute is 'dark'. A new resolve() call returns 'dark' even if the OS says light."
+        },
+        {
+          "id": "T3.A3",
+          "text": "Invalid stored values and a throwing localStorage do not crash and fall back to the OS or light default.",
+          "critical": false,
+          "verification": "Unit tests with storage value 'purple' and a storage mock that throws."
+        },
+        {
+          "id": "T3.A4",
+          "text": "The existing suite still passes.",
+          "critical": true,
+          "verification": "Run the project test script. test/cart.test.ts passes."
+        }
+      ],
+      "readiness": "draft",
+      "version": 1
+    },
+    {
+      "id": "T4",
+      "storyId": "S4",
+      "requirementIds": [
+        "R2",
+        "R7",
+        "R5"
+      ],
+      "objective": "Add a dark-mode toggle to the settings page, wired to the T3 logic. Toggling visibly switches the UI between light and dark through CSS variables on the root. The toggle reflects the current theme on load.",
+      "context": "The settings UI is src/ui/settings.tsx. Its contents and the styling mechanism were not explored, so locate them first. Depends on the T3 module for resolve, set and apply. The theme must be applied on app load (not only when the settings page opens) so a persisted dark preference is honoured everywhere. Locate the app entry point to do that. Draft until the UI stack is confirmed.",
+      "constraints": [
+        "Use the T3 module only. Do not duplicate preference logic in the component.",
+        "Do not change other settings behaviour or props.",
+        "Define the dark palette as CSS variables, covering at least the root background and text and the settings page. Do not restyle other screens up front (P1)."
+      ],
+      "dependsOn": [
+        "T3"
+      ],
+      "acceptance": [
+        {
+          "id": "T4.A1",
+          "text": "The settings page shows a dark-mode toggle that reflects the current resolved theme on load.",
+          "critical": true,
+          "verification": "Component test, or a documented manual check if there is no component test setup. With stored 'dark' the toggle is on, and with stored 'light' it is off."
+        },
+        {
+          "id": "T4.A2",
+          "text": "Activating the toggle immediately changes the root theme attribute and the visible background and text colours, and a second activation reverts them.",
+          "critical": true,
+          "verification": "Component test asserting the root attribute changes. Add a manual or browser check that the computed background colour differs between modes."
+        },
+        {
+          "id": "T4.A3",
+          "text": "The choice persists across a reload, and the theme is applied at app start, not only when the settings page is opened.",
+          "critical": true,
+          "verification": "Set dark, reload (or re-run the app init), and the root attribute is still dark without opening settings."
+        },
+        {
+          "id": "T4.A4",
+          "text": "Other settings behaviour and the existing tests are unaffected.",
+          "critical": true,
+          "verification": "Run the project test script. test/cart.test.ts passes and the other settings controls behave as before (existing tests or a manual check)."
+        }
+      ],
+      "readiness": "draft",
+      "version": 1
+    }
+  ],
+  "taskHistory": [
+    {
+      "id": "T1",
+      "storyId": "S1",
+      "requirementIds": [
+        "R4",
+        "R6",
+        "R5"
+      ],
+      "objective": "Add a pure CSV serializer for Order[] with its unit tests. It writes a header row and one row per order with columns id, userId, createdAt and items. It quotes and escapes per RFC 4180 and neutralizes formula-injection prefixes.",
+      "context": "Order is { id, userId, items: Item[], createdAt: string } (src/types.ts:3). Item is { sku, priceCents, qty, onSale? } (src/types.ts:1). Existing tests live in test/ (see test/cart.test.ts for layout and runner conventions). Locate the test script in package.json. Put the new module next to src/orders/ (for example a csv module there) and follow the import style of the existing code. The items cell lists each item as sku and qty joined by a separator. The exact rendering is the Runner's choice but must be documented in a comment and covered by tests. Columns are provisional (R6, Q2 open).",
+      "constraints": [
+        "Pure function: no I/O, no import of session or repository.",
+        "Do not modify src/types.ts, src/orders/repository.ts or src/api/routes.ts.",
+        "Neutralization is applied to every text cell before quoting. A cell whose first character is =, +, - or @, or a tab or CR, gets a safe prefix.",
+        "Use one line terminator consistently and document it.",
+        "Do not add a new dependency unless the repo already has a CSV library (check package.json)."
+      ],
+      "dependsOn": [],
+      "acceptance": [
+        {
+          "id": "T1.A1",
+          "text": "Empty input yields exactly the header row (id,userId,createdAt,items).",
+          "critical": true,
+          "verification": "Unit test: serialize([]) equals the header line, with or without a trailing newline as documented."
+        },
+        {
+          "id": "T1.A2",
+          "text": "Fields containing a comma, a double quote or a newline are wrapped in quotes, and inner quotes are doubled.",
+          "critical": true,
+          "verification": "Unit tests with an order whose sku is 'a,b', 'say \"hi\"' and 'x\\ny'. The output parses back to the original values with a minimal RFC 4180 reader written in the test or an existing parser."
+        },
+        {
+          "id": "T1.A3",
+          "text": "Values starting with =, +, - or @ are neutralized so they cannot be interpreted as formulas.",
+          "critical": true,
+          "verification": "Unit test: an order with sku '=HYPERLINK(\"http://x\")' (and variants starting with +, - and @) produces cells whose first character is not a formula trigger. The original text is still present after the prefix."
+        },
+        {
+          "id": "T1.A4",
+          "text": "An order with no items gives an empty items cell, and one order gives exactly one data row.",
+          "critical": false,
+          "verification": "Unit test with items: [] and a multi-item order. Row count equals order count."
+        },
+        {
+          "id": "T1.A5",
+          "text": "The existing suite still passes.",
+          "critical": true,
+          "verification": "Run the project test script from package.json. test/cart.test.ts passes."
+        }
+      ],
+      "readiness": "ready",
+      "version": 1
+    },
+    {
+      "id": "T2",
+      "storyId": "S2",
+      "requirementIds": [
+        "R1",
+        "R3",
+        "R6",
+        "R5"
+      ],
+      "objective": "Register GET /orders.csv so that an authenticated user receives only their own orders as CSV with Content-Type text/csv and Content-Disposition: attachment; filename=orders.csv. Unauthenticated requests receive no order data.",
+      "context": "Routes are a keyed object \"METHOD /path\" mapped to handlers (src/api/routes.ts:5-7). GET /orders already does currentUser(req.token), then listOrders(u.id), or [] when there is no user (routes.ts:7). currentUser returns null for a missing or unknown token (src/auth/session.ts:4-6), and login(token, user) populates sessions (session.ts:7). listOrders(userId) is synchronous and unpaginated (src/orders/repository.ts:5), and saveOrder(o) adds orders (repository.ts:4). Handlers return plain values and cannot set status or headers. How routes is mounted and how req.token is populated is NOT visible in the explored files. First locate the consumer of the routes export (search the repo). Draft until that is confirmed.",
+      "constraints": [
+        "Reuse currentUser and listOrders and the T1 serializer. Do not re-implement scoping or escaping.",
+        "Never call listOrders without a resolved user.id.",
+        "Do not change the behaviour or return value of existing routes (POST /checkout, GET /orders).",
+        "If the dispatcher cannot carry headers or a content type from a handler, make the smallest backward-compatible extension so existing handlers behave identically. If no dispatcher exists in the repository, do not invent one. Report the finding and keep the handler's output contract explicit.",
+        "Unauthenticated behaviour mirrors GET /orders (no data, no exception). If a 401 mechanism is found, ask before adopting it."
+      ],
+      "dependsOn": [
+        "T1"
+      ],
+      "acceptance": [
+        {
+          "id": "T2.A1",
+          "text": "An authenticated request returns CSV containing only that user's orders.",
+          "critical": true,
+          "verification": "Test: login('tA', userA), saveOrder for userA and userB, call routes['GET /orders.csv']({token:'tA'}). The body has exactly userA's order rows and no userB id or sku."
+        },
+        {
+          "id": "T2.A2",
+          "text": "A request with no token or an unknown token returns no order rows and does not throw.",
+          "critical": true,
+          "verification": "Tests calling the handler with {} and {token:'nope'} after orders were saved. The result contains no data rows (header-only or empty, matching the GET /orders precedent)."
+        },
+        {
+          "id": "T2.A3",
+          "text": "The response carries Content-Type text/csv and Content-Disposition: attachment; filename=orders.csv.",
+          "critical": true,
+          "verification": "Assert the headers at the layer that sets them (dispatcher or handler result). Alternatively, show the discovered mechanism and an automated check of it."
+        },
+        {
+          "id": "T2.A4",
+          "text": "Order data with commas or formula prefixes is exported safely through the route end to end.",
+          "critical": false,
+          "verification": "Route-level test with sku '=cmd' and 'a,b'. The body shows a neutralized and quoted cell."
+        },
+        {
+          "id": "T2.A5",
+          "text": "Existing routes and tests are unchanged.",
+          "critical": true,
+          "verification": "Run the full test script. test/cart.test.ts passes, and GET /orders and POST /checkout return the same values as before (existing or added regression assertions)."
+        }
+      ],
+      "readiness": "draft",
+      "version": 1
+    },
+    {
+      "id": "T1",
+      "storyId": "S1",
+      "requirementIds": [
+        "R4",
+        "R6",
+        "R5"
+      ],
+      "objective": "Add a pure CSV serializer for Order[] with its unit tests. It writes a header row and one row per order with columns id, userId, createdAt and items. It quotes and escapes per RFC 4180 and neutralizes formula-injection prefixes.",
+      "context": "Order is { id, userId, items: Item[], createdAt: string } (src/types.ts:3). Item is { sku, priceCents, qty, onSale? } (src/types.ts:1). Existing tests live in test/ (see test/cart.test.ts for layout and runner conventions). Locate the test script in package.json. Put the new module next to src/orders/ (for example a csv module there) and follow the import style of the existing code. The items cell lists each item as sku and qty joined by a separator. The exact rendering is the Runner's choice but must be documented in a comment and covered by tests. Columns are provisional (R6, Q2 open).",
+      "constraints": [
+        "Pure function: no I/O, no import of session or repository.",
+        "Do not modify src/types.ts, src/orders/repository.ts or src/api/routes.ts.",
+        "Neutralization is applied to every text cell before quoting. A cell whose first character is =, +, - or @, or a tab or CR, gets a safe prefix.",
+        "Use one line terminator consistently and document it.",
+        "Do not add a new dependency unless the repo already has a CSV library (check package.json)."
+      ],
+      "dependsOn": [],
+      "acceptance": [
+        {
+          "id": "T1.A1",
+          "text": "Empty input yields exactly the header row (id,userId,createdAt,items).",
+          "critical": true,
+          "verification": "Unit test: serialize([]) equals the header line, with or without a trailing newline as documented."
+        },
+        {
+          "id": "T1.A2",
+          "text": "Fields containing a comma, a double quote or a newline are wrapped in quotes, and inner quotes are doubled.",
+          "critical": true,
+          "verification": "Unit tests with an order whose sku is 'a,b', 'say \"hi\"' and 'x\\ny'. The output parses back to the original values with a minimal RFC 4180 reader written in the test or an existing parser."
+        },
+        {
+          "id": "T1.A3",
+          "text": "Values starting with =, +, - or @ are neutralized so they cannot be interpreted as formulas.",
+          "critical": true,
+          "verification": "Unit test: an order with sku '=HYPERLINK(\"http://x\")' (and variants starting with +, - and @) produces cells whose first character is not a formula trigger. The original text is still present after the prefix."
+        },
+        {
+          "id": "T1.A4",
+          "text": "An order with no items gives an empty items cell, and one order gives exactly one data row.",
+          "critical": false,
+          "verification": "Unit test with items: [] and a multi-item order. Row count equals order count."
+        },
+        {
+          "id": "T1.A5",
+          "text": "The existing suite still passes.",
+          "critical": true,
+          "verification": "Run the project test script from package.json. test/cart.test.ts passes."
+        }
+      ],
+      "readiness": "draft",
+      "version": 2
+    },
+    {
+      "id": "T2",
+      "storyId": "S2",
+      "requirementIds": [
+        "R1",
+        "R3",
+        "R6",
+        "R5"
+      ],
+      "objective": "Register GET /orders.csv so that an authenticated user receives only their own orders as CSV with Content-Type text/csv and Content-Disposition: attachment; filename=orders.csv. Unauthenticated requests receive no order data.",
+      "context": "Routes are a keyed object \"METHOD /path\" mapped to handlers (src/api/routes.ts:5-7). GET /orders already does currentUser(req.token), then listOrders(u.id), or [] when there is no user (routes.ts:7). currentUser returns null for a missing or unknown token (src/auth/session.ts:4-6), and login(token, user) populates sessions (session.ts:7). listOrders(userId) is synchronous and unpaginated (src/orders/repository.ts:5), and saveOrder(o) adds orders (repository.ts:4). Handlers return plain values and cannot set status or headers. How routes is mounted and how req.token is populated is NOT visible in the explored files. First locate the consumer of the routes export (search the repo). Draft until that is confirmed.",
+      "constraints": [
+        "Reuse currentUser and listOrders and the T1 serializer. Do not re-implement scoping or escaping.",
+        "Never call listOrders without a resolved user.id.",
+        "Do not change the behaviour or return value of existing routes (POST /checkout, GET /orders).",
+        "If the dispatcher cannot carry headers or a content type from a handler, make the smallest backward-compatible extension so existing handlers behave identically. If no dispatcher exists in the repository, do not invent one. Report the finding and keep the handler's output contract explicit.",
+        "Unauthenticated behaviour mirrors GET /orders (no data, no exception). If a 401 mechanism is found, ask before adopting it."
+      ],
+      "dependsOn": [
+        "T1"
+      ],
+      "acceptance": [
+        {
+          "id": "T2.A1",
+          "text": "An authenticated request returns CSV containing only that user's orders.",
+          "critical": true,
+          "verification": "Test: login('tA', userA), saveOrder for userA and userB, call routes['GET /orders.csv']({token:'tA'}). The body has exactly userA's order rows and no userB id or sku."
+        },
+        {
+          "id": "T2.A2",
+          "text": "A request with no token or an unknown token returns no order rows and does not throw.",
+          "critical": true,
+          "verification": "Tests calling the handler with {} and {token:'nope'} after orders were saved. The result contains no data rows (header-only or empty, matching the GET /orders precedent)."
+        },
+        {
+          "id": "T2.A3",
+          "text": "The response carries Content-Type text/csv and Content-Disposition: attachment; filename=orders.csv.",
+          "critical": true,
+          "verification": "Assert the headers at the layer that sets them (dispatcher or handler result). Alternatively, show the discovered mechanism and an automated check of it."
+        },
+        {
+          "id": "T2.A4",
+          "text": "Order data with commas or formula prefixes is exported safely through the route end to end.",
+          "critical": false,
+          "verification": "Route-level test with sku '=cmd' and 'a,b'. The body shows a neutralized and quoted cell."
+        },
+        {
+          "id": "T2.A5",
+          "text": "Existing routes and tests are unchanged.",
+          "critical": true,
+          "verification": "Run the full test script. test/cart.test.ts passes, and GET /orders and POST /checkout return the same values as before (existing or added regression assertions)."
+        }
+      ],
+      "readiness": "draft",
+      "version": 2
+    }
+  ],
+  "evidence": [
+    {
+      "id": "E1",
+      "missionId": "X1",
+      "question": "How are routes registered in src/api/routes.ts, and how does a route obtain the authenticated user from src/auth/session.ts? Specifically, what is the handler signature, how are responses and headers set, and what does an unauthenticated request return?",
+      "findings": [
+        "Routes are registered as a plain object literal `routes` exported from src/api/routes.ts:5. Keys are `\"METHOD /path\"` strings and values are handler functions. Two entries exist: `\"POST /checkout\"` (line 6) and `\"GET /orders\"` (line 7).",
+        "Handler signature: each handler takes a single `req` object typed inline, e.g. `(req: { token?: string }) => ...` (routes.ts:7). There is no response object, status argument, or headers argument. Handlers return a value directly (`listOrders(u.id)` or `[]` on GET /orders; `{ price: ... }` on POST /checkout, routes.ts:6-7).",
+        "The current user is resolved by importing `currentUser` from src/auth/session.ts (routes.ts:2) and calling `currentUser(req.token)`. The token is read from the request object's `token` field, not from an Authorization header (routes.ts:6-7).",
+        "`currentUser(token)` (src/auth/session.ts:4-6) returns `null` when the token is falsy, and returns `sessions.get(token) ?? null` otherwise. Sessions are an in-memory `Map<string, User>` (session.ts:3), populated only by `login(token, user)` (session.ts:7).",
+        "Unauthenticated behaviour of the existing GET /orders: when no token is supplied or the token is unknown, `currentUser` returns null, and the handler returns an empty array `[]` (routes.ts:7). It does not throw, and no 401/403 status is produced by these files. POST /checkout instead passes `null` into `checkoutPrice(req.items, currentUser(req.token))` (routes.ts:6), so its unauthenticated behaviour depends on `checkoutPrice`, which is not in scope.",
+        "Response headers and body: neither file sets any headers, content type, or status code. The return value is the whole response contract at this layer. Any serialization to JSON or CSV, and any Content-Type header, would have to happen in code outside these two files.",
+        "An `/orders` route already exists as `\"GET /orders\"` (routes.ts:7). No `/orders.csv` route and no reference to `.csv` appear in either in-scope file. The existing route is scoped per user by `listOrders(u.id)` (routes.ts:7), so a `GET /orders.csv` route would plausibly follow the same `currentUser(req.token)` pattern for R3 scoping."
+      ],
+      "refs": [
+        {
+          "kind": "file",
+          "ref": "src/api/routes.ts:5",
+          "excerpt": "export const routes = {"
+        },
+        {
+          "kind": "file",
+          "ref": "src/api/routes.ts:6",
+          "excerpt": "\"POST /checkout\": (req: { token?: string; items: any[] }) => ({ price: checkoutPrice(req.items, currentUser(req.token)) }),"
+        },
+        {
+          "kind": "file",
+          "ref": "src/api/routes.ts:7",
+          "excerpt": "\"GET /orders\": (req: { token?: string }) => { const u = currentUser(req.token); return u ? listOrders(u.id) : []; },"
+        },
+        {
+          "kind": "file",
+          "ref": "src/api/routes.ts:2",
+          "excerpt": "import { currentUser } from \"../auth/session.ts\";"
+        },
+        {
+          "kind": "file",
+          "ref": "src/auth/session.ts:3",
+          "excerpt": "const sessions = new Map<string, User>();"
+        },
+        {
+          "kind": "file",
+          "ref": "src/auth/session.ts:4-6",
+          "excerpt": "export function currentUser(token: string | undefined): User | null { return token ? sessions.get(token) ?? null : null; }"
+        },
+        {
+          "kind": "file",
+          "ref": "src/auth/session.ts:7",
+          "excerpt": "export function login(token: string, user: User) { sessions.set(token, user); }"
+        }
+      ],
+      "conclusions": [
+        "Routes are a keyed object of `\"METHOD /path\"` to `(req) => value` handlers. Auth is per-request via `currentUser(req.token)`, which returns the User or null from an in-memory map.",
+        "Existing GET /orders returns `[]` for unauthenticated requests rather than an error status. A GET /orders.csv route would fit the same registration style and auth call, but it would need its own headers and CSV serialization, which these files do not provide.",
+        "/orders.csv is not registered anywhere in the two in-scope files, and GET /orders already exists."
+      ],
+      "uncertainties": [
+        "How the `routes` object is mounted onto an HTTP server or dispatcher, and whether `req.token` comes from a header, cookie, or body, is not visible in the allowed paths.",
+        "Whether any response wrapper or middleware sets status codes or Content-Type is unknown, since the only in-scope code returns plain values.",
+        "The implementation of `listOrders` (src/orders/repository.ts) and `checkoutPrice` (src/pricing.ts) is outside scope, so the shape of order data and the unauthenticated checkout result are unverified."
+      ],
+      "limitations": [
+        "Read-only review limited to src/api/routes.ts and src/auth/session.ts, as the allowed paths require. No other files, tests, or git history were examined.",
+        "I did not write the plan file that the plan-mode reminder mentioned, because this task asked only for the structured report and no edits were permitted.",
+        "No code was executed, so the unauthenticated behaviour is inferred from the source, not from a running server."
+      ],
+      "repoHead": "661b4559e96296eaac8ba3df63edec3b570eef6d:04d9f8ba03e23794",
+      "model": "claude-haiku-5-5",
+      "scopeKey": "src/api/routes.ts, src/auth/session.ts|src/api/routes.ts,src/auth/session.ts",
+      "validated": true,
+      "stale": false,
+      "at": "2026-11-24T01:49:12.955Z"
+    },
+    {
+      "id": "E2",
+      "missionId": "X2",
+      "question": "What does src/orders/repository.ts expose for reading a user's orders (function names, parameters, return type, pagination or limits), and what are the fields of the Order type in src/types.ts, including nested structures such as line items, money and date types?",
+      "findings": [
+        "src/orders/repository.ts reads orders through a single user-scoped function: `export const listOrders = (userId: string) => orders.filter((o) => o.userId === userId);` (line 5). It takes one string parameter, `userId`, and returns the filtered array synchronously (inferred return type `Order[]`, since the module-level array is typed `Order[]`).",
+        "There is no pagination, limit, offset, cursor, or page-size parameter on listOrders. It returns every matching order held in the in-memory module-level array `orders` (line 3). It is not async and does not stream.",
+        "Other exports in src/orders/repository.ts: `saveOrder(o: Order)` (line 4) pushes to the array and returns void; `deleteOrder(id: string)` (line 6) removes the first order with that id. There is no other read function in this file.",
+        "src/types.ts defines `Order` (line 3) as `{ id: string; userId: string; items: Item[]; createdAt: string }`. Fields: `id` string, `userId` string, `items` an array of `Item`, `createdAt` a string. The file does not say what format `createdAt` uses; it is typed as a plain string, not a Date or timestamp type.",
+        "`Item` (line 1) is `{ sku: string; priceCents: number; qty: number; onSale?: boolean }`. Money is represented as `priceCents: number`, an integer-cents number by name only, with no currency field. `qty` is a number and `onSale` is an optional boolean. `sku` is a string.",
+        "`User` (line 2) is `{ id: string; email: string }`. It is defined in src/types.ts but is not part of Order and is not used by the repository file."
+      ],
+      "refs": [
+        {
+          "kind": "file",
+          "ref": "src/orders/repository.ts:5",
+          "excerpt": "export const listOrders = (userId: string) => orders.filter((o) => o.userId === userId);"
+        },
+        {
+          "kind": "file",
+          "ref": "src/orders/repository.ts:3",
+          "excerpt": "const orders: Order[] = [];"
+        },
+        {
+          "kind": "file",
+          "ref": "src/orders/repository.ts:4",
+          "excerpt": "export const saveOrder = (o: Order) => void orders.push(o);"
+        },
+        {
+          "kind": "file",
+          "ref": "src/orders/repository.ts:6",
+          "excerpt": "export const deleteOrder = (id: string) => { ... }"
+        },
+        {
+          "kind": "file",
+          "ref": "src/types.ts:3",
+          "excerpt": "export type Order = { id: string; userId: string; items: Item[]; createdAt: string };"
+        },
+        {
+          "kind": "file",
+          "ref": "src/types.ts:1",
+          "excerpt": "export type Item = { sku: string; priceCents: number; qty: number; onSale?: boolean };"
+        },
+        {
+          "kind": "file",
+          "ref": "src/types.ts:2",
+          "excerpt": "export type User = { id: string; email: string };"
+        }
+      ],
+      "conclusions": [
+        "To fetch all of a user's orders, call `listOrders(userId)`. It returns the complete set synchronously, with no pagination, so no paging loop is needed. It only sees orders in the in-memory array, so anything not saved through `saveOrder` in this process is not included.",
+        "Large-data risk for CH2: listOrders has no limit and copies the matching subset into a new array, and it scans the whole array on every call. The risk is therefore memory and CPU proportional to the total number of stored orders, and it grows with the data. This file gives no evidence of a durable store, so the constraint is the process lifetime.",
+        "For CSV columns, the Order fields are id, userId, createdAt (string), and items (nested array). Item fields are sku, priceCents (integer-cents by name), qty, and onSale (optional). Flattening items needs one row per item or a serialized column. Money is cents-only with no currency, and dates are plain strings with no declared format."
+      ],
+      "uncertainties": [
+        "The format of `createdAt` (ISO 8601, epoch, or other) is not determined by the types file. Only the TypeScript type `string` is known.",
+        "Whether `priceCents` is always an integer, and whether a currency is implied elsewhere, is not verifiable from these files.",
+        "Whether listOrders is called from other code, and how that code uses the result, is outside the scope and was not checked."
+      ],
+      "limitations": [
+        "Only src/orders/repository.ts and src/types.ts were read, as the scope required. Other modules, including any persistence layer or caller that might add pagination, were not inspected.",
+        "The in-memory array means these results reflect only the current process state; nothing in the scope shows a database or external store.",
+        "No runtime behavior was tested; the findings come from static reading of the two files."
+      ],
+      "repoHead": "661b4559e96296eaac8ba3df63edec3b570eef6d:04d9f8ba03e23794",
+      "model": "claude-haiku-5-5",
+      "scopeKey": "src/orders/repository.ts, src/types.ts|src/orders/repository.ts,src/types.ts",
+      "validated": true,
+      "stale": false,
+      "at": "2026-11-24T01:52:15.935Z"
+    }
+  ],
+  "budget": {
+    "quota": 8,
+    "ceiling": 16,
+    "ledger": [
+      {
+        "missionId": "X1",
+        "model": "claude-haiku-5-5",
+        "units": 1,
+        "costUsd": 0.00214209,
+        "outcome": "ok",
+        "at": "2026-11-24T01:48:33.951Z"
+      },
+      {
+        "missionId": "X2",
+        "model": "claude-haiku-5-5",
+        "units": 1,
+        "costUsd": 0.00184513,
+        "outcome": "ok",
+        "at": "2026-11-24T01:49:12.970Z"
+      }
+    ],
+    "extensions": []
+  },
+  "approvals": {
+    "scope": null,
+    "plan": null,
+    "execution": null
+  },
+  "verifications": [],
+  "events": [
+    {
+      "id": "EV1",
+      "type": "requirement-change",
+      "taskIds": [],
+      "requirementIds": [
+        "R8",
+        "R9",
+        "R6"
+      ],
+      "detail": "Change of scope: the CSV export must also include the customer's email column.",
+      "at": "2026-11-24T01:54:24.957Z"
+    }
+  ],
+  "published": [],
+  "closure": null
+}

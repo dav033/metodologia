@@ -1,10 +1,9 @@
 # Index — maros
 
-_Generated 2026-11-08 18:12 by `bitacora.py index`. Do not edit by hand._
+_Generated 2026-11-24 21:09 by `bitacora.py index`. Do not edit by hand._
 
 **Central:** [Summary](SUMMARY.md) · [Architecture](ARCHITECTURE.md) · [Decisions](DECISIONS.md) · [Pending](PENDING.md) · [Tools](TOOLS.md)  
-**Web:** [project](http://127.0.0.1:8765/p/maros) · [graph](http://127.0.0.1:8765/p/maros/graph)  
-**Last activity:** 2026-11-08
+**Last activity:** 2026-11-24
 
 ## Workspace
 
@@ -47,6 +46,7 @@ _Generated 2026-11-08 18:12 by `bitacora.py index`. Do not edit by hand._
 ## Timeline
 
 - **2026-11** — [month summary](2026-11/MONTH.md)
+  - [W5](2026-11/W5/WEEK.md): [24](2026-11/W5/2026-11-24.md)
   - [W2](2026-11/W2/WEEK.md): [08](2026-11/W2/2026-11-08.md), [07](2026-11/W2/2026-11-07.md)
 - **2026-10** — [month summary](2026-10/MONTH.md)
   - [W4](2026-10/W4/WEEK.md): [25](2026-10/W4/2026-10-25.md)

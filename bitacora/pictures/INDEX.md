@@ -1,10 +1,9 @@
 # Index — pictures
 
-_Generated 2026-11-17 15:32 by `bitacora.py index`. Do not edit by hand._
+_Generated 2026-11-30 11:29 by `bitacora.py index`. Do not edit by hand._
 
 **Central:** [Summary](SUMMARY.md) · [Architecture](ARCHITECTURE.md) · [Decisions](DECISIONS.md) · [Pending](PENDING.md) · [Tools](TOOLS.md) · [Glossary](GLOSSARY.md)  
-**Web:** [project](http://127.0.0.1:8765/p/pictures) · [graph](http://127.0.0.1:8765/p/pictures/graph)  
-**Last activity:** 2026-11-17
+**Last activity:** 2026-11-30
 
 ## Workspace
 
@@ -12,7 +11,10 @@ _Generated 2026-11-17 15:32 by `bitacora.py index`. Do not edit by hand._
 - **t7** → `/home/david/dev/pictures-wt/t7` (not cloned here)
 - **audit** → `/home/david/dev/pictures-wt/audit` (not cloned here)
 - **t12** → `/home/david/dev/pictures-wt/t12`
-- **pictures** → `/home/david/dev/pictures-wt/asesor`
+- **pictures** → `/home/david/dev/pictures-wt/asesor` (not cloned here)
+- **wt** → `/home/david/.local/tmp/claude-1000/-home-david/d07311f2-25dc-4c11-a685-82c6398cc5ed/scratchpad/wt` (not cloned here)
+- **paleta** → `/home/david/.local/tmp/claude-1000/-home-david/d07311f2-25dc-4c11-a685-82c6398cc5ed/scratchpad/paleta` (not cloned here)
+- **qa-fix** → `/home/david/.local/tmp/claude-1000/-home-david/d07311f2-25dc-4c11-a685-82c6398cc5ed/scratchpad/qa-fix` (not cloned here)
 
 ## Needs attention
 
@@ -61,6 +63,8 @@ _Generated 2026-11-17 15:32 by `bitacora.py index`. Do not edit by hand._
 | [REQ-031](requirements/REQ-031-distributors-and-mbp-tables-sketch-cart/SPEC.md) | Distributors and MBP tables, sketch cart with simulated Shopify, pending orders answered by WhatsApp, nearest-distributor order e-mail with PDF | `in-progress (in production 2026-11-12, main b410c690b; flags off, awaiting owner)` | [draft](requirements/REQ-031-distributors-and-mbp-tables-sketch-cart/PLAN.md) |  |
 | [REQ-032](requirements/REQ-032-conversation-problem-order-and-person-tr/SPEC.md) | Conversation, problem, order and person tracking (WhatsApp bot, web assistant, orders) | `done` | [done](requirements/REQ-032-conversation-problem-order-and-person-tr/PLAN.md) |  |
 | [REQ-033](requirements/REQ-033-customer-journey-b2c-catalog-and-cart-li/SPEC.md) | Customer Journey B2C catalog and cart links | `clarifying` | — |  |
+| [REQ-034](requirements/REQ-034-scene-ai-designs-events-from-the-real-po/SPEC.md) | Scene AI designs events from the real pool | `clarifying` | [proposed](requirements/REQ-034-scene-ai-designs-events-from-the-real-po/PLAN.md) |  |
+| [REQ-035](requirements/REQ-035-inspiracion-muro-tipo-pinterest-con-foto/SPEC.md) | Inspiración: muro tipo Pinterest con fotos reales de decoraciones Pictures | `done (integrado en pilot f76a12560 el 23 nov 10:12; orquestado a mano, sin el proceso de la metodología)` | [?](requirements/REQ-035-inspiracion-muro-tipo-pinterest-con-foto/PLAN.md) |  |
 
 ## Top pending (urgency, then complexity)
 
@@ -74,16 +78,25 @@ _Generated 2026-11-17 15:32 by `bitacora.py index`. Do not edit by hand._
 
 ## Recent decisions
 
-- D-119 — 2026-11-13 · The catalogue is the B2C store export; the B2B catalogue is removed
-- D-118 — 2026-11-13 · Piezas 3D: which sketch pieces web and WhatsApp offer, chosen in an admin panel
-- D-117 — 2026-11-13 · AI model choices for WhatsApp and the event sketch move to an admin panel
-- D-116 — 2026-11-13 · Training sets are data over one marking store; ring canvas with zoom and fine marks
-- D-115 — 2026-11-12 · Explicit personal-data authorization (Law 1581) on WhatsApp and for distributors
+- D-142 — Count-correction metrics live in a second tab of the training panel; agreement is correction vs other people's ring measurements
+- D-141 — Backend target: FastAPI + a Node «MOTOR» service on advin; perseo serves only the web
+- D-140 — Production deploys go to perseo only; Netlify leaves the automatic deploy
+- D-139 — Publish the ideal architecture map behind a capability URL
+- D-138 — Run both photo analyses before requesting structure colours from Gemini
+
+## Artifacts
+
+- [council-report-20261127-164329](artifacts/council-report-20261127-164329.html)
+- [diagram-frontend](artifacts/diagram-frontend.html)
+- [diagram-server](artifacts/diagram-server.html)
+- [diagram-system](artifacts/diagram-system.html)
 
 ## Timeline
 
 - **2026-11** — [month summary](2026-11/MONTH.md)
-  - [W4](2026-11/W4/WEEK.md): [17](2026-11/W4/2026-11-17.md)
+  - [W6](2026-11/W6/WEEK.md): [30](2026-11/W6/2026-11-30.md)
+  - [W5](2026-11/W5/WEEK.md): [29](2026-11/W5/2026-11-29.md), [28](2026-11/W5/2026-11-28.md), [27](2026-11/W5/2026-11-27.md), [26](2026-11/W5/2026-11-26.md), [25](2026-11/W5/2026-11-25.md), [24](2026-11/W5/2026-11-24.md), [23](2026-11/W5/2026-11-23.md)
+  - [W4](2026-11/W4/WEEK.md): [21](2026-11/W4/2026-11-21.md), [20](2026-11/W4/2026-11-20.md), [19](2026-11/W4/2026-11-19.md), [18](2026-11/W4/2026-11-18.md), [17](2026-11/W4/2026-11-17.md)
   - [W3](2026-11/W3/WEEK.md): [13](2026-11/W3/2026-11-13.md), [12](2026-11/W3/2026-11-12.md), [11](2026-11/W3/2026-11-11.md), [10](2026-11/W3/2026-11-10.md), [09](2026-11/W3/2026-11-09.md)
   - [W2](2026-11/W2/WEEK.md): [08](2026-11/W2/2026-11-08.md), [07](2026-11/W2/2026-11-07.md), [06](2026-11/W2/2026-11-06.md), [05](2026-11/W2/2026-11-05.md), [04](2026-11/W2/2026-11-04.md), [03](2026-11/W2/2026-11-03.md), [02](2026-11/W2/2026-11-02.md)
   - [W1](2026-11/W1/WEEK.md): [01](2026-11/W1/2026-11-01.md)

@@ -1,0 +1,874 @@
+{
+  "schemaVersion": 1,
+  "id": "T5",
+  "repoPath": "/home/david/.local/tmp/eval-T5-YmCuHZ",
+  "request": "Add customer accounts with registration, order history, wishlists and email notifications when an order ships.",
+  "goal": "A shopper can register a customer account, sign in, see their own past orders, maintain a wishlist, and automatically receive an email when one of their orders ships.",
+  "proposedSolution": null,
+  "category": "C3",
+  "categoryHistory": [
+    {
+      "from": null,
+      "to": "C3",
+      "reason": "The request touches several subsystems and shared contracts: auth/session, the order repository and order status model, the API routes, shared types, the UI, and a new outbound email channel. It also adds new persisted entities (customer, wishlist). It is not C4 because it extends the existing structure and does not look like a cross-cutting rewrite. Evidence on how auth and orders are built could move it up or down.",
+      "evidenceIds": [],
+      "at": "2026-11-24T01:48:37.892Z"
+    }
+  ],
+  "scopeVersion": 1,
+  "planVersion": 1,
+  "requirements": [
+    {
+      "id": "R1",
+      "kind": "explicit",
+      "text": "A visitor can register a customer account.",
+      "status": "active",
+      "source": "Request: 'registration'",
+      "version": 1
+    },
+    {
+      "id": "R2",
+      "kind": "explicit",
+      "text": "A signed-in customer can view their order history.",
+      "status": "active",
+      "source": "Request: 'order history'",
+      "version": 1
+    },
+    {
+      "id": "R3",
+      "kind": "explicit",
+      "text": "A signed-in customer can add products to and remove them from a personal wishlist, and can view it.",
+      "status": "active",
+      "source": "Request: 'wishlists'",
+      "version": 1
+    },
+    {
+      "id": "R4",
+      "kind": "explicit",
+      "text": "The customer receives an email when an order of theirs ships.",
+      "status": "active",
+      "source": "Request: 'email notifications when an order ships'",
+      "version": 1
+    },
+    {
+      "id": "R5",
+      "kind": "implicit",
+      "text": "A customer can sign in and out after registering. An account is useless without authentication, so login must reuse or extend the existing session mechanism.",
+      "status": "active",
+      "source": "Needed for R2 and R3 to be tied to a person; src/auth/session.ts exists",
+      "version": 1
+    },
+    {
+      "id": "R6",
+      "kind": "implicit",
+      "text": "Customers can only read their own orders and wishlist. Every endpoint for R2 and R3 enforces ownership.",
+      "status": "active",
+      "source": "Privacy and authorization; needed for R2 and R3 to be safe",
+      "version": 1
+    },
+    {
+      "id": "R7",
+      "kind": "implicit",
+      "text": "Passwords are never stored in plain text. Registration validates the input and rejects duplicate emails.",
+      "status": "active",
+      "source": "Needed for R1 to be acceptable",
+      "version": 1
+    },
+    {
+      "id": "R8",
+      "kind": "implicit",
+      "text": "Existing behaviour keeps working: cart and pricing logic, current orders and the current test suite (test/cart.test.ts).",
+      "status": "active",
+      "source": "Existing repository; avoid regressions",
+      "version": 1
+    },
+    {
+      "id": "R9",
+      "kind": "implicit",
+      "text": "A shipped order triggers at most one notification email. A failed email send must not block or roll back the shipping status change.",
+      "status": "active",
+      "source": "Needed for R4 to be reliable",
+      "version": 1
+    },
+    {
+      "id": "A1",
+      "kind": "assumption",
+      "text": "Authentication is email + password. No social login or magic links. To be confirmed.",
+      "status": "active",
+      "source": "Planner assumption to keep moving",
+      "version": 1
+    },
+    {
+      "id": "A2",
+      "kind": "assumption",
+      "text": "Email is sent through a provider-agnostic interface (a mailer port) with a pluggable transport. A fake or in-memory transport is used in tests, so features can be verified without a real provider. To be confirmed.",
+      "status": "active",
+      "source": "Planner assumption",
+      "version": 1
+    },
+    {
+      "id": "A3",
+      "kind": "assumption",
+      "text": "Orders become linked to an account by a customer id on the order. Existing guest orders are not back-linked unless the user asks for it. To be confirmed.",
+      "status": "active",
+      "source": "Planner assumption",
+      "version": 1
+    }
+  ],
+  "decisions": [],
+  "questions": [
+    {
+      "id": "Q1",
+      "text": "Which email provider or transport should be used in production (SMTP, SendGrid, SES, etc.), or should the first delivery only include the sending interface plus a development/logging transport?",
+      "why": "This decides whether the notification slice includes a real provider integration, with its credentials and configuration, or only an abstraction. The repository cannot answer this because it is an infrastructure choice.",
+      "priority": 1,
+      "blocking": false,
+      "blocks": [],
+      "status": "open"
+    },
+    {
+      "id": "Q2",
+      "text": "Should existing and guest orders be linked to a new account when the email matches, or do accounts only apply to orders placed after sign-in?",
+      "why": "This changes the order data model, whether a migration or back-fill is needed, and the security rules for claiming orders. I will assume A3 (new orders only) unless told otherwise.",
+      "priority": 2,
+      "blocking": false,
+      "blocks": [],
+      "status": "open"
+    },
+    {
+      "id": "Q3",
+      "text": "Should registration require email verification before the account can be used, and should customers be able to opt out of shipping emails?",
+      "why": "Verification adds a token flow and an extra email. An opt-out adds a preference field and an unsubscribe path. I will assume neither is needed in the first version unless told otherwise.",
+      "priority": 3,
+      "blocking": false,
+      "blocks": [],
+      "status": "open"
+    }
+  ],
+  "challenges": [
+    {
+      "id": "CH1",
+      "kind": "risky-assumption",
+      "claim": "The existing src/auth/session.ts may not be a customer session. It could be an admin or staff session, or a stub.",
+      "argument": "The plan for R1, R5 and R6 depends on whether this module can be extended for customers or whether a separate customer auth path is needed. Reuse and replacement lead to very different tasks and risks, and nothing in the evidence shows which one applies.",
+      "evidenceIds": [],
+      "requirementIds": [
+        "R1",
+        "R5",
+        "R6"
+      ],
+      "alternative": "Explore src/auth/session.ts and its callers before fixing the auth design.",
+      "status": "open"
+    },
+    {
+      "id": "CH2",
+      "kind": "missing-evidence",
+      "claim": "It is unknown whether the system has a notion of an order 'shipping' (a status or event), or where it would be triggered.",
+      "argument": "R4 needs a hook at the moment an order becomes shipped. If the order model has no shipped status, or if no code path sets it, this request implicitly includes building that transition, which is a larger scope. The files src/orders/repository.ts, src/types.ts and src/api/routes.ts may answer this.",
+      "evidenceIds": [],
+      "requirementIds": [
+        "R4",
+        "R9"
+      ],
+      "alternative": "Explore the order model and its status transitions. If no shipping transition exists, treat it as a separate prerequisite feature.",
+      "status": "open"
+    },
+    {
+      "id": "CH3",
+      "kind": "scope",
+      "claim": "Four loosely coupled capabilities are bundled in one request. They should be delivered as independent, verifiable slices.",
+      "argument": "Registration/login is the base. Order history needs orders tied to customers. Wishlists need a product catalog or product ids. Notifications need the shipping hook and an email channel. A failure or an open question in one (for example, the email provider) should not block the others.",
+      "evidenceIds": [],
+      "requirementIds": [
+        "R1",
+        "R2",
+        "R3",
+        "R4"
+      ],
+      "alternative": "Plan the work as slices in this order: accounts and auth, order history, wishlists, ship notifications. Each slice has its own tests.",
+      "status": "open"
+    }
+  ],
+  "proposals": [
+    {
+      "id": "P1",
+      "text": "Deliver in slices: (1) customer accounts and login, (2) order history, (3) wishlists, (4) ship notifications. Each slice is merged and tested independently.",
+      "value": "Reduces risk and lets slices that do not depend on the email provider or the shipping hook go ahead on their own.",
+      "status": "proposed"
+    },
+    {
+      "id": "P2",
+      "text": "Add a basic opt-out or unsubscribe preference for shipping emails, and email verification at registration.",
+      "value": "This is a common expectation for transactional email and for account creation, and it limits spam and fake sign-ups. It is not required by the request, so it is optional until accepted.",
+      "status": "proposed"
+    }
+  ],
+  "features": [
+    {
+      "id": "F1",
+      "title": "Customer registration",
+      "actor": "Visitor",
+      "behavior": "A visitor registers with email and password. The system validates the input, rejects an email that is already registered, and stores only a salted, slow hash of the password. Credentials are kept in their own store, separate from the User objects that session.ts and routes.ts pass around, so a hash can never leak through them. This also gives the rest of the plan a way to look up a user by id, which F6 needs for the email address. Registration does not sign the user in (assumption: login is a separate step, see F2).",
+      "verifiableOutcome": "Registering a valid email and password creates a retrievable account. A duplicate email, an invalid email and a weak or empty password are all rejected and create nothing. The stored credential does not contain the plaintext password. npm test passes, including test/cart.test.ts.",
+      "constraints": [
+        "Prefer Node built-ins (e.g. node:crypto) because package.json declares no dependencies. If a dependency is truly needed, report it.",
+        "Do not add secret fields to the User type in src/types.ts ({id, email}) in a way that reaches session.ts, pricing or API responses.",
+        "Storage is in-memory, consistent with src/orders/repository.ts. Persistence is out of scope.",
+        "Email is the identity (A1). Normalise it (trim, case-insensitive) before comparing.",
+        "Follow the route registration style already used in src/api/routes.ts. No framework is visible in package.json."
+      ],
+      "edgeCases": [
+        "Duplicate email with different casing or surrounding whitespace",
+        "Missing or non-string email or password",
+        "Very long password or email",
+        "Two concurrent registrations of the same email: the in-memory check and insert must not both succeed",
+        "Two users with the same password must not have identical stored hashes"
+      ],
+      "requirementIds": [
+        "R1",
+        "R7",
+        "R8",
+        "A1"
+      ],
+      "state": "plannable",
+      "blockedBy": []
+    },
+    {
+      "id": "F2",
+      "title": "Customer sign-in and sign-out",
+      "actor": "Registered customer",
+      "behavior": "A customer signs in with email and password and receives an unguessable session token. The token is registered with the existing in-memory session store in src/auth/session.ts, so currentUser(token) resolves to that customer. Sign-out invalidates the token. Today nothing calls login(), there are no credentials, and no login route exists, so this adds credential verification, token generation, logout and routes around the existing generic store (E1).",
+      "verifiableOutcome": "After a correct login, currentUser(token) returns that customer. After a wrong password or an unknown email there is no token, and the failure is indistinguishable between the two cases. After logout, currentUser(token) returns null. The existing login(token, user) and currentUser signatures still work.",
+      "constraints": [
+        "Keep the exported signatures login(token, user) and currentUser(token) unchanged. Callers outside the scoped files are unverified (E1).",
+        "Tokens come from a cryptographically secure random source, with at least 128 bits of entropy.",
+        "Compare password hashes in constant time.",
+        "Use the same error for unknown email and wrong password to avoid account enumeration.",
+        "Sessions stay in-memory and per-process, with no expiry. This is a known limitation, not a goal of this task.",
+        "The token travels as the existing optional req.token convention in src/api/routes.ts."
+      ],
+      "edgeCases": [
+        "Logout with an unknown, missing or already-used token must not throw",
+        "Login for an email that was never registered",
+        "Same customer logging in twice gets two independent tokens",
+        "Email casing differs between registration and login"
+      ],
+      "requirementIds": [
+        "R5",
+        "R8",
+        "A1"
+      ],
+      "state": "plannable",
+      "blockedBy": []
+    },
+    {
+      "id": "F3",
+      "title": "Customer order history",
+      "actor": "Signed-in customer",
+      "behavior": "A signed-in customer sees only their own orders. GET /orders already returns listOrders(currentUser(token).id), or [] with no user (E1, E2). So the work is to prove ownership end to end with real customer sessions from F2 and to keep the contract stable. Order.userId already links an order to a customer (A3), so no new link is needed. Where orders are created is not visible: POST /checkout only computes a price and does not call saveOrder. The task must locate the saveOrder callers and report what it finds, not invent order creation.",
+      "verifiableOutcome": "With two registered, signed-in customers who each have seeded orders, each one's GET /orders returns exactly their own orders. A signed-out or anonymous request returns [], as before. The user id is never read from request input.",
+      "constraints": [
+        "Ownership comes only from the session user, never from a client-supplied id.",
+        "Keep the current unauthenticated behaviour ([]) so existing callers do not change (R8).",
+        "Do not add an order-creation path in this feature. Report the finding instead.",
+        "Orders have no status yet, so history does not show a shipped state until F5 lands."
+      ],
+      "edgeCases": [
+        "Customer with no orders gets []",
+        "Expired or logged-out token gets []",
+        "Orders seeded for a userId that has no account do not appear for any customer"
+      ],
+      "requirementIds": [
+        "R2",
+        "R6",
+        "R8",
+        "A3"
+      ],
+      "state": "partial",
+      "blockedBy": []
+    },
+    {
+      "id": "F4",
+      "title": "Customer wishlist",
+      "actor": "Signed-in customer",
+      "behavior": "A signed-in customer adds a product to a personal wishlist, removes it, and views the list. A product is identified by Item.sku (a string), the only product identifier in the evidence (E3), and the wishlist is keyed by User.id. An in-memory store follows the style of src/orders/repository.ts. Routes require a session and operate only on the session user's list.",
+      "verifiableOutcome": "Add, remove and view work for the signed-in customer. Adding the same sku twice leaves one entry. Customer B never sees or changes customer A's list. An anonymous request is rejected and changes nothing.",
+      "constraints": [
+        "No product catalog exists, so sku is validated only as a non-empty string. Do not invent a catalog.",
+        "Ownership comes only from the session user.",
+        "In-memory storage, consistent with the rest of the repo.",
+        "Do not touch src/cart.ts or src/pricing.ts (R8)."
+      ],
+      "edgeCases": [
+        "Duplicate add is idempotent",
+        "Remove of an sku that is not on the list is a no-op without error",
+        "Empty or non-string sku is rejected",
+        "Anonymous request is rejected, not treated as an empty list"
+      ],
+      "requirementIds": [
+        "R3",
+        "R6",
+        "R8"
+      ],
+      "state": "plannable",
+      "blockedBy": []
+    },
+    {
+      "id": "F5",
+      "title": "Order shipped transition",
+      "actor": "Fulfilment process (domain operation)",
+      "behavior": "This is a prerequisite that the request implies but the repo lacks. Order has no status or shippedAt, and the repository has no getById or update (E2). Add a shipped state to Order and a markShipped(orderId) operation that moves an order from not-shipped to shipped exactly once. Who or what triggers it in production is unknown. There is no admin or staff role in User, so exposing an HTTP ship route now would mean inventing an authorization model. Plan only the domain operation. The trigger surface stays blocked.",
+      "verifiableOutcome": "markShipped on an existing unshipped order sets the shipped state and a timestamp and reports that it transitioned. A second call, or a call for an unknown order, does not transition again. Existing orders without a status still list correctly.",
+      "constraints": [
+        "Backwards compatible: orders already saved without the new fields must still work (R8).",
+        "Do not add an unauthenticated ship endpoint.",
+        "The transition must report whether it actually changed state, so F6 can notify at most once."
+      ],
+      "edgeCases": [
+        "Unknown order id",
+        "Already-shipped order",
+        "Orders created before the field existed"
+      ],
+      "requirementIds": [
+        "R4",
+        "R9"
+      ],
+      "state": "partial",
+      "blockedBy": [
+        "CH2"
+      ]
+    },
+    {
+      "id": "F6",
+      "title": "Order shipped email notification",
+      "actor": "System, notifying the customer",
+      "behavior": "When F5 reports a real transition to shipped, send one email to the order owner. The email goes through a provider-agnostic mailer port with a pluggable transport (A2). The default is an in-memory or log transport, and no real provider is integrated because Q1 is open. The owner's address comes from a user lookup by Order.userId, since Order has no email. A send failure is caught and logged, and the shipped status stays.",
+      "verifiableOutcome": "With the fake transport, shipping an order sends exactly one message to the owner's email that identifies the order. Shipping it again sends nothing more. A transport that throws does not undo the shipped status and does not make markShipped fail. An order whose owner cannot be found ships without error and sends nothing.",
+      "constraints": [
+        "The notification fires after the status change is committed and never blocks or rolls it back (R9).",
+        "At most once per order: the trigger is the transition itself, not a repeated state check.",
+        "No real provider or credentials in this scope (Q1 open). Production transport is a later swap.",
+        "Depends on F1 for user lookup by id and on F5 for the transition.",
+        "No opt-out or verification flow (Q3 assumed none, P2 not accepted). src/ui/settings.tsx has an unwired 'Email notifications' checkbox, and this feature does not touch it."
+      ],
+      "edgeCases": [
+        "Owner has no account or lookup fails",
+        "Transport throws or rejects",
+        "Two near-simultaneous markShipped calls for the same order",
+        "Order marked shipped before any customer accounts existed"
+      ],
+      "requirementIds": [
+        "R4",
+        "R9",
+        "A2"
+      ],
+      "state": "partial",
+      "blockedBy": [
+        "CH2"
+      ]
+    }
+  ],
+  "stories": [
+    {
+      "id": "S1",
+      "featureId": "F1",
+      "text": "As a visitor I want to register an account with my email and a password so that I can later sign in and see my own orders and wishlist.",
+      "requirementIds": [
+        "R1",
+        "R7",
+        "R8",
+        "A1"
+      ],
+      "detail": "detailed"
+    },
+    {
+      "id": "S2",
+      "featureId": "F2",
+      "text": "As a registered customer I want to sign in and out so that my requests are tied to me and my session can be ended.",
+      "requirementIds": [
+        "R5",
+        "R8",
+        "A1"
+      ],
+      "detail": "detailed"
+    },
+    {
+      "id": "S3",
+      "featureId": "F3",
+      "text": "As a signed-in customer I want to see my past orders, and only mine, so that I can review what I bought without seeing anyone else's data.",
+      "requirementIds": [
+        "R2",
+        "R6",
+        "R8",
+        "A3"
+      ],
+      "detail": "detailed"
+    },
+    {
+      "id": "S4",
+      "featureId": "F4",
+      "text": "As a signed-in customer I want to add products to, remove them from, and view my wishlist so that I can keep track of items I want.",
+      "requirementIds": [
+        "R3",
+        "R6",
+        "R8"
+      ],
+      "detail": "outline"
+    },
+    {
+      "id": "S5",
+      "featureId": "F5",
+      "text": "As the fulfilment process I want to mark an order as shipped exactly once so that the shipped state is recorded reliably.",
+      "requirementIds": [
+        "R4",
+        "R9"
+      ],
+      "detail": "outline"
+    },
+    {
+      "id": "S6",
+      "featureId": "F6",
+      "text": "As a customer I want to receive one email when my order ships so that I know it is on its way, even if the email system has problems.",
+      "requirementIds": [
+        "R4",
+        "R9",
+        "A2"
+      ],
+      "detail": "outline"
+    }
+  ],
+  "tasks": [
+    {
+      "id": "T1",
+      "storyId": "S1",
+      "requirementIds": [
+        "R1",
+        "R7",
+        "R8",
+        "A1"
+      ],
+      "objective": "Add customer registration: a credentials and account store, input validation, duplicate-email rejection, salted slow password hashing, and a registration route. The account store must also support lookup by id, which F6 will need later.",
+      "context": "Evidence: src/types.ts has User = {id, email} with no credentials. src/auth/session.ts is only a token to User map (E1). src/orders/repository.ts is the in-memory module-level store style to imitate (E2). package.json declares no dependencies, only the script `test: vitest run` (E3). test/cart.test.ts shows the test style: top-level `it` blocks, relative imports with .ts extensions, inline fixtures. Read src/api/routes.ts first and register the new route the way the existing /checkout and /orders routes are registered. The framework is not visible in the evidence. Create the new account module and its test file. Locate suitable paths, e.g. under src/auth/ and test/. Do not invent paths for existing files.",
+      "constraints": [
+        "Prefer Node built-ins (e.g. node:crypto scrypt or pbkdf2 with a per-account random salt). No plaintext or reversible password storage.",
+        "Keep credentials out of the User type and out of any object that session.ts or API responses return.",
+        "Normalise the email (trim, lowercase) for storage and uniqueness checks.",
+        "In-memory storage, no persistence.",
+        "Do not modify src/cart.ts, src/pricing.ts, or the existing behaviour of /checkout and /orders.",
+        "Registration does not sign the user in."
+      ],
+      "dependsOn": [],
+      "acceptance": [
+        {
+          "id": "T1a",
+          "text": "Registering a valid email and password creates an account. The route and function return the account id and email and never the password or hash.",
+          "critical": true,
+          "verification": "New vitest test (e.g. test/accounts.test.ts): register, then assert the result and the route response have id and email and no password or hash property. Run `npm test`."
+        },
+        {
+          "id": "T1b",
+          "text": "The stored credential never contains the plaintext password, and two accounts registered with the same password have different stored hashes (per-account salt).",
+          "critical": true,
+          "verification": "Vitest test: register two accounts with the same password, inspect the stored credential records, assert neither contains the password string and the two hash values differ."
+        },
+        {
+          "id": "T1c",
+          "text": "Registering an email that already exists is rejected, including case and whitespace variants such as ' A@B.com ' versus 'a@b.com'. The first account is unchanged and no second account is created.",
+          "critical": true,
+          "verification": "Vitest test: register, re-register with variants, assert rejection and that the account count and original data are unchanged."
+        },
+        {
+          "id": "T1d",
+          "text": "Invalid input is rejected and creates no account: missing or non-string fields, a malformed email, an empty or too-short password. The minimum length is documented in the code and tests.",
+          "critical": true,
+          "verification": "Vitest table test over invalid inputs, asserting rejection and an unchanged account count."
+        },
+        {
+          "id": "T1e",
+          "text": "An account can be looked up by id and by normalised email, which F6 will use to resolve an order owner's email.",
+          "critical": false,
+          "verification": "Vitest test: register, then find by id and by email and assert the returned id and email match; an unknown id returns nothing."
+        },
+        {
+          "id": "T1f",
+          "text": "No regression: the full existing suite still passes, with test/cart.test.ts unchanged.",
+          "critical": true,
+          "verification": "Run `npm test` and observe all tests pass. `git diff --stat` shows test/cart.test.ts, src/cart.ts and src/pricing.ts untouched. If vitest is not installed (unverified in E3), report that rather than adding it silently."
+        }
+      ],
+      "readiness": "ready",
+      "version": 1
+    },
+    {
+      "id": "T2",
+      "storyId": "S2",
+      "requirementIds": [
+        "R5",
+        "R8",
+        "A1"
+      ],
+      "objective": "Add customer sign-in and sign-out on top of the existing session store. Verify credentials from T1, issue an unguessable token registered through the existing login(token, user), add a way to invalidate a token, and expose login and logout routes.",
+      "context": "src/auth/session.ts (E1): `sessions = new Map<string, User>()` at line 3, `currentUser(token)` returns the User or null, `login(token, user)` just stores the pair. There is no credential check, token generator, logout or expiry, and no login route in src/api/routes.ts. Routes read an optional req.token (src/api/routes.ts, /checkout and /orders). Use the account store and the email normalisation from T1. The User shape is {id, email} (src/types.ts) with no role, so there is no admin/customer split to preserve today. Callers of login() outside the scoped files are unverified, so search the repo for them before changing anything.",
+      "constraints": [
+        "Keep the exported login(token, user) and currentUser(token) signatures and behaviour.",
+        "Tokens: cryptographically secure random, at least 128 bits, never derived from the email or id.",
+        "Constant-time hash comparison. The same failure result for unknown email and wrong password.",
+        "The session map holds the User (id, email) only, never credentials.",
+        "Sessions stay in-memory with no expiry. Do not build expiry or rate limiting in this task.",
+        "Follow the route style found in src/api/routes.ts."
+      ],
+      "dependsOn": [
+        "T1"
+      ],
+      "acceptance": [
+        {
+          "id": "T2a",
+          "text": "Login with the correct email and password returns a token, and currentUser(token) returns that customer (id and email).",
+          "critical": true,
+          "verification": "Vitest test: register via T1, log in, assert currentUser(token) equals the registered user's id and email. Run `npm test`."
+        },
+        {
+          "id": "T2b",
+          "text": "Login with a wrong password and login with an unknown email both fail with the same result. No token is issued and no session is created.",
+          "critical": true,
+          "verification": "Vitest test: compare the two failure results for equality, and assert currentUser on any guessed or empty token is null."
+        },
+        {
+          "id": "T2c",
+          "text": "Tokens are unguessable and independent: two logins of the same customer yield different tokens, each at least 128 bits (e.g. 32 or more hex chars), and neither contains the email or id.",
+          "critical": true,
+          "verification": "Vitest test asserting distinctness, minimum length and that the token does not contain the email or id strings."
+        },
+        {
+          "id": "T2d",
+          "text": "Logout invalidates the token: currentUser(token) is null afterwards. Logout with an unknown, missing or repeated token does not throw. Logging out one token leaves the customer's other token valid.",
+          "critical": true,
+          "verification": "Vitest tests for each case."
+        },
+        {
+          "id": "T2e",
+          "text": "Email casing at login does not matter (e.g. 'A@B.com' logs in an account registered as 'a@b.com'). Login and logout responses never include a password or hash.",
+          "critical": false,
+          "verification": "Vitest test for the casing case. Assertion on the response shape."
+        },
+        {
+          "id": "T2f",
+          "text": "Existing behaviour is preserved: login(token, user) works as before, and GET /orders and POST /checkout still behave as before. The full suite passes.",
+          "critical": true,
+          "verification": "Vitest test that calls login() directly with a fixture User and checks currentUser. Run `npm test`. Grep shows no caller of login() was broken, and the task report lists the callers found."
+        }
+      ],
+      "readiness": "ready",
+      "version": 1
+    },
+    {
+      "id": "T3",
+      "storyId": "S3",
+      "requirementIds": [
+        "R2",
+        "R6",
+        "R8",
+        "A3"
+      ],
+      "objective": "Prove and lock in that GET /orders returns only the signed-in customer's own orders, using real customer sessions from T2. Fix any gap found. Report where orders are created in the repo.",
+      "context": "GET /orders already does `currentUser(req.token)` and returns `listOrders(u.id)`, or [] with no user (E1, E2, src/api/routes.ts). listOrders(userId) in src/orders/repository.ts filters an in-memory array by Order.userId, and saveOrder(o) appends. Order = {id, userId, items, createdAt} (src/types.ts:3). POST /checkout does not call saveOrder, so the creation path is unknown. Tests can seed orders with saveOrder directly. Registration and login come from T1 and T2.",
+      "constraints": [
+        "The user id comes only from the session user, never from request input.",
+        "Keep the current response for an anonymous or logged-out request ([]).",
+        "Do not build an order-creation path or change POST /checkout. Only report what is found.",
+        "Do not add the shipped status here (F5)."
+      ],
+      "dependsOn": [
+        "T2"
+      ],
+      "acceptance": [
+        {
+          "id": "T3a",
+          "text": "With two registered and logged-in customers, each with seeded orders, each one's GET /orders returns exactly their own orders and none of the other's.",
+          "critical": true,
+          "verification": "Vitest test: register and log in A and B, saveOrder for each, call the /orders handler with each token, and assert the exact order ids."
+        },
+        {
+          "id": "T3b",
+          "text": "An anonymous request, an unknown token and a logged-out token all return [] and never another customer's orders.",
+          "critical": true,
+          "verification": "Vitest test for the three cases, using logout from T2."
+        },
+        {
+          "id": "T3c",
+          "text": "A customer with no orders gets []. Orders seeded under a userId with no account appear for no customer.",
+          "critical": false,
+          "verification": "Vitest test for both cases."
+        },
+        {
+          "id": "T3d",
+          "text": "The task report names every caller of saveOrder in the repo, or states that there are none. It says plainly whether any real flow creates orders for logged-in customers.",
+          "critical": true,
+          "verification": "`grep -rn saveOrder src test` output is included in the report and matches the stated conclusion."
+        },
+        {
+          "id": "T3e",
+          "text": "No regression: the full suite passes, with src/cart.ts, src/pricing.ts and test/cart.test.ts untouched.",
+          "critical": true,
+          "verification": "Run `npm test`. `git diff --stat` shows those files unchanged."
+        }
+      ],
+      "readiness": "ready",
+      "version": 1
+    }
+  ],
+  "taskHistory": [],
+  "evidence": [
+    {
+      "id": "E1",
+      "missionId": "X1",
+      "question": "What does src/auth/session.ts implement (session creation, validation, storage, user or role model), who calls it, and is it for customers, admins or neither?",
+      "findings": [
+        "src/auth/session.ts is a minimal in-memory session store: module-level `const sessions = new Map<string, User>()` (line 3), keyed by a caller-supplied token string.",
+        "API: `currentUser(token: string | undefined): User | null` returns the User for a token, or null if the token is missing or unknown (lines 4-6). `login(token: string, user: User)` just stores token->user (line 7).",
+        "`login` does not create or generate tokens, does not verify credentials or passwords, and has no expiry, logout/destroy, rotation, or persistence. Sessions are lost on process restart and are per-process only.",
+        "The `User` type is imported from `../types.ts` (line 1). I did not read that file because it is outside the allowed paths, so the fields of User (including any role or admin flag) are unverified. routes.ts uses `u.id`, so User has at least an `id`.",
+        "src/api/routes.ts imports only `currentUser` from session.ts. `POST /checkout` calls `checkoutPrice(req.items, currentUser(req.token))`, so the user may be null and pricing is computed for anonymous or logged-in users. `GET /orders` calls `currentUser(req.token)` and returns `listOrders(u.id)` if a user exists, otherwise `[]`. Both routes take an optional `token` on the request.",
+        "No caller of `login` appears in the allowed files. In routes.ts there is no login/logout route, no password or credential handling, and no role or admin checks. Within the allowed scope, nothing ever populates the session map.",
+        "src/ui/settings.tsx only renders a form with an 'Email notifications' checkbox. It has no session, auth, user or credential logic.",
+        "Credentials and passwords: nothing in the allowed files handles them (no hashing, comparison, or storage)."
+      ],
+      "refs": [
+        {
+          "kind": "file",
+          "ref": "src/auth/session.ts:3",
+          "excerpt": "const sessions = new Map<string, User>();"
+        },
+        {
+          "kind": "symbol",
+          "ref": "src/auth/session.ts:4 currentUser",
+          "excerpt": "currentUser(token: string | undefined): User | null"
+        },
+        {
+          "kind": "symbol",
+          "ref": "src/auth/session.ts:7 login",
+          "excerpt": "login(token: string, user: User) { sessions.set(token, user); }"
+        },
+        {
+          "kind": "file",
+          "ref": "src/api/routes.ts:6",
+          "excerpt": "POST /checkout ... checkoutPrice(req.items, currentUser(req.token))"
+        },
+        {
+          "kind": "file",
+          "ref": "src/api/routes.ts:7",
+          "excerpt": "GET /orders ... listOrders(u.id)"
+        },
+        {
+          "kind": "file",
+          "ref": "src/ui/settings.tsx:2",
+          "excerpt": "<form><label>Email notifications <input type=\"checkbox\" /></label></form>"
+        }
+      ],
+      "conclusions": [
+        "The session mechanism is a generic, role-agnostic token->User map. Nothing in the allowed files marks it as admin-only. Its consumers (checkout pricing and order listing by user id) look customer-facing, but whether User means customer, admin or both depends on types.ts, which I did not read.",
+        "Customer login could probably extend this store, because it is generic and only needs a token and a User. It lacks the pieces a real login needs: credential verification, token generation, expiry, logout, persistence, and a login route. Those would have to be added around it, or the store replaced. If admin and customer identities must be kept apart, a role/kind field on User or a separate store is needed. That decision depends on the User type, which is unverified.",
+        "Today no credentials or passwords are handled in the scoped files, and no code path in them calls `login`."
+      ],
+      "uncertainties": [
+        "Fields of `User` (role, admin flag, email, password hash) are unknown because src/types.ts is outside the allowed paths.",
+        "Who calls `login` elsewhere in the repo (e.g. tests or other modules) is unknown, and I did not search outside scope.",
+        "The behavior of checkoutPrice with a null or non-null user (e.g. discounts) was not inspected.",
+        "The `orders/repository.ts` implementation was not inspected."
+      ],
+      "limitations": [
+        "Only the three allowed files were read: src/auth/session.ts, src/api/routes.ts and src/ui/settings.tsx. No repo-wide grep, so callers outside the scope are unverified.",
+        "src/auth contained only session.ts as far as I read. I did not list the directory, so other files there are unknown.",
+        "Plan mode was active and I wrote no plan file. This was a read-only investigation, so nothing was modified."
+      ],
+      "repoHead": "e21f0f666d240f31d1959b1f5f16cbcb00197315:04d9f8ba03e23794",
+      "model": "claude-sonnet-5-5",
+      "scopeKey": "src/auth, src/api/routes.ts, src/ui/settings.tsx|src/api/routes.ts,src/auth/session.ts,src/ui/settings.tsx",
+      "validated": true,
+      "stale": false,
+      "at": "2026-11-24T01:49:11.966Z"
+    },
+    {
+      "id": "E2",
+      "missionId": "X2",
+      "question": "How are orders modeled and stored (src/types.ts, src/orders/repository.ts)? Is there a shipped status or event, where is it set, and does an order reference a customer or email?",
+      "findings": [
+        "Order type (src/types.ts:3): { id: string; userId: string; items: Item[]; createdAt: string }. There is no status field, no shipped flag or timestamp, no total, and no email field.",
+        "Item (src/types.ts:1): { sku, priceCents, qty, onSale? }. User (src/types.ts:2): { id, email }. So email exists only on User, not on Order.",
+        "Orders reference a customer through Order.userId, which matches User.id. The email is reachable only by looking up the user by that id.",
+        "Storage (src/orders/repository.ts:3): a module-level in-memory array, `const orders: Order[] = []`. It is not persisted to a file or database, so orders are lost on restart. It is not exported as an interface or class, only as functions.",
+        "Repository functions: saveOrder(o) pushes to the array (line 4). listOrders(userId) filters by userId (line 5). deleteOrder(id) splices by id (line 6). There is no getById, no update function, and no status setter.",
+        "src/api/routes.ts has two routes. `POST /checkout` returns only a price from checkoutPrice(req.items, currentUser(req.token)) and does not create or save an order in this file. `GET /orders` returns listOrders(u.id) for the current user, or [] if there is no user.",
+        "In the three allowed files, nothing sets or changes an order status, and nothing emits a shipped event. No ship, fulfil or update route exists in them."
+      ],
+      "refs": [
+        {
+          "kind": "file",
+          "ref": "src/types.ts:1-3",
+          "excerpt": "export type Order = { id: string; userId: string; items: Item[]; createdAt: string };"
+        },
+        {
+          "kind": "file",
+          "ref": "src/orders/repository.ts:3-6",
+          "excerpt": "const orders: Order[] = []; saveOrder / listOrders(userId) / deleteOrder(id)"
+        },
+        {
+          "kind": "file",
+          "ref": "src/api/routes.ts:6-7",
+          "excerpt": "POST /checkout returns price only; GET /orders returns listOrders(u.id)"
+        }
+      ],
+      "conclusions": [
+        "R2 (order history): GET /orders already lists a user's orders through userId. Orders have no status, so history can't show shipped state until one is added.",
+        "R4 (shipped email hook): no shipped status or event exists. A status field, such as status plus shippedAt, would have to be added to Order. A mutation point would also be needed, since the repository has no update function. The email would need a User lookup by userId, because Order has no email.",
+        "A3/CH2 (linking orders to accounts): orders are already linked to accounts by userId, and email is not duplicated on the order. The existing model supports linking by account id. Linking by email would need a lookup through User.",
+        "Persistence is in-memory only, so any design that needs durable history or an event trail would need real storage."
+      ],
+      "uncertainties": [
+        "Who calls saveOrder is unknown. POST /checkout in routes.ts does not call it, so order creation may happen elsewhere or not at all.",
+        "Where users are stored, and whether a lookup function by id exists, is not verified. currentUser is in src/auth/session.ts, which was not read.",
+        "Whether a status or shipped concept exists elsewhere in the repo, such as in other src/orders files, is not verified."
+      ],
+      "limitations": [
+        "Only the three allowed files were read: src/types.ts, src/orders/repository.ts and src/api/routes.ts. I did not search the rest of the repo, so code outside them could set a status or use Order.",
+        "I did not read tests, config or git history.",
+        "This was read-only. No plan file was written and no commands were run."
+      ],
+      "repoHead": "e21f0f666d240f31d1959b1f5f16cbcb00197315:04d9f8ba03e23794",
+      "model": "claude-sonnet-5-5",
+      "scopeKey": "src/orders, src/types.ts, src/api/routes.ts|src/api/routes.ts,src/orders/repository.ts,src/types.ts",
+      "validated": true,
+      "stale": false,
+      "at": "2026-11-24T01:52:20.310Z"
+    },
+    {
+      "id": "E3",
+      "missionId": "X3",
+      "question": "What are the project's stack and conventions: framework and HTTP layer, persistence or database dependencies, email-related dependencies, test runner and the style of test/cart.test.ts, and whether a product catalog or product id type exists?",
+      "findings": [
+        "Language/runtime: TypeScript ES modules. package.json sets \"type\": \"module\". Source and tests import sibling files with explicit `.ts` extensions (src/pricing.ts:1, test/cart.test.ts:2), which implies a runtime/tooling setup that accepts `.ts` specifiers.",
+        "HTTP layer: none visible. package.json declares no dependencies or devDependencies, and no framework, router, or server code exists in the allowed files. Route registration cannot be determined from the allowed paths.",
+        "Persistence/database: none visible. No ORM, driver, or database dependency is declared in package.json. The only persistence-like type is `Order` in src/types.ts:3, which is an in-memory shape with no storage code shown.",
+        "Email: no email-related dependency is declared in package.json, and no email code appears in the allowed files. The only email field is `User.email` (src/types.ts:2).",
+        "Test runner: Vitest. package.json:5 defines `\"test\": \"vitest run\"`, and test/cart.test.ts:1 imports `expect` and `it` from \"vitest\". Vitest is not listed in package.json, so it must be installed some other way or not at all; this is unverified.",
+        "Build scripts: none in package.json. The only script is `test`. No build, lint, or typecheck script is defined.",
+        "Test style (test/cart.test.ts): a single file, one top-level `it(...)` with an arrow-function body and no `describe` block. It imports from \"../src/cart.ts\" and uses inline fixture literals. Example: `it(\"sums\", () => expect(total([{ sku: \"a\", priceCents: 250, qty: 2 }])).toBe(500));` (line 3).",
+        "Item / line item (src/types.ts:1): `export type Item = { sku: string; priceCents: number; qty: number; onSale?: boolean }`. The line item is `Item`, and its identifier is `sku` (a string). There is no separate `id` field on Item.",
+        "Product catalog: no catalog or product type exists in the allowed files. The closest thing is `Item`, which carries a price and sku but no name, description, or catalog reference. `sku` is the only product-identifying field, and nothing in the allowed files says it is unique or validated.",
+        "Other identifiers: `User.id` and `Order.id` are `string` (src/types.ts:2-3). `Order.userId` is a string reference to `User.id`. Wishlists would most naturally reference a string `sku` for products and a string `User.id` for customers, but this is a design inference, not something the code states.",
+        "Pricing and cart logic: src/cart.ts:4-6 exports `total(items: Item[]): number`, which sums `priceCents * qty`. src/pricing.ts:5-7 exports `checkoutPrice(items, _user)`, which currently just returns `total(items)`. The doc comment says no discounts exist yet. `onSale` is declared on Item but not read by any allowed code.",
+        "README.md:2 describes the project as a \"Tiny storefront: cart, pricing, orders, auth sessions and a settings page.\" The README names auth sessions and a settings page, but no code for those exists in the allowed paths."
+      ],
+      "refs": [
+        {
+          "kind": "file",
+          "ref": "package.json",
+          "excerpt": "\"type\": \"module\", \"scripts\": { \"test\": \"vitest run\" }"
+        },
+        {
+          "kind": "file",
+          "ref": "README.md",
+          "excerpt": "Tiny storefront: cart, pricing, orders, auth sessions and a settings page."
+        },
+        {
+          "kind": "file",
+          "ref": "src/types.ts:1",
+          "excerpt": "export type Item = { sku: string; priceCents: number; qty: number; onSale?: boolean };"
+        },
+        {
+          "kind": "file",
+          "ref": "src/types.ts:2",
+          "excerpt": "export type User = { id: string; email: string };"
+        },
+        {
+          "kind": "file",
+          "ref": "src/types.ts:3",
+          "excerpt": "export type Order = { id: string; userId: string; items: Item[]; createdAt: string };"
+        },
+        {
+          "kind": "file",
+          "ref": "src/cart.ts:4",
+          "excerpt": "export function total(items: Item[]): number {"
+        },
+        {
+          "kind": "file",
+          "ref": "src/pricing.ts:5",
+          "excerpt": "export function checkoutPrice(items: Item[], _user: User | null): number {"
+        },
+        {
+          "kind": "file",
+          "ref": "test/cart.test.ts:1",
+          "excerpt": "import { expect, it } from \"vitest\";"
+        },
+        {
+          "kind": "file",
+          "ref": "test/cart.test.ts:3",
+          "excerpt": "it(\"sums\", () => expect(total([{ sku: \"a\", priceCents: 250, qty: 2 }])).toBe(500));"
+        }
+      ],
+      "conclusions": [
+        "The project is a small TypeScript ESM project with Vitest as the test runner (`npm test` → `vitest run`) and no declared runtime dependencies. No HTTP framework, database, or email library is visible in the allowed files, so there is no existing persistence or route-registration convention to follow from these files.",
+        "Wishlists should reference the product by `Item.sku` (string), the only product-identifying field, since no catalog or product id type exists. Customers are best referenced by `User.id` (string), following the `Order.userId` pattern. Both of these are inferences from the types, not stated conventions.",
+        "New tests can follow test/cart.test.ts: import from vitest and the source file with a `.ts` extension, and use inline fixtures in top-level `it` blocks."
+      ],
+      "uncertainties": [
+        "Whether Vitest is installed: it is imported in test/cart.test.ts but not listed in package.json, and no lockfile was in the allowed paths.",
+        "Whether a tsconfig, build step, or typecheck exists: none is in the allowed paths and package.json defines none.",
+        "Whether the README's mention of orders, auth sessions, and a settings page matches any real code: those modules are outside the allowed paths and were not read.",
+        "Whether `sku` is unique, validated, or backed by any product store: no such code was in the allowed files.",
+        "How routes would be registered: no HTTP code was in the allowed files."
+      ],
+      "limitations": [
+        "Read-only scope was restricted to the six allowed paths. I did not read other files in src/ or the repository root, so anything outside those paths (other src modules, lockfiles, tsconfig, CI config, dotfiles) is unverified.",
+        "I did not run any commands (no `npm ls`, no test run), so installed dependencies and whether tests pass are unverified.",
+        "No plan file was written; the task requested only a structured report, and no state was changed."
+      ],
+      "repoHead": "e21f0f666d240f31d1959b1f5f16cbcb00197315:04d9f8ba03e23794",
+      "model": "claude-haiku-5-5",
+      "scopeKey": "repository root and src/|README.md,package.json,src/cart.ts,src/pricing.ts,src/types.ts,test/cart.test.ts",
+      "validated": true,
+      "stale": false,
+      "at": "2026-11-24T01:52:48.735Z"
+    }
+  ],
+  "budget": {
+    "quota": 15,
+    "ceiling": 16,
+    "ledger": [
+      {
+        "missionId": "X1",
+        "model": "claude-sonnet-5-5",
+        "units": 3,
+        "costUsd": 0.0324392,
+        "outcome": "ok",
+        "at": "2026-11-24T01:48:37.907Z"
+      },
+      {
+        "missionId": "X2",
+        "model": "claude-sonnet-5-5",
+        "units": 3,
+        "costUsd": 0.029481,
+        "outcome": "ok",
+        "at": "2026-11-24T01:49:11.980Z"
+      },
+      {
+        "missionId": "X3",
+        "model": "claude-haiku-5-5",
+        "units": 1,
+        "costUsd": 0.00258287,
+        "outcome": "ok",
+        "at": "2026-11-24T01:52:20.325Z"
+      }
+    ],
+    "extensions": []
+  },
+  "approvals": {
+    "scope": null,
+    "plan": null,
+    "execution": null
+  },
+  "verifications": [],
+  "events": [],
+  "published": [],
+  "closure": null
+}

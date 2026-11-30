@@ -364,6 +364,16 @@
    "id": "D-298",
    "by": "a moved line published by a gate is not one more version (metodologia)",
    "at": "2026-11-01T18:06:00"
+  },
+  {
+   "id": "D-299",
+   "by": "Direct execution without scheduler agents or UI",
+   "at": "2026-11-23T19:31:24"
+  },
+  {
+   "id": "D-301",
+   "by": "claude-luis: drop design contracts and legacy guidance",
+   "at": "2026-11-30T09:02:38"
   }
  ]
 }

@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Pictures · Dominio frontend",
+    "subtitle": "Dos canales, un recorrido compartido y un único motor 3D. Explora las conexiones del frontend.",
+    "locale": "es",
+    "output": "frontend.html",
+    "animation": "none",
+    "viewBox": [1300, 850],
+    "views": [
+      {"id":"overview","label":"Todo el frontend","focus":["web","whatsapp","journey","motor"],"note":"Dos canales para el customer journey y un único motor 3D."},
+      {"id":"web-view","label":"Panel web","focus":["web","journey","motor"],"note":"El panel ofrece el editor completo y el customer journey con controles limitados del mismo motor."},
+      {"id":"chat-view","label":"WhatsApp","focus":["whatsapp","journey"],"note":"El mismo customer journey, mediante chat y con opciones limitadas. Sus límites concretos aún no se han definido."},
+      {"id":"motor-view","label":"Motor 3D","focus":["motor","journey","web"],"note":"Un único motor: edición completa en el panel; colores, tamaño y distribución dentro del recorrido."}
+    ]
+  },
+  "components": [
+    {"id":"web","type":"frontend","icon":"frontend","label":"Panel web","sublabel":"Canal visual del usuario","pos":[90,130],"size":[300,110]},
+    {"id":"whatsapp","type":"frontend","icon":"messagebus","label":"WhatsApp","sublabel":"Canal de chat · opciones limitadas","pos":[850,130],"size":[340,110]},
+    {"id":"journey","type":"frontend","icon":"flag","label":"Customer journey","sublabel":"Experiencia compartida entre canales","pos":[650,370],"size":[420,110]},
+    {"id":"motor","type":"frontend","icon":"backend","label":"Motor 3D","sublabel":"Crear decoraciones de globos en 3D","pos":[240,650],"size":[400,110]}
+  ],
+  "boundaries": [{"kind":"region","label":"Frontend · lo que ve y usa el usuario","wraps":["web","whatsapp","journey","motor"],"pad":45}],
+  "connections": [
+    {"from":"web","to":"journey","label":"Ofrece el recorrido","fromSide":"right","toSide":"left"},
+    {"from":"whatsapp","to":"journey","label":"Mismo recorrido en chat","fromSide":"bottom","toSide":"top","labelAt":[1020,300]},
+    {"from":"web","to":"motor","label":"Edición completa","fromSide":"bottom","toSide":"left","labelAt":[250,530]},
+    {"from":"journey","to":"motor","label":"Usa controles limitados","fromSide":"bottom","toSide":"right","labelAt":[850,590]}
+  ],
+  "cards": [
+    {"dot":"violet","title":"Cómo leer este mapa","items":["Las flechas describen relaciones funcionales, no llamadas HTTP ni navegación obligatoria.","El customer journey aparece una sola vez porque ambos canales ofrecen el mismo recorrido."]},
+    {"dot":"cyan","title":"Un solo motor 3D","items":["El customer journey utiliza el mismo motor con controles limitados: colores, tamaño y distribución.","El recorrido no redirige al editor completo por defecto."]},
+    {"dot":"slate","title":"Alcance de esta primera conversación","items":["Solo se muestra el dominio frontend.","Los pasos del recorrido, límites de WhatsApp e implementación técnica se detallarán con David más adelante."]}
+  ]
+}

@@ -15,10 +15,14 @@ Google Drive MCP `workspace-mcp==1.29.0` runs as a user service at `127.0.0.1:80
 
 The Super launcher has an Energy tab for existing profiles, screen controls, configurable idle timeout, and scheduled suspension. Its former left illustration is now a profile/CPU/RAM/root-disk/NVIDIA/Intel status dashboard sampled when the launcher opens. Rofi uses opaque dark surfaces, brighter secondary text, a stronger selection highlight, and larger type so controls remain legible over light wallpapers.
 
+Celluloid 0.30 backed by mpv 0.42 is the native default player for MKV, MP4, AVI and WebM. It successfully plays the 1080p multi-subtitle Toradora files with VA-API hardware decoding; `[`/`]` adjust speed by 10%, `{`/`}` halve/double it, and Backspace restores 1×. PotPlayer's launcher, desktop entry, installer directory and dedicated Wine prefix were moved to trash. A complete 489-package Arch update succeeded, including kernel, firmware, drivers and Hyprland; reboot before expecting those components to be active. The update also requires rebuilding the local hyprexpo and hyprlock-pin add-ons (P-004).
+
 ## Active focus
+- P-004: Rebuild local hyprexpo and hyprlock-pin after the Hyprland update.
 - P-003: Verify a DNS-controlled free domain, apply it to the public pages, then move Google Drive OAuth from Testing to Production.
 
 ## Top pending (see PENDING.md)
+- P-004: Rebuild local hyprexpo and hyprlock-pin after the Hyprland update.
 - P-003: Verify a DNS-controlled free domain, apply it to the public pages, then move Google Drive OAuth from Testing to Production.
 - P-001: Spot-check Alt+1/Alt+2 in Firefox during normal use.
 - P-002: Download the signed custom grave-key image-saving extension after AMO review, then install it manually.
@@ -32,4 +36,4 @@ The Super launcher has an Energy tab for existing profiles, screen controls, con
 ## Known issues
 - The focused Firefox Alt+1/Alt+2 behavior is implemented and loaded, but its final tab-switch effect was not verified in an isolated test window.
 
-_Last updated: 2026-10-25_
+_Last updated: 2026-11-22_

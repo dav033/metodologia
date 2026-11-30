@@ -1,14 +1,17 @@
 # Index — metodologia
 
-_Generated 2026-11-05 09:25 by `bitacora.py index`. Do not edit by hand._
+_Generated 2026-11-30 09:02 by `bitacora.py index`. Do not edit by hand._
 
 **Central:** [Summary](SUMMARY.md) · [Architecture](ARCHITECTURE.md) · [Decisions](DECISIONS.md) · [Pending](PENDING.md) · [Tools](TOOLS.md)  
-**Web:** [project](http://127.0.0.1:8765/p/metodologia) · [graph](http://127.0.0.1:8765/p/metodologia/graph)  
-**Last activity:** 2026-11-01
+**Last activity:** 2026-11-23
 
 ## Workspace
 
 - **skill** → `/home/david/dev/metodologia`
+
+## Needs attention
+
+- REQ-032: executor finished — review & merge
 
 ## Requirements
 
@@ -45,6 +48,7 @@ _Generated 2026-11-05 09:25 by `bitacora.py index`. Do not edit by hand._
 | [REQ-029](requirements/REQ-029-autonomous-recovery-from-repeated-audit/SPEC.md) | Autonomous recovery from repeated audit and integration failures | `done` | — |  |
 | [REQ-030](requirements/REQ-030-operation-metamorfosis-durable-self-heal/SPEC.md) | Operation Metamorfosis: durable, self-healing, Linux-native execution engine | `in-progress` | — | report ✓ |
 | [REQ-031](requirements/REQ-031-solucionador-a-full-access-agent-that-fi/SPEC.md) | Solucionador: a full-access agent that fixes blocked runs at their origin | `in-progress` | [in-progress](requirements/REQ-031-solucionador-a-full-access-agent-that-fi/PLAN.md) |  |
+| [REQ-032](requirements/REQ-032-remove-scheduler-multi-agent-orchestrati/SPEC.md) | Remove Scheduler, multi-agent orchestration and all methodology UI | `done` | [done](requirements/REQ-032-remove-scheduler-multi-agent-orchestrati/PLAN.md) | report ✓ |
 
 ## Top pending (urgency, then complexity)
 
@@ -58,27 +62,28 @@ _Generated 2026-11-05 09:25 by `bitacora.py index`. Do not edit by hand._
 
 ## Recent decisions
 
+- D-301 — No design contracts; remove legacy guidance
+- D-300 — Re-allow short-lived subagents (partially supersedes D-299)
+- D-299 — Direct execution; retire Scheduler, multiple agents and all UI
 - D-298 — A gate publishing a moved line is not one more version; the same commit is not announced twice
 - D-297 — Subplan lines keep up with what they build on; a passed gate stops counting when what it judged changed
-- D-296 — The fold warning names every predecessor the tried tree lacks, not only the one that clashed
-- D-295 — `components dev`: the two-step pool loop, proven on a live `next dev`; the watcher never commits work in progress
-- D-294 — `components sync` commits on pictures' real layout: plumbing with another branch checked out, ignored nested `node_modules`
 
 ## Artifacts
 
-- [council-report-20261008](http://127.0.0.1:8765/p/metodologia/view/council-report-20261008.html)
-- [diagram-automejora-telemetria](http://127.0.0.1:8765/p/metodologia/view/diagram-automejora-telemetria.html)
-- [diagram-automejora-telemetria.visual-check](http://127.0.0.1:8765/p/metodologia/view/diagram-automejora-telemetria.visual-check.html)
-- [diagram-continuidad](http://127.0.0.1:8765/p/metodologia/view/diagram-continuidad.html)
-- [diagram-continuidad.visual-check](http://127.0.0.1:8765/p/metodologia/view/diagram-continuidad.visual-check.html)
-- [diagram-flujo-auditado](http://127.0.0.1:8765/p/metodologia/view/diagram-flujo-auditado.html)
-- [diagram-flujo-auditado.visual-check](http://127.0.0.1:8765/p/metodologia/view/diagram-flujo-auditado.visual-check.html)
-- [diagram-herramienta](http://127.0.0.1:8765/p/metodologia/view/diagram-herramienta.html)
-- [revision-flujo](http://127.0.0.1:8765/p/metodologia/view/revision-flujo.html)
+- [council-report-20261008](artifacts/council-report-20261008.html)
+- [diagram-automejora-telemetria](artifacts/diagram-automejora-telemetria.html)
+- [diagram-automejora-telemetria.visual-check](artifacts/diagram-automejora-telemetria.visual-check.html)
+- [diagram-continuidad](artifacts/diagram-continuidad.html)
+- [diagram-continuidad.visual-check](artifacts/diagram-continuidad.visual-check.html)
+- [diagram-flujo-auditado](artifacts/diagram-flujo-auditado.html)
+- [diagram-flujo-auditado.visual-check](artifacts/diagram-flujo-auditado.visual-check.html)
+- [diagram-herramienta](artifacts/diagram-herramienta.html)
+- [revision-flujo](artifacts/revision-flujo.html)
 
 ## Timeline
 
 - **2026-11** — [month summary](2026-11/MONTH.md)
+  - [W5](2026-11/W5/WEEK.md): [23](2026-11/W5/2026-11-23.md)
   - [W1](2026-11/W1/WEEK.md): [01](2026-11/W1/2026-11-01.md)
 - **2026-10** — [month summary](2026-10/MONTH.md)
   - [W5](2026-10/W5/WEEK.md): [31](2026-10/W5/2026-10-31.md), [30](2026-10/W5/2026-10-30.md), [29](2026-10/W5/2026-10-29.md), [28](2026-10/W5/2026-10-28.md), [27](2026-10/W5/2026-10-27.md), [26](2026-10/W5/2026-10-26.md)
