@@ -1,0 +1,8 @@
+{
+  "id": "p2-photo-cap-impact",
+  "repo": "pictures",
+  "kind": "impact-of-change",
+  "question": "En Pictures, si bajo `TOPE_FOTOS_POR_HORA`, ¿qué rutas API se ven afectadas y por qué cadena de llamadas llegan a ese tope? ¿Hay alguna ruta de imágenes que parezca relacionada pero use otro tope?",
+  "reference": "TOPE_FOTOS_POR_HORA = 30 in src/lib/globos3d/foto-realista.ts (also shown in the UI text there); default of tomarFotoDeLaHora / tomarFotoDeLaHoraDurable in src/lib/globos3d/tope-fotos-hora.ts (key fotos_hora). Affected routes: /api/render-3d-imagen (route.ts ~52 calls tomarFotoDeLaHoraDurable directly); /api/guiada/motor/imagen (route.ts ~27 injects tomarFoto: tomarFotoDeLaHoraDurable, consumed by deps.tomarFoto in src/lib/guiada-motor/imagen-motor.ts ~160); /api/modulos-render (indirect: servicioRenders in src/lib/modulos-estudio/fabrica.ts ~40 uses generarRenderFlux in generador-flux.ts ~23, which calls tomarFotoDeLaHoraDurable and throws TopeFotosError). Not affected: /api/guiada/motor/editar uses its own per-browser edit cap (topeEdiciones), only imports the TomaDeFoto type.",
+  "must": ["value 30 in foto-realista.ts", "3 routes: render-3d-imagen (direct), guiada/motor/imagen (injected dep), modulos-render (via fabrica -> generador-flux)", "editar route uses a different cap"]
+}

@@ -1,0 +1,8 @@
+{
+  "id": "p1-durable-caps",
+  "repo": "pictures",
+  "kind": "cross-module-config",
+  "question": "En Pictures, ¿qué topes de gasto por hora se cuentan en el tope durable compartido (la tabla de Postgres)? Lista cada clave y el módulo donde se define, y explica qué pasa cuando la tabla no existe, Neon falla o tarda, y en qué entornos el tope durable está desactivado.",
+  "reference": "Durable caps live in src/lib/topes/tope-durable.ts (topeDurable / crearTopeDurable, table topes_gasto, migration 035, atomic SQL_TOMAR_TOPE). Keys: 'fotos_hora' (CLAVE_FOTOS_POR_HORA, src/lib/globos3d/tope-fotos-hora.ts); 'costeo_idea_hora' (CLAVE_COSTEO_IDEA_POR_HORA, src/lib/guiada-motor/tope-costeo-idea.ts); 'escena_ia_hora' and 'escena_ia_similitud_hora' (src/lib/globos3d/cupo-escena-ia.ts); dynamic 'imagenes_navegador:<navegador>' per browser (src/lib/guiada-motor/tope-imagenes-navegador.ts). Fallback: never blocks the client — on missing table (Postgres codes 42P01/42703), Neon error or a reply slower than PLAZO_TOPE_MS (1500 ms) the take falls back to the per-instance in-memory counter and logs it; after a failure it stops querying for PAUSA_TRAS_FALLO_MS (30 s), with the table missing for PAUSA_SIN_TABLA_MS (5 min). Disabled (memory only) unless the compiled Next server runs in production with DATABASE_URL (topesDurablesActivos in src/lib/topes/consulta-pool.ts); TOPES_DURABLES=1 forces on (needs DATABASE_URL), =0 forces off.",
+  "must": ["5 keys incl. dynamic imagenes_navegador:<navegador> with their modules", "fallback to in-memory per-instance counter, never blocks", "timeouts/pauses 1500 ms, 30 s, 5 min", "only active in production Next with DATABASE_URL; TOPES_DURABLES override"]
+}

@@ -1,0 +1,8 @@
+{
+  "id": "m1-project-resolution",
+  "repo": "metodologia",
+  "kind": "where-decided-and-who-calls",
+  "question": "En este repositorio, ¿cómo decide la bitácora a qué proyecto pertenece una sesión? Da el orden de precedencia completo (de mayor a menor), la función que lo implementa (archivo:línea) y qué funciones de los hooks la llaman.",
+  "reference": "Function resolve_project in skill/scripts/bt_core.py (~line 170). Precedence: (1) explicit argument (--project); (2) env var BITACORA_PROJECT; (3) session binding saved in .state/sessions.json (_load_bindings by session_id); (4) HQ folder (in_hq / hq_project); (5) workspace repo: ws.project_for_path, longest-prefix match in .state/repos.json; (6) a .bitacora marker file found walking up from cwd (stops at home); (7) git origin remote name; (8) git top-level folder name; else None. Hook callers in skill/scripts/bt_hooks.py: hook_start (~85), hook_stop (~154) and hook_end (~189); also called by bitacora.py main (~277) and bt_relay_handoff.py (~161).",
+  "must": ["resolve_project in bt_core.py", "order: explicit > BITACORA_PROJECT > session binding > HQ > workspace repos.json > .bitacora marker > git remote > git folder", "hook_start and hook_stop call it"]
+}

@@ -1,0 +1,8 @@
+{
+  "id": "m2-repos-discover-impact",
+  "repo": "metodologia",
+  "kind": "impact-of-change",
+  "question": "Si cambio `repos()` en skill/scripts/bt_workspace.py para que el parámetro `discover` sea False por defecto, ¿qué funciones (archivo y nombre de la función que contiene la llamada) cambian de comportamiento y cuáles llaman a `repos()` pero no se ven afectadas? Explica brevemente qué hace `discover`.",
+  "reference": "discover=True lets repos() scan the disk for a missing clone by its git remote (_scan_for) and remember it (_remember writes .state/paths.json). AFFECTED (call without discover=False): install.py main (~388); skill/scripts/bitacora.py main (~197 and ~342); bt_hooks.py dirty_since_log (~110); bt_workspace.py missing (~154), clone_missing (~161), reindex (~177), save_migrated (~240), workdir (~252). NOT AFFECTED (already pass discover=False): bt_index.py project_index (~67) and global_index (~115); bt_trace.py _commits (~140); bt_workspace.py describe (~293).",
+  "must": ["9 affected call sites in install.main, bitacora.main x2, bt_hooks.dirty_since_log, bt_workspace missing/clone_missing/reindex/save_migrated/workdir", "4 unaffected: bt_index project_index/global_index, bt_trace._commits, bt_workspace.describe", "discover scans disk by remote and remembers path"]
+}
