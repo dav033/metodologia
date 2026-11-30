@@ -1,0 +1,8 @@
+{
+  "id": "p3-auth-barrier",
+  "repo": "pictures",
+  "kind": "where-decided-and-exceptions",
+  "question": "En Pictures, ¿cómo se autentica una petición a la app? Explica dónde se decide, qué debe traer la petición, qué pasa si no hay contraseña configurada (en desarrollo y en producción) y qué rutas quedan fuera de esa barrera y cómo se protegen.",
+  "reference": "src/proxy.ts (Next proxy): skipped when loginOmitidoEnDesarrollo() (NODE_ENV=development and DEV_REQUIRE_LOGIN != 1, src/lib/auth/session.ts). Expects cookie `session` equal to sessionToken(APP_PASSWORD) = sha256 hex of the password; otherwise redirect to /login?from=<path>. APP_PASSWORD unset: outside production passes; in production /api/* gets 503 {code: AUTH_NOT_CONFIGURED} and pages redirect to /login?error=auth-config. Excluded by config.matcher: api/login, api/happie/recommend-packages, api/happie/recommend-package, api/happie/webhook, api/rag/webhooks/shopify (Shopify HMAC), api/feedback-ia/analisis-cron (Authorization: Bearer CRON_SECRET, 401 without it), login, _next/static, _next/image, favicon.ico. Route handlers also call isAuthenticatedRequest (src/lib/auth/request.ts; fails closed in production without APP_PASSWORD) and isSameOriginRequest for CSRF (Origin vs request origin / APP_ORIGINS). Cookie max age 30 days (SESSION_MAX_AGE).",
+  "must": ["src/proxy.ts decides; cookie session = sha256(APP_PASSWORD)", "dev skip unless DEV_REQUIRE_LOGIN=1; no password: dev passes, prod 503 for API / redirect auth-config", "matcher exclusions incl. login, happie, shopify webhook (HMAC), feedback cron (CRON_SECRET)", "route-level isAuthenticatedRequest / isSameOriginRequest"]
+}
