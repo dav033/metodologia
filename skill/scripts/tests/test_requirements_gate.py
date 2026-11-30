@@ -73,15 +73,6 @@ class RequirementsGateTests(unittest.TestCase):
         (self.rdir / "PLAN.md").write_text("---\nstatus: approved\n---\n# Legacy plan\n")
         self.assertEqual(gate.require_ready(self.rdir)["status"], "legacy")
 
-    def test_runtime_launch_force_and_supervisor_cannot_bypass(self):
-        import bt_handoff
-        import bt_launch
-        with (patch.object(bt_launch, "find_req", return_value=self.rdir),
-              self.assertRaisesRegex(SystemExit, "REQUIREMENTS_REVALIDATION_REQUIRED")):
-            bt_launch.launch("test", "REQ-001", force=True, dry_run=True)
-        with (patch.object(bt_handoff, "find_req", return_value=self.rdir),
-              self.assertRaisesRegex(SystemExit, "REQUIREMENTS_REVALIDATION_REQUIRED")):
-            bt_handoff.handoff("test", "REQ-001", dry_run=True)
 
     def test_entry_context_distinguishes_supervised_children(self):
         root = self.rdir / "root"
@@ -142,17 +133,6 @@ class RequirementsGateTests(unittest.TestCase):
         self.assertEqual(gate.check(self.rdir)["status"], "ready")
 
 
-    def test_last_dispatch_guard_persists_revalidation_and_releases_unstarted_tasks(self):
-        import bt_runsession
-        import bt_runstate
-        state = bt_runstate.init_state("test", self.rdir, "codex", None, False)
-        state["tasks"][0]["status"] = "in_progress"
-        bt_runstate.save(self.rdir, state)
-        with self.assertRaisesRegex(SystemExit, "REQUIREMENTS_REVALIDATION_REQUIRED"):
-            bt_runsession.run_session("test", self.rdir, state, state["tasks"][0], 1, self.rdir, None)
-        current = bt_runstate.load(self.rdir)
-        self.assertEqual(current["status"], "needs_revalidation")
-        self.assertEqual(current["tasks"][0]["status"], "todo")
 
     def test_business_status_in_body_is_authority_not_operational_frontmatter(self):
         for name in ("SPEC.md", "PLAN.md"):

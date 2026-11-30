@@ -7,7 +7,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-import run_case_support  # noqa: F401  (sets BITACORA_ROOT before bt_* imports)
+import direct_test_support  # noqa: F401  (sets BITACORA_ROOT before bt_* imports)
 
 import bt_events  # noqa: E402
 import bt_quality  # noqa: E402

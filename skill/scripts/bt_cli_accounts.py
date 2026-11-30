@@ -2,7 +2,6 @@
 from __future__ import annotations
 
 import json
-import sys
 
 
 def register(sub):
@@ -14,14 +13,6 @@ def register(sub):
                        help="only measurements of real work, or only smoke/matrix checks (untagged rows count as real)")
     p_met.add_argument("--why", action="store_true", help="how attempts ended per agent/model/effort/kind/complexity, "
                        "with the reasons they failed or worked")
-    p_ag = sub.add_parser("agents", help="agent catalog: models, ladder, accounts and usage-limit state; route preview")
-    p_ag.add_argument("action", nargs="?", choices=["list", "route", "brief", "quota-clear"], default="list")
-    p_ag.add_argument("profile", nargs="?", help="quota-clear: profile id")
-    p_ag.add_argument("--kind", choices=["implement", "test", "docs", "audit", "research", "design"], default="implement")
-    from bt_role_policy import ROLES
-    p_ag.add_argument("--role", choices=ROLES)
-    p_ag.add_argument("--complexity", choices=["S", "M", "L"])
-    p_ag.add_argument("--tier", type=int, choices=[0, 1, 2])
     p_usage = sub.add_parser("usage", help="subscription 5h/weekly quotas without model calls")
     p_usage.add_argument("action", choices=["poll", "show", "install-timer", "timer-status"], default="show", nargs="?")
     p_cfg = sub.add_parser("config", help="machine settings (.state/config.json): get | set KEY VALUE | unset KEY")
@@ -61,18 +52,3 @@ def dispatch_machine(a) -> bool:
         by = [k.strip() for k in (a.by or "").split(",") if k.strip()] or None
         print(json.dumps(bt_events.summary(rows, by, bt_events.read_defects()), indent=1, ensure_ascii=False))
     return True
-
-
-def dispatch_agents(a, project: str | None):
-    import bt_agents
-    if a.action == "brief":
-        print(bt_agents.brief(project))
-    elif a.action == "quota-clear":
-        print("cleared" if bt_agents.quota_clear(a.profile or "") else "nothing to clear")
-    elif a.action == "route":
-        if not project:
-            sys.exit("agents route needs a project (--project <name>)")
-        import bt_delegate
-        print(json.dumps(bt_delegate.auto_route(project, a.kind, a.tier, role=a.role, complexity=a.complexity), indent=1, ensure_ascii=False))
-    else:
-        print(json.dumps(bt_agents.catalog(project), indent=1, ensure_ascii=False))

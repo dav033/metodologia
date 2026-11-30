@@ -68,20 +68,6 @@ class ModelSelectionTests(AgentTests):
         self.assertEqual(bt_agents.infer_kind("Review implementation"), "audit")
         self.assertEqual(bt_agents.infer_kind("Implement a new parser"), "implement")
 
-    def test_delegate_and_route_cli_accept_design_kind(self):
-        import argparse
-        import bt_cli_accounts
-        import bt_cli_delegate
-
-        for register, command, action, args in (
-            (bt_cli_delegate.register, "delegate", "start", ["start", "Design a UI", "--kind", "design"]),
-            (bt_cli_accounts.register, "agents", "route", ["route", "--kind", "design"]),
-        ):
-            parser = argparse.ArgumentParser()
-            sub = parser.add_subparsers(dest="command")
-            register(sub)
-            parsed = parser.parse_args([command, *args])
-            self.assertEqual(getattr(parsed, "kind"), "design")
 
     def test_invalid_explicit_kind_falls_back_to_title(self):
         self.assertEqual(bt_agents.infer_kind("run tests", "unknown"), "test")

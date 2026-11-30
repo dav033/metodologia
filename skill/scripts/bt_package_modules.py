@@ -15,8 +15,7 @@ from collections.abc import Callable, Iterable
 from pathlib import Path
 
 SCRIPTS = "skill/scripts"
-NOT_MODULES = {"ops_check": "operator script run by path", "ops_matrix_check": "operator script run by path",
-               "setup_bt_scheduler_laya": "one-off setup script run by path"}
+NOT_MODULES = {"ops_matrix_check": "operator script run by path"}
 
 # run by the checked interpreter in isolated mode (-I: no cwd, no PYTHONPATH), so only its installed finders answer;
 # find_spec of a top-level name runs no module code

@@ -10,19 +10,19 @@ class Tty(io.StringIO):
 
 
 class Linkify(unittest.TestCase):
-    ENV = {"TERM": "xterm-kitty"}
+    ENV = {"TERM": "xterm-kitty", "BITACORA_ROOT": "/tmp/bitacora-link-tests"}
 
     def test_ids_become_osc8_links_only_on_a_tty(self):
         out = links.linkify("see REQ-005 and P-013.", "metodologia", stream=Tty(), env=self.ENV)
-        self.assertIn("\x1b]8;;http://127.0.0.1:8765/go/metodologia/REQ-005\x07REQ-005\x1b]8;;\x07", out)
-        self.assertIn("/go/metodologia/P-013", out)
+        self.assertIn("\x1b]8;;file:///tmp/bitacora-link-tests/metodologia/INDEX.md\x07REQ-005\x1b]8;;\x07", out)
+        self.assertIn("/metodologia/PENDING.md", out)
         plain = "see REQ-005"
         self.assertEqual(links.linkify(plain, "p", stream=io.StringIO(), env=self.ENV), plain)   # redirected: untouched
         self.assertEqual(links.linkify(plain, "p", stream=Tty(), env={"TERM": "dumb"}), plain)
 
-    def test_flag_overrides_and_port_is_configurable(self):
-        env = {"BITACORA_LINKS": "1", "TERM": "dumb", "BITACORA_PORT": "9000"}
-        self.assertIn("127.0.0.1:9000/go/D-045", links.linkify("D-045", None, stream=io.StringIO(), env=env))
+    def test_flag_overrides_and_root_is_configurable(self):
+        env = {"BITACORA_LINKS": "1", "TERM": "dumb", "BITACORA_ROOT": "/tmp/bitacora-link-tests"}
+        self.assertIn("file:///tmp/bitacora-link-tests/INDEX.md", links.linkify("D-045", None, stream=io.StringIO(), env=env))
         self.assertEqual(links.linkify("D-045", None, stream=Tty(), env={"BITACORA_LINKS": "0", "TERM": "xterm"}), "D-045")
 
     def test_does_not_touch_longer_tokens_or_paths(self):

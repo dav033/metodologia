@@ -41,10 +41,6 @@ def last_next_steps(pdir: Path) -> str:
 
 
 def build_context(project: str | None, session_id: str, cwd: Path, source: str) -> str:
-    from bt_orchestration_context import supervised_hook
-    bounded = supervised_hook(ROOT)
-    if bounded is not None:
-        return bounded
     from bt_continuation import continuation_context
     continuation = continuation_context(ROOT, project)
     from bt_requirements_gate import entry_context
@@ -84,11 +80,8 @@ def build_context(project: str | None, session_id: str, cwd: Path, source: str) 
         out += ["", continuation]
     if in_hq(cwd):
         repo = ws.describe(ROOT, project)
-        out.append(f"HQ MODE (planning room): do requirements → spec → plan here; read the code at "
-                   f"{repo} (register more with `workspace add <role> <path>`); do NOT edit the repo from "
-                   f"here. Once the user approves the plan, launch the executor: "
-                   f"\"{PYTHON}\" \"{SCRIPT.as_posix()}\" --project {project} launch REQ-NNN [--agent codex] "
-                   f"(see references/execution.md §1c).")
+        out.append(f"Planning workspace: read the code at {repo}; after plan approval, execute directly "
+                   "in the current session and record results in the project log.")
     tools, shared = tool_names(pdir / "TOOLS.md"), tool_names(ROOT / "TOOLS.md")
     out.append(f"Tools & infra (TOOLS.md): {', '.join(tools) or 'none registered'}"
                f"{' · shared: ' + ', '.join(shared) if shared else ''} — read references/tools.md before using them.")
@@ -96,9 +89,7 @@ def build_context(project: str | None, session_id: str, cwd: Path, source: str) 
         out.append("NEW PROJECT: before scanning, interview the owner about the application's purpose, users, "
                    "main flows, constraints, and success criteria. Then run the deep workspace onboarding/audit "
                    "across all registered repos as one product; record the confirmed purpose and its last-confirmed "
-                   "date in SUMMARY.md, then bootstrap ARCHITECTURE.md (see references/architecture-audit.md). "
-                   "If it has a UI, the first round also asks to build it from the component pool @bitacora/ui "
-                   "(recommended: yes → `components adopt <project> --role <ui repo role>`, D-290).")
+                   "date in SUMMARY.md, then bootstrap ARCHITECTURE.md (see references/architecture-audit.md).")
     if source == "compact":
         out.append("Context was just compacted: re-read today's log before continuing, and log anything "
                    "important from before the compaction that isn't there yet.")
@@ -122,7 +113,7 @@ def build_context(project: str | None, session_id: str, cwd: Path, source: str) 
     learned = bt_learn.context_brief(project)
     if learned:
         out += ["", learned]
-    out.append(f"Agents, routing, delegation and learning commands in one screen: \"{PYTHON}\" \"{SCRIPT.as_posix()}\" "
+    out.append(f"Project context and learning commands: \"{PYTHON}\" \"{SCRIPT.as_posix()}\" "
                f"--project {project} context")
     blocked = _section((pdir / "PENDING.md").read_text(encoding="utf-8"), "Blocked", 6)
     if blocked and "_None_" not in blocked:
@@ -149,6 +140,6 @@ def hq_overview(session_id: str) -> str:
         lines.append(f"- **{d.name}** · {repo} · open: {', '.join(open_reqs) or 'none'}")
     lines += ["When the user names the project (or a new one), bind this session to it:",
               f"  \"{PYTHON}\" \"{SCRIPT.as_posix()}\" bind {session_id} <project>",
-              "Then: requirements → spec → plan → user approval → `launch` (references/execution.md §1c).",
+              "Then: requirements → spec → plan → user approval → direct execution in the current session.",
               f"session_id: {session_id}"]
     return "\n".join(lines)

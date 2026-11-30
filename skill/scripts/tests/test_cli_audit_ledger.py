@@ -56,7 +56,7 @@ class LedgerCLI(unittest.TestCase):
 
     def test_tree_digest_reads_the_plan_and_excludes_explicit_evidence_without_creating_state(self):
         import bt_audit_gate
-        from scheduler_executor_support import make_repo
+        from direct_test_support import make_repo
 
         repo = make_repo(self.root / "app")
         plan = {"tasks": [{"id": "T1", "repository": "app", "kind": "implement", "expected_paths": ["result.json"]}]}

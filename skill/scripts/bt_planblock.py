@@ -17,7 +17,6 @@ from pathlib import Path
 from typing import Any
 
 import bt_planstatus as planstatus
-import bt_page_design
 STATUS_BEGIN = "<!-- bitacora:status:begin -->"   # the marker shape is `<owner>:status:begin|end` (bt_planner ignores it)
 STATUS_END = "<!-- bitacora:status:end -->"
 
@@ -92,7 +91,7 @@ def render_block(status: dict[str, Any], generated_at: str | None = None) -> str
                     _STATE.get(task["state"], task["state"]), _cell(attempt.get("model_requested")),
                     _cell(attempt.get("account") or attempt.get("account_ref")), str(task.get("attempts") or 0))) + " |")
     for subplan in status.get("design_subplans", []):
-        approval = bt_page_design.approval_label((subplan.get("approval") or {}).get("status", "pending"))
+        approval = str((subplan.get("approval") or {}).get("status", "pending"))
         lines.append(f"- Contrato de diseño { _cell(subplan.get('subplan_id')) }: "
                      f"`{_cell(subplan.get('contract'))}` · aprobación {approval}")
     lines.append(STATUS_END)
@@ -181,7 +180,7 @@ def status_table(status: dict[str, Any]) -> str:
                            f" · {_cell(attempt.get('model_requested'))} · {_cell(attempt.get('account') or attempt.get('account_ref'))}"
                            f" · intentos {task.get('attempts') or 0} · {_cell(task.get('title'))}")
     for subplan in status.get("design_subplans", []):
-        approval = bt_page_design.approval_label((subplan.get("approval") or {}).get("status", "pending"))
+        approval = str((subplan.get("approval") or {}).get("status", "pending"))
         out.append(f"  contrato {subplan.get('subplan_id')} · {subplan.get('contract')} · aprobación {approval}")
     return "\n".join(out)
 

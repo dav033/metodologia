@@ -9,8 +9,6 @@ from __future__ import annotations
 from bt_core import *  # noqa: F403
 from bt_core import _first_heading, _front
 
-WEB = "http://127.0.0.1:8765"
-
 
 def _requirements(pdir: Path) -> list[dict]:
     out = []
@@ -65,7 +63,6 @@ def project_index(pdir: Path) -> Path:
              "**Central:** [Summary](SUMMARY.md) · [Architecture](ARCHITECTURE.md) · [Decisions](DECISIONS.md) · "
              "[Pending](PENDING.md) · [Tools](TOOLS.md)"
              + (" · [Glossary](GLOSSARY.md)" if (pdir / "GLOSSARY.md").exists() else "") + "  ",
-             f"**Web:** [project]({WEB}/p/{project}) · [graph]({WEB}/p/{project}/graph)  ",
              f"**Last activity:** {_last_day(pdir)}", ""]
     repos = ws.repos(ROOT, project, discover=False)
     if repos:
@@ -90,7 +87,7 @@ def project_index(pdir: Path) -> Path:
     lines += ["", "## Recent decisions", ""] + ([f"- {d}" for d in decs] or ["_None yet._"])
     arts = sorted((pdir / "artifacts").glob("*.html")) if (pdir / "artifacts").exists() else []
     if arts:
-        lines += ["", "## Artifacts", ""] + [f"- [{a.stem}]({WEB}/p/{project}/view/{a.name})" for a in arts]
+        lines += ["", "## Artifacts", ""] + [f"- [{a.stem}](artifacts/{a.name})" for a in arts]
     lines += ["", "## Timeline", ""]
     months = sorted([m for m in pdir.iterdir() if m.is_dir() and re.fullmatch(r"\d{4}-\d{2}", m.name)], reverse=True)
     if not months:
@@ -117,10 +114,10 @@ def global_index() -> Path:
         high = sum(1 for t in top if t.endswith(("high/S", "high/M", "high/L", "high/?")))
         repos = ", ".join(ws.repos(ROOT, pdir.name, discover=False)) or "—"
         rows.append(f"| [{pdir.name}]({pdir.name}/INDEX.md) | {repos} | {len(open_reqs)} | {len(top)} ({high} high) | "
-                    f"{_last_day(pdir)} | [summary]({pdir.name}/SUMMARY.md) · [web]({WEB}/p/{pdir.name}) |")
+                    f"{_last_day(pdir)} | [summary]({pdir.name}/SUMMARY.md) |")
         attention += [f"**{pdir.name}** — {a}" for a in _attention(reqs)]
     lines = ["# Bitácora — index", "",
-             f"_Generated {dt.datetime.now():%Y-%m-%d %H:%M}. Do not edit by hand. Web: {WEB}_", "",
+             f"_Generated {dt.datetime.now():%Y-%m-%d %H:%M}. Do not edit by hand._", "",
              "| Project | Repos | Open REQs | Open pending | Last activity | Links |", "|---|---|---|---|---|---|",
              *rows, ""]
     if attention:

@@ -5,8 +5,8 @@ import unittest
 from pathlib import Path
 
 import bt_audit_gate as gate
-from scheduler_executor_support import git, make_repo
-from test_remediation import plan, task
+from direct_test_support import git, make_repo
+from direct_test_support import plan, task
 
 
 class Evidence(unittest.TestCase):

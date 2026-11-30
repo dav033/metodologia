@@ -4,11 +4,9 @@ from __future__ import annotations
 from collections.abc import Mapping
 
 import bt_agents
-from bt_scheduler_decision.contracts import (
-    COMPLEXITY_VALUES,
-    LEVEL_VALUES,
-    SCOPE_VALUES,
-)
+from bt_planner.contract import COMPLEXITY as COMPLEXITY_VALUES
+from bt_planner.contract import LEVELS as LEVEL_VALUES
+from bt_planner.contract import SCOPE as SCOPE_VALUES
 
 SCHEMA_VERSION = "1.0.0"
 CONTEXT_FIELDS = ("complexity", "scope", "risk", "coupling")

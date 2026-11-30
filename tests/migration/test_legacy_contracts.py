@@ -26,9 +26,8 @@ SESSION = "abc12345-0000-0000-0000-000000000000"
 # The command matrix of the legacy CLI. Adding a command is fine (update this set on purpose);
 # removing or renaming one is a compatibility break.
 LEGACY_COMMANDS = {
-    "where", "init", "id", "req", "index", "rollups", "bind", "launch", "run", "task", "run-control", "watch",
-    "monitor", "round", "plan", "workspace", "profiles", "work", "delegate", "metrics", "agents", "usage",
-    "config", "learn", "handoff", "context", "audit", "serve", "graph", "web", "secrets", "pending", "trace",
+    "where", "init", "id", "req", "index", "rollups", "bind", "round", "plan", "workspace", "profiles",
+    "work", "metrics", "usage", "config", "learn", "context", "audit", "secrets", "pending", "trace",
     "commit", "hook", "relay",
 }
 
@@ -191,73 +190,8 @@ class HookTests(LegacyContractCase):
         self.assertIn(SESSION, json.dumps(sessions))
 
 
-class HistoricalRunStateTests(LegacyContractCase):
-    """RUN.json written by an older supervisor must still load, with unknown fields kept through a save."""
-
-    def test_old_run_without_newer_fields_loads_and_unknown_fields_round_trip(self) -> None:
-        scripts = str(SCRIPT.parent)
-        rdir = self.tmp / "bitacora" / "demo" / "requirements" / "REQ-001-old"
-        rdir.mkdir(parents=True)
-        historical = {"req": "REQ-001", "status": "running", "tasks": [
-            {"id": "T1", "title": "old task", "status": "done", "attempts": []},
-            {"id": "T2", "title": "next", "status": "pending", "after": ["T1"]}],
-            "future_field": {"nested": [1, None, False]}, "log": []}
-        (rdir / "RUN.json").write_text(json.dumps(historical), encoding="utf-8")
-        code = (f"import sys,json; sys.path.insert(0,{scripts!r}); import bt_runstate as s; from pathlib import Path\n"
-                f"r=Path({str(rdir)!r}); st=s.load(r); s.save(r, st); print(json.dumps(s.load(r), sort_keys=True))")
-        done = subprocess.run([sys.executable, "-I", "-c", code], capture_output=True, text=True, env=self.env)
-        self.assertEqual(done.returncode, 0, done.stderr)
-        loaded = json.loads(done.stdout)
-        self.assertEqual(loaded["future_field"], {"nested": [1, None, False]})
-        self.assertEqual([t["id"] for t in loaded["tasks"]], ["T1", "T2"])
-        self.assertEqual(loaded["tasks"][1]["after"], ["T1"])
-
-    def test_unreadable_run_json_is_reported_not_replaced(self) -> None:
-        scripts = str(SCRIPT.parent)
-        rdir = self.tmp / "req"
-        rdir.mkdir()
-        (rdir / "RUN.json").write_text("{truncated", encoding="utf-8")
-        code = (f"import sys,time; sys.path.insert(0,{scripts!r}); import bt_runstate as s; from pathlib import Path\n"
-                "s.time.sleep=lambda *_: None\n"
-                f"\ntry:\n    s.load(Path({str(rdir)!r}))\nexcept s.RunStateError: print('RunStateError')")
-        done = subprocess.run([sys.executable, "-I", "-c", code], capture_output=True, text=True, env=self.env)
-        self.assertEqual(done.stdout.strip(), "RunStateError", done.stderr)
-        self.assertEqual((rdir / "RUN.json").read_text(encoding="utf-8"), "{truncated")
 
 
-class WebTests(LegacyContractCase):
-    def start_server(self) -> int:
-        with socket.socket() as probe:
-            probe.bind(("127.0.0.1", 0))
-            port = probe.getsockname()[1]
-        self.env["BITACORA_PORT"] = str(port)
-        self.init()
-        process = subprocess.Popen([sys.executable, str(SCRIPT), "serve"], env=self.env, cwd=self.work,
-                                   stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-        self.addCleanup(process.wait)
-        self.addCleanup(process.terminate)
-        deadline = time.monotonic() + 20
-        while time.monotonic() < deadline:
-            with socket.socket() as client:
-                client.settimeout(0.2)
-                if client.connect_ex(("127.0.0.1", port)) == 0:
-                    return port
-            time.sleep(0.1)
-        self.fail("server did not start")
-
-    def test_dashboard_serves_html_on_loopback_and_posts_need_the_token(self) -> None:
-        port = self.start_server()
-        with urllib.request.urlopen(f"http://127.0.0.1:{port}/", timeout=10) as response:
-            self.assertEqual(response.status, 200)
-            self.assertIn("text/html", response.headers["Content-Type"])
-        request = urllib.request.Request(f"http://127.0.0.1:{port}/plan/approve", data=b"x=1", method="POST")
-        with self.assertRaises(urllib.error.HTTPError) as caught:
-            urllib.request.urlopen(request, timeout=10)
-        caught.exception.close()
-        self.assertIn(caught.exception.code, (400, 403, 404))
-        self.assertTrue((self.root / ".state" / "server-token").exists())
-        server = json.loads((self.root / ".state" / "server.json").read_text(encoding="utf-8"))
-        self.assertEqual(server["port"], port)
 
 
 

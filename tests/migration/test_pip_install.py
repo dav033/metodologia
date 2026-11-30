@@ -30,7 +30,7 @@ class SdistTests(unittest.TestCase):
         with tarfile.open(built.sdist) as archive:
             names = archive.getnames()
             for required in ("pyproject.toml", "skill/SKILL.md", "skill/templates/SPEC.md",
-                             "skill/assets/style.css", "skill/scripts/bitacora.py"):
+                             "skill/scripts/bitacora.py"):
                 self.assertTrue(any(n.endswith(required) for n in names), required)
             with tempfile.TemporaryDirectory(prefix="sdist-rebuild-") as temp:
                 archive.extractall(temp, filter="data")
@@ -79,7 +79,7 @@ class InstallerTests(unittest.TestCase):
                                           text=True, cwd=cwd, env=env, timeout=120)
                     self.assertEqual(done.returncode, 0, done.stderr)
                     self.assertTrue(json.loads(done.stdout)["created"] in (True, False))
-                for command in ("file-guard", "relay-run", "bitacora-inventory", "install-agents", "globalusage"):
+                for command in ("file-guard", "relay-run", "bitacora-inventory", "globalusage"):
                     self.assertTrue((venv / "bin" / command).exists(), command)
                 usage = subprocess.run([str(venv / "bin" / "relay-run")], capture_output=True, text=True,
                                        cwd=cwd, env=env)

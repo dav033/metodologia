@@ -1,3 +1,5 @@
+> Owner override (2026-11-23, D-299/D-300): the current session executes the approved plan and may use short-lived subagents (references/subagents.md). The Scheduler, role profiles, methodology UI and remote API are retired. Keep file-based requirements, plans, approvals, engineering checks, memory and bitácora. Any legacy instruction below requiring those retired facilities is superseded.
+
 # Deep workspace onboarding and architecture audit
 
 Use this workflow for every **NEW PROJECT** and whenever the owner explicitly asks to audit or re-audit an existing

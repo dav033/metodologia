@@ -147,30 +147,6 @@ class EntrypointParityTests(unittest.TestCase):
 
     def test_inventory_usage_errors_match(self) -> None:
         self.assert_parity("migration_inventory.py", "bitacora-inventory", ("capture",))
-    def test_install_agents_writes_identical_definitions_through_both_entries(self) -> None:
-        written = []
-        for label, runner, name in (("legacy", self.run_legacy, "install_agents.py"),
-                                    ("installed", self.run_installed, "install-agents")):
-            tree = self.tree(label)
-            done = runner(name, tree, (), None)
-            files = {str(path.relative_to(tree["home"])): path.read_text(encoding="utf-8")
-                     for path in sorted(tree["home"].rglob("*")) if path.is_file()}
-            skill_root = REPO / "skill" if label == "legacy" else self.built.site / "bitacora_resources"
-            self.assertIn(f"Metodología skill root: `{skill_root}`", files[".claude/agents/planner.md"])
-            files = {path: content.replace(str(skill_root), "<METODOLOGIA_SKILL_ROOT>")
-                     for path, content in files.items()}
-            written.append((done.returncode, files))
-        self.assertEqual(written[0][0], 0)
-        self.assertEqual(written[0], written[1])
-        self.assertTrue(any(name.startswith(".claude/agents/") for name in written[0][1]))
-        self.assertTrue(any(name.startswith(".codex/agents/") for name in written[0][1]))
-        antigravity_path = ".gemini/config/agents/planner/agent.md"
-        self.assertIn(antigravity_path, written[0][1])
-        antigravity_agent = written[0][1][antigravity_path]
-        antigravity_tool_lines = antigravity_agent.split("mainAgent:", 1)[0]
-        antigravity_tools = re.findall(r'^  - "([^\"]+)"$', antigravity_tool_lines, re.MULTILINE)
-        self.assertEqual(antigravity_tools, ["view_file", "grep_search", "find_by_name", "run_command",
-                                             "write_to_file", "replace_file_content"])
 
     def test_codex_and_antigravity_hook_payloads_match(self) -> None:
         setup = (("--project", "demo", "init"), ("bind", SESSION, "demo"))

@@ -87,11 +87,7 @@ def hook_start(harness: str = "claude") -> None:
         ctx += ("\nWARNING: a possible SECRET was found in the bitácora and was NOT committed. Remove it (keep only a "
                 "reference: key path, env var name, ssh alias), then run `bitacora.py commit \"fix: remove secret\"`. "
                 f"Redacted report:\n{alert(ROOT)[:1500]}")
-    if in_hq(cwd):
-        from bt_server import ensure_server
-        ctx += f"\nWeb UI (dashboard, rounds, plan approval): {ensure_server()}"
-    from bt_orchestration_context import supervised_hook
-    if harness == "codex" and supervised_hook(ROOT) is None:  # Legacy clients need full skill injection.
+    if harness == "codex":
         ctx = skill_body() + "\n\n" + ctx
     print(json.dumps({"hookSpecificOutput": {"hookEventName": "SessionStart", "additionalContext": ctx}}))
 
@@ -163,19 +159,6 @@ def hook_stop(harness: str = "claude") -> None:
         return
     from bt_continuation import save_checkpoint
     save_checkpoint(ROOT, project, sid)
-    try:  # planning-time Designer and translation follow the conversation even with no web page open
-        import bt_design_drafts
-        bt_design_drafts.follow_project(ROOT, project)
-    except Exception:  # noqa: BLE001, S110 - the hook must never trap a session on its own error
-        pass
-    try:
-        import bt_plan_gate
-        held = bt_plan_gate.hold_reason(ROOT, project, sid)
-    except Exception:                       # the gate must never trap a session on its own error
-        held = None
-    if held:
-        print(json.dumps({"decision": "block", "reason": held}))
-        return
     if data.get("stop_hook_active"):
         return
     day = day_paths(ROOT / project, today())["day"]
@@ -195,22 +178,12 @@ def hook_stop(harness: str = "claude") -> None:
 def hook_end() -> None:
     data = _read_stdin_json()
     sid = data.get("session_id", "")
-    try:
-        import bt_presence
-        bt_presence.record(ROOT, {**data, "hook_event_name": "SessionEnd"}, None)
-    except Exception:
-        pass
     cwd = Path(data.get("cwd") or os.getcwd())
     project = resolve_project(cwd, sid)
     if not project:
         return
     from bt_continuation import save_checkpoint
     save_checkpoint(ROOT, project, sid)
-    try:  # planning-time Designer and translation follow the conversation even with no web page open
-        import bt_design_drafts
-        bt_design_drafts.follow_project(ROOT, project)
-    except Exception:  # noqa: BLE001, S110 - the hook must never trap a session on its own error
-        pass
     pdir = ROOT / project
     day = day_paths(pdir, today())["day"]
     if day.exists() and sid and not _restricted_execution():

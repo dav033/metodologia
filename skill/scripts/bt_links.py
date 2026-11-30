@@ -29,8 +29,19 @@ def enabled(stream=None, env=None) -> bool:
 
 def url(ident: str, project: str | None = None, env=None) -> str:
     env = os.environ if env is None else env
-    base = f"http://127.0.0.1:{env.get('BITACORA_PORT', '8765')}/go/"
-    return base + (f"{project}/" if project else "") + ident
+    from pathlib import Path
+    root = Path(env.get("BITACORA_ROOT", str(Path.home() / "bitacora")))
+    if not project:
+        return (root / "INDEX.md").resolve().as_uri()
+    folder = root / project
+    if ident.startswith("REQ-"):
+        matches = sorted((folder / "requirements").glob(f"{ident}-*/SPEC.md"))
+        if matches:
+            return matches[0].resolve().as_uri()
+        return (folder / "INDEX.md").resolve().as_uri()
+    filename = "DECISIONS.md" if ident.startswith("D-") else "PENDING.md" if ident.startswith("P-") else "LEARNINGS.md"
+    return (folder / filename).resolve().as_uri()
+
 
 
 def osc8(text: str, target: str) -> str:

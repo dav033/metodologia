@@ -120,21 +120,9 @@ def plan_review(rdir: Path) -> Path:
 
 def plan_decide(rdir: Path, approve: bool, comments: str, via: str) -> str:
     plan = rdir / "PLAN.md"
-    if approve:  # an invalid or PLAN.md-contradicting PLAN.json (opt-in contract) is never approved
-        import bt_plan_adapter
-        import bt_scheduler_adapter
-        compatibility_report = bt_scheduler_adapter.plan_compatibility_report(rdir)
-        problem = bt_plan_adapter.publishable_problem(rdir, compatibility_report=compatibility_report)
-        if problem:
-            raise SystemExit(problem)
-        import bt_confirmed_content
-        import bt_planning_flow  # collaborative flow: every subplan confirmed by the owner and unchanged since
-        bt_confirmed_content.restore(rdir)      # or back to content already confirmed in that exact form (D-276)
-        missing = bt_planning_flow.approval_problems(rdir)
-        if missing:
-            raise SystemExit("El plan no se puede aprobar todavía: " + "; ".join(missing))
-        import bt_design_drafts  # planning-time designs are approved with the plan: pinned first, all or none
-        bt_design_drafts.pin_for_plan(rdir)
+    if approve:
+        from bt_direct_plan import check_approval
+        check_approval(rdir)
     stamp = f"{dt.datetime.now():%Y-%m-%d %H:%M}"
     with plan.open("a", encoding="utf-8") as fh:
         if comments.strip():
@@ -142,12 +130,9 @@ def plan_decide(rdir: Path, approve: bool, comments: str, via: str) -> str:
         fh.write(f"- {stamp} plan {'APPROVED' if approve else 'CHANGES REQUESTED'} ({via})\n")
     status = "approved" if approve else "changes-requested"
     set_front(plan, "status", status)
-    if approve:  # freeze exactly what was just approved: later launches are compared against this revision
-        import bt_plan_adapter
-        import bt_scheduler_adapter
-        bt_plan_adapter.freeze_approved(
-            rdir, compatibility_report=bt_scheduler_adapter.plan_compatibility_report(rdir)
-        )
+    if approve:
+        from bt_direct_plan import freeze
+        freeze(rdir)
     return status
 
 

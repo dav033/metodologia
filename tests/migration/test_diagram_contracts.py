@@ -178,34 +178,6 @@ class CliAndWebTests(DiagramCase):
         self.assertIn("IR_NOT_JSON", failed.stderr)
         self.assertEqual(json.loads(self.run_cli("diagram", "doctor").stdout)["ready"], True)
 
-    def test_dashboard_serves_diagram_pages_in_a_sandbox(self) -> None:
-        import socket
-        import subprocess
-        import time
-        import urllib.request
-        self.run_cli("init")
-        self.run_cli("diagram", "publish", "flow", "workflow", str(FIXTURES / FIVE["workflow"]))
-        with socket.socket() as probe:
-            probe.bind(("127.0.0.1", 0))
-            port = probe.getsockname()[1]
-        env = {"PATH": os.environ["PATH"], "HOME": str(self.tmp), "BITACORA_ROOT": str(self.tmp / "bit"),
-               "BITACORA_PORT": str(port), "PYTHONDONTWRITEBYTECODE": "1"}
-        server = subprocess.Popen([sys.executable, str(REPO / "skill" / "scripts" / "bitacora.py"), "serve"],
-                                  env=env, cwd=self.tmp, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-        self.addCleanup(server.wait)
-        self.addCleanup(server.terminate)
-        deadline = time.monotonic() + 20
-        while time.monotonic() < deadline:
-            with socket.socket() as client:
-                client.settimeout(0.2)
-                if client.connect_ex(("127.0.0.1", port)) == 0:
-                    break
-            time.sleep(0.1)
-        url = f"http://127.0.0.1:{port}/p/demo/artifacts/diagram-flow.html"
-        with urllib.request.urlopen(url, timeout=10) as response:
-            policy = response.headers.get("Content-Security-Policy", "")
-        self.assertIn("sandbox", policy)
-        self.assertIn("default-src 'none'", policy)
 
 
 @unittest.skipUnless(HAS_NODE and shutil.which("chromium"), "node or chromium is not installed")

@@ -108,22 +108,6 @@ class LearnTests(unittest.TestCase):
         self.assertIn(item["text"], bt_learn.brief("alpha"))
         self.assertNotIn(item["text"], bt_learn.brief("beta"))
 
-    def test_context_consumers_respect_configured_limit_and_report_corruption(self):
-        import bt_config
-        import bt_context
-        import bt_runprompt
-        first = self.add_learning("REQ-1/T1")
-        bt_learn.confirm("alpha", first["id"])
-        with patch.object(bt_config, "get", return_value=0):
-            self.assertNotIn(first["text"], bt_learn.context_brief("alpha"))
-            self.assertNotIn(first["text"], "\n".join(bt_runprompt._team("alpha")))
-        (self.root / "alpha" / "learnings.json").write_text("broken", encoding="utf-8")
-        self.assertIn("WARNING", bt_learn.context_brief("alpha"))
-        self.assertIn("WARNING", "\n".join(bt_runprompt._team("alpha")))
-        with patch.object(bt_context.bt_agents, "brief", return_value=""), \
-                patch.object(bt_context.bt_events, "read_all", return_value=[]), \
-                patch.object(bt_context.bt_events, "read_defects", return_value=[]):
-            self.assertIn("confirmed learnings could not be loaded", bt_context.text("alpha"))
 
     def test_cli_scope_filters_without_hiding_default_global_list(self):
         import bt_cli_learn

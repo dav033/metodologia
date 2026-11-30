@@ -5,7 +5,7 @@ import sys
 import threading
 import unittest
 from pathlib import Path
-from run_case_support import TMP, SCRIPTS
+from direct_test_support import TMP, SCRIPTS
 import bt_lock
 
 class CentralLock(unittest.TestCase):

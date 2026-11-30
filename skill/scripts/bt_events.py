@@ -21,6 +21,7 @@ from pathlib import Path
 import bt_profiles
 import bt_usage
 from bt_core import ROOT, STATE
+from bt_evidence_text import safe_text as _safe_text
 
 SCHEMA = 2
 GROUP_KEYS = ("agent", "profile", "model", "effort", "kind", "tier", "project", "complexity", "outcome")
@@ -64,7 +65,6 @@ def detail_for(tasks: list[dict], result: str, results: dict | None = None) -> d
         why = "; ".join(f"{t['id']}: {' '.join(str(t.get('evidence') or 'verify passed').split())[:160]}"
                         for t in tasks[:3])
     try:  # error output and evidence are free text from agents and commands: never persist a secret in telemetry
-        from bt_runtask import _safe_text
         why = _safe_text(why)
     except Exception:
         why = "[withheld: the secret filter could not run]"
@@ -208,8 +208,7 @@ def error_excerpt(raw: str) -> str | None:
         if line and not line.startswith("{") and (_ERROR_LINE_RE.search(line) or is_decisive(line)):
             line = " ".join(line.split())[:240]
             try:
-                from bt_runtask import _safe_text
-                return _safe_text(line)
+                        return _safe_text(line)
             except Exception:  # noqa: BLE001 - a telemetry row is never lost to the filter failing
                 return "[withheld: the secret filter could not run]"
     return None

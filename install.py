@@ -10,11 +10,8 @@ What it does, with this machine's paths:
   2. Claude Code hooks in <claude dir>/settings.json and Codex hooks in <codex dir>/hooks.json (other hooks are kept)
   3. Always-on loading: @import of SKILL.md in <claude dir>/CLAUDE.md, pointer in <codex dir>/AGENTS.md
   <claude dir>/<codex dir> are ~/.claude and ~/.codex plus every existing CLAUDE_CONFIG_DIR / CODEX_HOME of the
-  account profiles (bitacora.py profiles list), so each account gets the same skill, hooks and subagents.
-  4. Subagent roles for Claude Code, Codex and Antigravity (skill/scripts/install_agents.py)
+  account profiles (bitacora.py profiles list), so each account gets the same skill, hooks.
   5. Rebuilds the local workspace index (where each project's repos are cloned on this machine)
-  8. Linux with systemd: writes the user unit of the component pool watcher (bitacora-ui-watch.service, D-293);
-     installed, not enabled: `systemctl --user enable --now bitacora-ui-watch`
 """
 from __future__ import annotations
 
@@ -347,13 +344,6 @@ def main(argv: list[str] | None = None) -> None:
             ensure_block(config / "CLAUDE.md", CLAUDE_BLOCK.format(skill=skill), skill)
         for config in codex_dirs:
             ensure_block(config / "AGENTS.md", CODEX_BLOCK, "skill `metodologia`")
-    print("4. subagents")
-    agents = [sys.executable, str(REPO / "skill" / "scripts" / "install_agents.py")]
-    for config in claude_dirs:
-        agents += ["--claude-dir", str(config / "agents")]
-    for config in codex_dirs:
-        agents += ["--codex-dir", str(config / "agents")]
-    subprocess.run(agents, check=False)
     print("5. workspaces on this machine")
     import bt_workspace as ws
     ws.reindex(root)
@@ -392,8 +382,6 @@ def main(argv: list[str] | None = None) -> None:
             else "codegraph: npm install failed (optional, skipped)")
     else:
         say("codegraph: npm not found (optional, skipped)")
-    print("8. user units")
-    say(install_unit(REPO / "skill" / "scripts" / "deploy" / "bitacora-ui-watch.service", root))
     if (REPO / ".git").exists():
         subprocess.run(["git", "-C", str(REPO), "config", "pull.rebase", "true"], check=False)
     print("Done. Missing repos are cloned on demand (launch) or with: bitacora.py --project <p> workspace clone")

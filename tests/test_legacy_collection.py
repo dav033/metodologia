@@ -13,6 +13,9 @@ LEGACY = Path(__file__).resolve().parents[1] / "skill" / "scripts" / "tests"
 def load_tests(loader, standard_tests, pattern):
     suite = type(standard_tests)()
     legacy = loader.discover(str(LEGACY), pattern="test*.py", top_level_dir=str(LEGACY))
+    planner_dir = LEGACY.parent / "bt_planner" / "tests"
+    planner = type(loader)().discover(str(planner_dir), pattern="test*.py", top_level_dir=str(planner_dir))
+    legacy.addTests(planner)
     if legacy.countTestCases() < MINIMUM_LEGACY_TESTS:  # a silent empty discovery must fail, not pass
         raise AssertionError(f"legacy discovery found {legacy.countTestCases()} tests, expected >= "
                              f"{MINIMUM_LEGACY_TESTS}")

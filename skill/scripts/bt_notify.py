@@ -3,9 +3,6 @@
 notify() never raises: a failed toast must never stop a marathon. If <root>/.state/notify.json contains
 {"ntfy_topic": "..."} the same message is also POSTed to https://ntfy.sh/<topic>.
 
-install_autostart() writes a Windows Startup .cmd, Linux XDG .desktop or macOS LaunchAgent
-that resumes the supervisor
-(`bitacora.py --project P run REQ --resume`) in a terminal window after a reboot; remove_autostart() deletes it.
 """
 from __future__ import annotations
 
@@ -13,7 +10,6 @@ import base64
 import hashlib
 import json
 import os
-import re
 import shutil
 import subprocess
 import sys
@@ -21,7 +17,6 @@ import urllib.request
 from pathlib import Path
 from xml.sax.saxutils import escape
 
-import bt_autostart
 import bt_nowindow  # noqa: F401  (no console windows for helper processes)
 import bt_platform as host
 
@@ -86,55 +81,6 @@ def notify(title: str, message: str) -> None:
         except Exception as exc:
             if send is _toast or (_state_dir() / "notify.json").exists():
                 print(f"bitácora notification failed ({send.__name__}): {exc}", file=sys.stderr)
-
-
-# ---------------------------------------------------------------- autostart
-
-def _startup_dir() -> Path:
-    appdata = os.environ.get("APPDATA") or str(Path.home() / "AppData" / "Roaming")
-    return Path(appdata) / "Microsoft" / "Windows" / "Start Menu" / "Programs" / "Startup"
-
-
-def _safe(name: str) -> str:
-    return re.sub(r"[^A-Za-z0-9._-]+", "_", name) or "x"
-
-
-def autostart_path(project: str, req: str) -> Path:
-    if host.platform() != "windows":
-        return bt_autostart.entry_path(project, req)
-    return _startup_dir() / f"metodologia-run-{_safe(project)}-{_safe(req)}.cmd"
-
-
-def install_autostart(project: str, req: str, *, scheduler: bool = False) -> Path:
-    from bt_core import ROOT, SCRIPT
-
-    if host.platform() != "windows":
-        return bt_autostart.install(project, req, ROOT, SCRIPT, scheduler=scheduler)
-
-    command = "scheduler-run" if scheduler else "run"
-    run = f'""{sys.executable}" "{SCRIPT}" --project {project} {command} {req} --resume"'  # outer quotes: cmd /k strips one pair
-    title = f"{project} {req} marathon"
-    if shutil.which("wt"):
-        launch = f'wt -w new --title "{title}" cmd /k {run}'
-    else:
-        launch = f'start "{title}" cmd /k {run}'
-    path = autostart_path(project, req)
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(f'@echo off\r\nset "BITACORA_ROOT={ROOT}"\r\n{launch}\r\n', encoding="mbcs", errors="replace")
-    return path
-
-
-def remove_autostart(project: str, req: str) -> None:
-    if host.platform() != "windows":
-        try:
-            return bt_autostart.remove(project, req)
-        except Exception as exc:  # a failed cleanup must not stop a marathon
-            print(f"bitácora autostart removal failed: {exc}", file=sys.stderr)
-            return
-    try:
-        autostart_path(project, req).unlink(missing_ok=True)
-    except OSError:
-        pass
 
 
 # ---------------------------------------------------------------- task alerts (opt-in per project)

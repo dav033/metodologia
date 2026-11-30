@@ -1,3 +1,5 @@
+> Owner override (2026-11-23, D-299/D-300): the current session executes the approved plan and may use short-lived subagents (references/subagents.md). The Scheduler, role profiles, methodology UI and remote API are retired. Keep file-based requirements, plans, approvals, engineering checks, memory and bitácora. Any legacy instruction below requiring those retired facilities is superseded.
+
 # Contextual guidance and self-improvement
 
 Use this reference when the user's goal may benefit from a methodology capability they may not know, when feedback
