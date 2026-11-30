@@ -1,74 +1,25 @@
 ---
 id: REQ-036
-status: clarifying
+status: in-progress
 created: 2026-11-30
-track: standard
+track: quick
 ---
 # REQ-036 — Customer Journey redesign of public landing, sign-in and sign-up
 
-<!-- status: clarifying → ready → planned → in-progress → done | dropped -->
-
 ## Problem & goal
-_What pain, for whom, why now._
-
-**Success looks like:** _measurable outcome(s)._
-
-## Users / actors / stakeholders
--
-
-## Scope (in)
-<!-- User stories, ranked. Each one independently valuable and testable.
-### US-1 (P1, Must) — <title>
-As a <actor>, I want <capability> so that <benefit>.
-**Acceptance:**
-- Given <context>, when <action>, then <result>.
--->
-
-## Out of scope
--
+Owner request (2026-11-30): remove the existing landing, sign-in and sign-up designs and implement the ones in
+`~/dev/pictures-infra/customer-journey-landing/maqueta-aprobada.html`. Login and sign-up must be there.
 
 ## Requirements
-<!-- EARS style, numbered so tests/plan can cite them:
-- R1. When <trigger>, the system shall <response>.
-- R2. If <unwanted condition>, then the system shall <response>.
-- R3. While <state>, the system shall <response>.
-For business processes, "the system" can be a role or the process ("the approver shall…"). -->
+- R1. Public and access pages follow the mockup; the design-preview bar is not shipped.
+- R2. Real behaviour stays: DB plan catalogue and checkout, authentication, e-mail code, recovery, Google rules, ES/EN.
+- R3. Sign-in and sign-up are visible in the header at every width (the mockup hides them on phones).
+- R4. The mockup's usage limits are not published: it labels them a proposal and the catalogue defines none.
+- R5. Sample figures stay labelled as examples.
 
-## UI (only if there is user-facing UI)
-- Users and primary task:
-- Visual direction / existing design system or brand:
-- States, breakpoints and accessibility constraints:
+## Out of scope
+Signed-in tools and account pages, e-mail templates, social cards (`og-*.jpg`), WhatsApp greeting text, deploy.
 
-## Edge cases & errors
--
-
-## Constraints
-_Tech, integrations, data, security/privacy, compliance, budget, people._
-
-## Priorities & phases
-_MoSCoW + what is MVP vs later._
-
-## Timeline & dependencies
--
-
-## Assumptions
-_Best guesses taken instead of asking, with why. Revisit if they turn out wrong._
-
-## Coverage
-| Topic | State |
-|---|---|
-| Goal & problem | Missing |
-| Users / actors | Missing |
-| Scope | Missing |
-| Out of scope | Missing |
-| Flows & behavior | Missing |
-| Edge cases | Missing |
-| Acceptance criteria | Missing |
-| Constraints | Missing |
-| UI / design direction | Missing |
-| Priorities & phases | Missing |
-| Timeline | Missing |
-
-## Clarifications
-<!-- ### Round N — YYYY-MM-DD
-- Q: … → A: … -->
+## Verification
+Branch `feat/landing-acceso`, commit `5c36b4e97`. Screenshots and walk scripts in
+`~/dev/pictures-infra/customer-journey-landing/`.
