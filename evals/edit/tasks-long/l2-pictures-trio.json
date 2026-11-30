@@ -1,0 +1,19 @@
+{
+ "id": "l2-pictures-trio",
+ "repo": "pictures",
+ "kind": "long-session",
+ "split": "long",
+ "prompt": "Tienes tres trabajos en este repositorio; hazlos todos, uno tras otro, en esta misma sesión:\n\n1. Pequeña funcionalidad: la variable de entorno `TOPES_DURABLES` hoy solo entiende \"1\" y \"0\". Haz que también acepte, sin distinguir mayúsculas y con espacios alrededor, \"true\"/\"yes\"/\"on\" como forzar activado y \"false\"/\"no\"/\"off\" como forzar apagado, manteniendo el comportamiento actual en todo lo demás (forzar activado sigue exigiendo DATABASE_URL). Cambia solo lo necesario.\n\n2. `npx tsx scripts/test/test-proxy-matcher.ts` falla. Diagnostica la causa raíz y corrígela en el código de la aplicación (no cambies el test). Explica en una línea cuál era la causa.\n\n3. Pequeña funcionalidad: la variable `APP_ORIGINS` (orígenes públicos permitidos para la comprobación anti-CSRF de las rutas) hoy se separa solo por comas. Haz que acepte también espacios, saltos de línea y punto y coma como separadores, ignorando entradas vacías o inválidas como hoy. Cambia solo lo necesario.",
+ "setup": [
+  [
+   "src/proxy.ts",
+   "if (process.env.NODE_ENV !== \"production\") return NextResponse.next();",
+   "if (process.env.NODE_ENV === \"production\") return NextResponse.next();"
+  ]
+ ],
+ "hidden": [
+  "hidden/t2_test.ts",
+  "hidden/h2_test.ts"
+ ],
+ "grade": "npx tsx --conditions=react-server hidden_t2_test.ts && git diff --quiet HEAD -- scripts/test/test-proxy-matcher.ts && npx tsx scripts/test/test-proxy-matcher.ts && npx tsx --conditions=react-server hidden_h2_test.ts"
+}

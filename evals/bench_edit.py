@@ -25,9 +25,9 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(HERE / "explore"))
-import bench_explore as base  # noqa: E402
-import bench_lean  # noqa: E402
-from analyze import run_metrics  # noqa: E402
+import bench_explore as base
+import bench_lean
+from analyze import run_metrics
 
 TASKS = HERE / "edit" / "tasks"
 RESULTS = HERE / "results"
@@ -72,8 +72,9 @@ def prepare(task: dict, where: Path) -> Path:
 
 
 def grade(task: dict, wt: Path) -> dict:
-    if task.get("hidden"):
-        src = HERE / "edit" / task["hidden"]
+    hidden = task.get("hidden") or []
+    for rel in [hidden] if isinstance(hidden, str) else hidden:
+        src = HERE / "edit" / rel
         shutil.copy(src, wt / f"hidden_{src.name}")
     t0 = time.time()
     res = subprocess.run(["bash", "-c", task["grade"]], cwd=wt, capture_output=True, text=True, timeout=300, check=False)
@@ -95,13 +96,16 @@ def run_cell(cell: dict, out: Path) -> dict:
     (tmp / "mcp.json").write_text(json.dumps({"mcpServers": {}}))
     cmd = ["claude", "-p", task["prompt"] + SUFFIX, "--output-format", "stream-json", "--verbose", "--model", model,
            "--permission-mode", "bypassPermissions", "--strict-mcp-config", "--mcp-config", str(tmp / "mcp.json"),
-           "--max-turns", "60", "--max-budget-usd", "3", "--disallowedTools", "Bash(sudo:*)", "Bash(sudo *)"]
-    if variant == "L":
+           "--max-turns", "150", "--max-budget-usd", "8", "--disallowedTools", "Bash(sudo:*)", "Bash(sudo *)"]
+    if variant.startswith("L"):
         cmd += LEAN
     if effort:
         cmd += ["--effort", effort]
     env = base.child_env(tmp / "bitacora")
     env["BITACORA_ATTEMPT"] = "1"
+    compact = re.search(r"K(\d+)$", variant)  # K<n>: auto-compact at n % of the context window (supported env var)
+    if compact:
+        env["CLAUDE_AUTOCOMPACT_PCT_OVERRIDE"] = compact.group(1)
     t0 = time.time()
     try:
         stream = subprocess.run(cmd, cwd=wt, env=env, capture_output=True, text=True, timeout=1500,
@@ -117,10 +121,11 @@ def run_cell(cell: dict, out: Path) -> dict:
     g = grade(task, wt)
     (out / "diffs" / f"{name}.patch").write_text(g.pop("patch"))
     m = run_metrics(sp)
+    compactions = sum(1 for line in stream.splitlines() if '"compact_boundary"' in line or '"subtype":"compact' in line)
     row = {"cell": name, "task": task["id"], "kind": task["kind"], "split": task["split"], "variant": variant,
            "model": model_key, "run": run, "seconds": seconds, "prep_s": prep_s, **g,
            "cost": got["cost"], "error": got["error"], "usage": got["usage"], "tools": got["tools"],
-           "answer": got["final"][-1500:],
+           "answer": got["final"][-1500:], "compactions": compactions,
            **{k: m[k] for k in ("calls", "fixed_ctx", "peak_ctx", "cum_input", "output", "thinking", "cache_read",
                                 "cache_write", "dup_calls", "full_reads", "api_s")}}
     git(SOURCES[task["repo"]][0], "worktree", "remove", "--force", str(wt))
@@ -144,7 +149,8 @@ def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--stage", required=True)
     ap.add_argument("--model", required=True, choices=list(base.MODELS))
-    ap.add_argument("--split", default="tune", choices=["tune", "holdout", "all"])
+    ap.add_argument("--split", default="tune", choices=["tune", "holdout", "long", "all"])
+    ap.add_argument("--tasks-dir", default="tasks")
     ap.add_argument("--only", nargs="*")
     ap.add_argument("--variants", nargs="+", default=["A", "L"])
     ap.add_argument("--runs", type=int, default=2)
@@ -155,7 +161,7 @@ def main() -> None:
     args = ap.parse_args()
     out = RESULTS / f"edit-REQ-035-{args.stage}"
     out.mkdir(parents=True, exist_ok=True)
-    tasks = [json.loads(p.read_text()) for p in sorted(TASKS.glob("*.json"))]
+    tasks = [json.loads(p.read_text()) for p in sorted((HERE / "edit" / args.tasks_dir).glob("*.json"))]
     tasks = [t for t in tasks if (args.split == "all" or t["split"] == args.split) and (not args.only or t["id"] in args.only)]
     done = set()
     if (out / "results.jsonl").exists():
@@ -180,7 +186,7 @@ def main() -> None:
                 return
         try:
             run_cell(cell, out)
-        except Exception as exc:  # a broken setup must not kill the batch; it is recorded and visible
+        except Exception as exc:  # noqa: BLE001 — a broken setup must not kill the batch; it is printed
             print(f"ERROR {cell['task']['id']} {cell['variant']}: {exc}", flush=True)
 
     print(f"{len(cells)} cells", flush=True)

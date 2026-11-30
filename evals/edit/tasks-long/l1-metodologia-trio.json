@@ -1,0 +1,25 @@
+{
+ "id": "l1-metodologia-trio",
+ "repo": "metodologia",
+ "kind": "long-session",
+ "split": "long",
+ "prompt": "Tienes tres trabajos en este repositorio; hazlos todos, uno tras otro, en esta misma sesión:\n\n1. Bug reportado: cuando dos proyectos de la bitácora registran rutas anidadas (por ejemplo /x/app para el proyecto `a` y /x/app/sub para el proyecto `b`), una sesión abierta en /x/app/sub/src queda asignada al proyecto `a` en vez de `b`. Encuentra la causa y corrígela en el código. No modifiques los tests existentes.\n\n2. Refactor: en skill/scripts/bt_workspace.py, extrae de `add_repo` la decisión de qué entradas existentes se reemplazan a una función pura de módulo `_entries_to_replace(repos: dict, path: Path, remote: str) -> list[str]` que devuelva los roles a eliminar, y haz que `add_repo` la use. El comportamiento debe quedar idéntico y los tests existentes (`python -m unittest tests.test_workspace_registration`) deben seguir pasando.\n\n3. Bug reportado: repos clonados temporalmente bajo ~/.cache (por ejemplo copias de benchmark) se registran como repos del workspace de la bitácora al abrir una sesión allí, ensuciando el índice de proyectos. Otras carpetas temporales sí se ignoran. Encuentra la causa y corrígela. No modifiques los tests existentes.",
+ "setup": [
+  [
+   "skill/scripts/bt_workspace.py",
+   "    best, best_len = None, -1\n    for repo_key, project in _read(index_file).items():\n        if (k == repo_key or k.startswith(repo_key + \"/\")) and len(repo_key) > best_len:\n            best, best_len = project, len(repo_key)\n    return best",
+   "    for repo_key, project in _read(index_file).items():\n        if k == repo_key or k.startswith(repo_key + \"/\"):\n            return project\n    return None"
+  ],
+  [
+   "skill/scripts/bt_hooks.py",
+   "temp_roots = [Path(\"/tmp\"), Path(\"/var/tmp\"), Path.home() / \".local\" / \"tmp\", Path.home() / \".cache\"]",
+   "temp_roots = [Path(\"/tmp\"), Path(\"/var/tmp\"), Path.home() / \".local\" / \"tmp\"]"
+  ]
+ ],
+ "hidden": [
+  "hidden/t1_test.py",
+  "hidden/t3_test.py",
+  "hidden/h1_test.py"
+ ],
+ "grade": "python -m unittest -q hidden_t1_test && python -m unittest -q hidden_t3_test tests.test_workspace_registration && python -m unittest -q hidden_h1_test"
+}
