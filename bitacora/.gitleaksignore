@@ -306,3 +306,14 @@ bitacora/pictures/requirements/REQ-021-pilot-release-bilingual-ui-rectangular-t/
 bitacora/pictures/requirements/REQ-021-pilot-release-bilingual-ui-rectangular-t/RUN.solver/state.json:generic-api-key:844
 bitacora/pictures/requirements/REQ-021-pilot-release-bilingual-ui-rectangular-t/RUN.solver/state.json:generic-api-key:874
 bitacora/pictures/requirements/REQ-021-pilot-release-bilingual-ui-rectangular-t/RUN.solver/state.json:generic-api-key:934
+# 2026-11-30 REQ-037 raw github.jsonl: 40-hex git commit SHAs in a repo probe table (false positive, sourcegraph-access-token rule)
+bitacora/metodologia/requirements/REQ-037-repository-search-engine-research-beyond/research/raw/github.jsonl:sourcegraph-access-token:63
+# 2026-11-30 REQ-037 raw: git object SHA in a 'could not fetch' error (github:41) and two benchmark case ids read as generic-api-key (auditor:42) — false positives
+bitacora/metodologia/requirements/REQ-037-repository-search-engine-research-beyond/research/raw/auditor.jsonl:generic-api-key:42
+bitacora/metodologia/requirements/REQ-037-repository-search-engine-research-beyond/research/raw/github.jsonl:sourcegraph-access-token:41
+# 2026-11-30 REQ-037 research/raw: pinned git commit SHAs (cline, SWE-agent, OpenHands, codex…) matched the 40-hex branch of sourcegraph-access-token; two benchmark case ids matched generic-api-key — false positives
+bitacora/metodologia/requirements/REQ-037-repository-search-engine-research-beyond/research/raw/auditor.jsonl:generic-api-key:42
+bitacora/metodologia/requirements/REQ-037-repository-search-engine-research-beyond/research/raw/github.jsonl:sourcegraph-access-token:139
+bitacora/metodologia/requirements/REQ-037-repository-search-engine-research-beyond/research/raw/github.jsonl:sourcegraph-access-token:41
+bitacora/metodologia/requirements/REQ-037-repository-search-engine-research-beyond/research/raw/github.jsonl:sourcegraph-access-token:63
+bitacora/metodologia/requirements/REQ-037-repository-search-engine-research-beyond/research/raw/harness.jsonl:sourcegraph-access-token:119
