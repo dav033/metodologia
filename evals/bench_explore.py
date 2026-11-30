@@ -112,7 +112,7 @@ def judge(case: dict, answer: str) -> dict:
     res = subprocess.run(["claude", "-p", prompt, "--model", "haiku", "--output-format", "json", "--strict-mcp-config",
                           "--max-turns", "1", "--disallowedTools", "Bash", "Read", "Grep", "Glob"],
                          env=child_env(Path(tempfile.mkdtemp(prefix="judge-bt-"))), capture_output=True, text=True,
-                         timeout=300, cwd=tempfile.gettempdir())
+                         timeout=300, cwd=tempfile.gettempdir(), check=False)
     try:
         outer = json.loads(res.stdout)
         text = outer.get("result", "")
@@ -139,7 +139,7 @@ def run_cell(cell: dict, out_dir: Path) -> dict:
     t0 = time.time()
     try:
         res = subprocess.run(cmd, cwd=repo, env=child_env(tmp / "bitacora"), capture_output=True, text=True,
-                             timeout=900, stdin=subprocess.DEVNULL)
+                             timeout=900, stdin=subprocess.DEVNULL, check=False)
         stream = res.stdout
     except subprocess.TimeoutExpired as exc:
         stream = exc.stdout.decode() if isinstance(exc.stdout, bytes) else (exc.stdout or "")
@@ -175,8 +175,9 @@ def context_tokens(row: dict) -> int:
 def report(out_dir: Path) -> str:
     rows = [r for r in load(out_dir) if r["status"] == "ok"]
     score = {"correct": 1.0, "partial": 0.5}
-    lines = ["| model | variant | n | accuracy | median context tok | Δ vs A | median tool-result chars | "
-             "median tool calls | median s | cost USD |", "|---|---|---|---|---|---|---|---|---|---|"]
+    header = ("| model | variant | n | accuracy | median context tok | Δ vs A | median tool-result chars | "
+              "median tool calls | median s | cost USD |")
+    lines = [header, "|---|---|---|---|---|---|---|---|---|---|"]
     for model in MODELS:
         base = None
         for variant in VARIANTS:
