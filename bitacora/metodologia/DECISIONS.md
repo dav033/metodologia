@@ -4055,3 +4055,10 @@ Solucionador 20261030-100736-d494 integrated merge fff622890f28b8093a9a0afda9c40
 - Evidence: [REQ-033 REPORT](requirements/REQ-033-structural-code-exploration-benchmark-se/REPORT.md) — 72 sessions; no variant met the ≥25 % context-reduction rule at equal accuracy; Serena and CodeGraph cost +4 % to +34 % context; built-in rg exploration was 100 % correct with Sonnet; ast-grep was never used.
 - Decision: do not add Serena or CodeGraph MCP to the machine/account defaults; keep CodeGraph documented as optional; do not build `context_pack`, a custom index or phases 3–6 of the proposal on the single-agent case.
 - Open: the parallel-agents case (shared exploration across N agents) remains unmeasured; if pursued, measure a shared pre-computed artifact (e.g. a per-commit repo map fed once) against N independent explorations before building anything.
+
+## D-304 — Lean tool set for read-only exploration; no output compaction (REQ-034)
+
+- Date: 2026-11-30. Owner redirected REQ-033: the goal is fewer tokens and less time, not new tools; reduce what reaches the agent deterministically.
+- Evidence: [REQ-034 REPORT](requirements/REQ-034-lean-exploration-reduce-information-reac/REPORT.md) and the causal section of [REQ-033 REPORT](requirements/REQ-033-structural-code-exploration-benchmark-se/REPORT.md): fixed context (~30k tokens re-sent per call) is 64–78 % of input; `--tools Bash Read Grep Glob` cuts it to ~17–19k. Pooled paired results: −26 % (Haiku) / −34 % (Sonnet medium) tokens and −33 % cost per correct answer with no measured accuracy loss; time unchanged for Sonnet.
+- Decision: read-only exploration/research sessions and subagents should run with only Bash/Read/Grep/Glob (integration to be wired when the owner approves); the deterministic context pack (E) stays experimental pending more held-out tasks; Bash output compaction (F) is not adopted for exploration; no structural MCP (D-303).
+- Open: the ≥10 % time criterion is not met for Sonnet; watch answer thoroughness with the lean set (held-out p3).

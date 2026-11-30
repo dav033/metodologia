@@ -1,6 +1,6 @@
 # Index — metodologia
 
-_Generated 2026-11-30 13:04 by `bitacora.py index`. Do not edit by hand._
+_Generated 2026-11-30 13:42 by `bitacora.py index`. Do not edit by hand._
 
 **Central:** [Summary](SUMMARY.md) · [Architecture](ARCHITECTURE.md) · [Decisions](DECISIONS.md) · [Pending](PENDING.md) · [Tools](TOOLS.md)  
 **Last activity:** 2026-11-30
@@ -12,6 +12,7 @@ _Generated 2026-11-30 13:04 by `bitacora.py index`. Do not edit by hand._
 ## Needs attention
 
 - REQ-032: executor finished — review & merge
+- REQ-033: executor finished — review & merge
 
 ## Requirements
 
@@ -49,7 +50,8 @@ _Generated 2026-11-30 13:04 by `bitacora.py index`. Do not edit by hand._
 | [REQ-030](requirements/REQ-030-operation-metamorfosis-durable-self-heal/SPEC.md) | Operation Metamorfosis: durable, self-healing, Linux-native execution engine | `in-progress` | — | report ✓ |
 | [REQ-031](requirements/REQ-031-solucionador-a-full-access-agent-that-fi/SPEC.md) | Solucionador: a full-access agent that fixes blocked runs at their origin | `in-progress` | [in-progress](requirements/REQ-031-solucionador-a-full-access-agent-that-fi/PLAN.md) |  |
 | [REQ-032](requirements/REQ-032-remove-scheduler-multi-agent-orchestrati/SPEC.md) | Remove Scheduler, multi-agent orchestration and all methodology UI | `done` | [done](requirements/REQ-032-remove-scheduler-multi-agent-orchestrati/PLAN.md) | report ✓ |
-| [REQ-033](requirements/REQ-033-structural-code-exploration-benchmark-se/SPEC.md) | Structural code exploration benchmark (Serena, ast-grep, CodeGraph) | `clarifying` | — |  |
+| [REQ-033](requirements/REQ-033-structural-code-exploration-benchmark-se/SPEC.md) | Structural code exploration benchmark (Serena, ast-grep, CodeGraph) | `done` | [done](requirements/REQ-033-structural-code-exploration-benchmark-se/PLAN.md) | report ✓ |
+| [REQ-034](requirements/REQ-034-lean-exploration-reduce-information-reac/SPEC.md) | Lean exploration: reduce information reaching the agent | `clarifying` | — |  |
 
 ## Top pending (urgency, then complexity)
 
@@ -63,11 +65,11 @@ _Generated 2026-11-30 13:04 by `bitacora.py index`. Do not edit by hand._
 
 ## Recent decisions
 
+- D-303 — No structural-exploration MCP by default (REQ-033)
 - D-302 — The methodology is installed machine-wide, not per account
 - D-301 — No design contracts; remove legacy guidance
 - D-300 — Re-allow short-lived subagents (partially supersedes D-299)
 - D-299 — Direct execution; retire Scheduler, multiple agents and all UI
-- D-298 — A gate publishing a moved line is not one more version; the same commit is not announced twice
 
 ## Artifacts
 
