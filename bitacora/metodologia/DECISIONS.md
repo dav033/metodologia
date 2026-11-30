@@ -4048,3 +4048,10 @@ Solucionador 20261030-100736-d494 integrated merge fff622890f28b8093a9a0afda9c40
 - Decision: `install.py` (Linux default) writes /etc: Claude `managed-settings.d/50-metodologia.json` (start/stop/end, file_guard, relay hooks), `/etc/claude-code/CLAUDE.md` → symlink to SKILL.md (managed memory does not expand @imports), `/etc/claude-code/.claude/skills/metodologia`; Codex managed hooks in `/etc/codex/requirements.toml` (SessionStart injects the skill body; Codex has no machine AGENTS.md) and `/etc/codex/skills/metodologia`. Account-level hooks/blocks/links are removed (Codex runs duplicated hooks twice); `~/.claude/skills/metodologia` and `~/.agents/skills/metodologia` stay as documented paths. `--per-account` keeps the old mode.
 - Verified: bare CLAUDE_CONFIG_DIR and bare CODEX_HOME (only credentials) received the `[bitácora]` block for `pictures`, the skill and the `Aye` rule; claude-work and ~/.codex received exactly one block.
 - Rollback: `~/backups/metodologia-machine-2026-11-30/` (prior /etc and account files) or `install.py --per-account` + delete the /etc entries.
+
+## D-303 — No structural-exploration MCP by default (REQ-033)
+
+- Date: 2026-11-30. Owner asked whether deterministic structural exploration (Serena, ast-grep, Aider repo map, SCIP, `context_pack`) is viable; approved a small benchmark first.
+- Evidence: [REQ-033 REPORT](requirements/REQ-033-structural-code-exploration-benchmark-se/REPORT.md) — 72 sessions; no variant met the ≥25 % context-reduction rule at equal accuracy; Serena and CodeGraph cost +4 % to +34 % context; built-in rg exploration was 100 % correct with Sonnet; ast-grep was never used.
+- Decision: do not add Serena or CodeGraph MCP to the machine/account defaults; keep CodeGraph documented as optional; do not build `context_pack`, a custom index or phases 3–6 of the proposal on the single-agent case.
+- Open: the parallel-agents case (shared exploration across N agents) remains unmeasured; if pursued, measure a shared pre-computed artifact (e.g. a per-commit repo map fed once) against N independent explorations before building anything.

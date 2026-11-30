@@ -1,9 +1,9 @@
 # Index — metodologia
 
-_Generated 2026-11-30 09:02 by `bitacora.py index`. Do not edit by hand._
+_Generated 2026-11-30 13:04 by `bitacora.py index`. Do not edit by hand._
 
 **Central:** [Summary](SUMMARY.md) · [Architecture](ARCHITECTURE.md) · [Decisions](DECISIONS.md) · [Pending](PENDING.md) · [Tools](TOOLS.md)  
-**Last activity:** 2026-11-23
+**Last activity:** 2026-11-30
 
 ## Workspace
 
@@ -49,6 +49,7 @@ _Generated 2026-11-30 09:02 by `bitacora.py index`. Do not edit by hand._
 | [REQ-030](requirements/REQ-030-operation-metamorfosis-durable-self-heal/SPEC.md) | Operation Metamorfosis: durable, self-healing, Linux-native execution engine | `in-progress` | — | report ✓ |
 | [REQ-031](requirements/REQ-031-solucionador-a-full-access-agent-that-fi/SPEC.md) | Solucionador: a full-access agent that fixes blocked runs at their origin | `in-progress` | [in-progress](requirements/REQ-031-solucionador-a-full-access-agent-that-fi/PLAN.md) |  |
 | [REQ-032](requirements/REQ-032-remove-scheduler-multi-agent-orchestrati/SPEC.md) | Remove Scheduler, multi-agent orchestration and all methodology UI | `done` | [done](requirements/REQ-032-remove-scheduler-multi-agent-orchestrati/PLAN.md) | report ✓ |
+| [REQ-033](requirements/REQ-033-structural-code-exploration-benchmark-se/SPEC.md) | Structural code exploration benchmark (Serena, ast-grep, CodeGraph) | `clarifying` | — |  |
 
 ## Top pending (urgency, then complexity)
 
@@ -62,11 +63,11 @@ _Generated 2026-11-30 09:02 by `bitacora.py index`. Do not edit by hand._
 
 ## Recent decisions
 
+- D-302 — The methodology is installed machine-wide, not per account
 - D-301 — No design contracts; remove legacy guidance
 - D-300 — Re-allow short-lived subagents (partially supersedes D-299)
 - D-299 — Direct execution; retire Scheduler, multiple agents and all UI
 - D-298 — A gate publishing a moved line is not one more version; the same commit is not announced twice
-- D-297 — Subplan lines keep up with what they build on; a passed gate stops counting when what it judged changed
 
 ## Artifacts
 
@@ -83,6 +84,7 @@ _Generated 2026-11-30 09:02 by `bitacora.py index`. Do not edit by hand._
 ## Timeline
 
 - **2026-11** — [month summary](2026-11/MONTH.md)
+  - [W6](2026-11/W6/WEEK.md): [30](2026-11/W6/2026-11-30.md)
   - [W5](2026-11/W5/WEEK.md): [23](2026-11/W5/2026-11-23.md)
   - [W1](2026-11/W1/WEEK.md): [01](2026-11/W1/2026-11-01.md)
 - **2026-10** — [month summary](2026-10/MONTH.md)
