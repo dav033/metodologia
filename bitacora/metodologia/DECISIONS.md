@@ -4089,3 +4089,13 @@ Solucionador 20261030-100736-d494 integrated merge fff622890f28b8093a9a0afda9c40
 - Decision: keep variant L and native tools; no index, MCP, hook or CLI search engine. P2 (repo validation facts) not adopted
   either: paid check (USD 3.55) saved no cost (+6.3 % billed) and induced extra full-suite runs. Revisit only for much larger repos, Opus-class cost or
   multi-agent re-exploration.
+
+## D-308 — Tool set L is the execution priority for subagents and headless sessions
+
+- Date: 2026-11-30 (owner: "persiste L como prioridad de ejecución en metodología"). Evidence: REQ-034/035/037 reports.
+- Decision: every subagent and headless `claude -p` session defaults to L (`--tools Bash Read Edit Write Grep Glob`;
+  read-only `Bash Read Grep Glob`); Agent tool uses the `lean` / `lean-explore` agent definitions installed in
+  `~/.claude/agents`, `~/.claude-work/agents`, `~/.claude-luis/agents`. Full tool set only when the task needs web, MCP,
+  skills, notebooks or its own subagents (stated in the brief); interactive sessions keep the full set. Supersedes the
+  "not wired yet" note of D-304/D-305. REQ-036 (adversarial validation) remains the open check on L.
+- Wired in `skill/SKILL.md` §Direct execution and `skill/references/subagents.md`.
