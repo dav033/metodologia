@@ -75,7 +75,10 @@ The owner retired the Scheduler and all methodology UI on 2026-11-23 (D-299) and
 the same day (D-300). The current session owns the approved plan and executes it. It may launch
 short-lived subagents (Agent tool, or `claude -p` / `codex exec` on other accounts) for research,
 independent parallel work with disjoint files, or independent audits — respecting any model/account cap
-the owner set and the quota caps. The coordinator reviews their diffs, runs the checks itself and keeps the
+the owner set and the quota caps. **Execution priority: tool set L** (D-308) — every subagent and headless
+`claude -p` runs lean (`lean` / `lean-explore` agents, or `--tools Bash Read Edit Write Grep Glob`; read-only
+without Edit/Write) unless it needs web, MCP, skills or its own subagents; see `references/subagents.md`.
+The coordinator reviews their diffs, runs the checks itself and keeps the
 bitácora; a subagent's report is a claim, not evidence. Still retired: the Scheduler and durable engines,
 role launchers, dashboard servers, remote control panels and resuming historical runs.
 Retain requirements, approved plans, engineering standards, verification, project memory,
