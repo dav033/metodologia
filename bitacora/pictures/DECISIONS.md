@@ -1036,3 +1036,9 @@ H1b (branch `feat/h1b-tira`, from `feat/arco-decorador`). On an organic piece bu
 - **Owner rule:** the true count of a photo includes every piece made of rings (arch plus side/door columns, several columns), not just the main piece.
 - **Applied:** frozen exam `conteo/diario/prueba/v1.json` (backup `.bak-20261130-etiqueta`, synced to advin): e85c4651 53 → 75 rings / 212 → 300 balloons, with a `correccion` record. The other 3 photos where the model sees ≥10 % more rings are single arches (extra = duplicate dots), left as is. Champion anillos-20261130-1759 on the corrected exam: 5.41 → 5.13 %, 123 → 124/150 within 10 %. History before 2026-11-30 used the old label.
 - **Source:** session 03319e49; report `conteo/diario/informes/examen-2026-11-30/`.
+
+## D-146 — The engine is frozen for everyone but the migration
+- **Date:** 2026-11-30 · **Status:** Accepted (owner: «ahora mismo no hay ni va a haber nadie tocándolo, solo tú»).
+- **Decision:** during the engine migration (D-144/D-145) no other agent or person changes `src/lib/globos3d`; only the migration session does.
+- **Consequences:** no concurrent-edit conflicts, so larger mechanical moves can land in one integration per step instead of same-day codemod windows; D-C still applies (small reviewable reversible commits, validated before main). Estimate revised down (AUDITORIA-MOTOR §18.6). If anyone else must touch the engine, they coordinate with the migration session first.
+

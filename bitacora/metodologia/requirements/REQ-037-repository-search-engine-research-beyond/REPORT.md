@@ -2,8 +2,9 @@
 
 **Verdict: keep variant L and the native tools. No search architecture justified building beyond a prototype.**
 P1 (the best candidate) failed its pre-registered offline gate; the measured oracle ceilings on new, harder,
-vocabulary-gap tasks are below or at the SPEC bar even for a *perfect* retriever. P2 (repo validation facts) is the
-only small, cheap improvement left; its paid check is pending (P-214).
+vocabulary-gap tasks are below or at the SPEC bar even for a *perfect* retriever. P2 (repo validation facts) passed
+its paid check only on the floor (setup-failed validation calls 3 → 0, n = 6 runs/arm) while total cost rose
+(+6.3 % billed, +9.1 % tokens) and the block induced extra full-suite runs: **not adopted as tested**.
 
 ## Where everything is
 - Research (sources, evidence classes, registry per track): `research/{academic,github,algorithms,harness,traces}.md`;
@@ -51,8 +52,11 @@ Time: tools are ≈ 1 % of wall time; no retrieval change can deliver −10 %.
 
 ## 6. Recommendation and integration
 1. **Keep L** (D-304/D-305) as the efficiency mechanism; no search engine, index, MCP or hook in Metodología.
-2. **P2 — repo validation facts**: ready (G2 passed: ≤ 97 tokens, 100 % functional match); integrate only if its
-   small paid check shows fewer setup-failed validation calls and no harm (P-214).
+2. **P2 — repo validation facts: not adopted** (research/p2check.md, USD 3.55, 24/24 valid): primary metric PASS
+   at the inconclusive floor (3 → 0 setup failures), but no overall saving (+6.3 % billed) and a harm signal — the
+   "run the whole suite" clause made agents run `unittest discover` in 3/6 affected runs (0/12 in L), t1 wall 68 → 315 s;
+   real size +111–127 tokens (above the 100-token gate). A narrower one-line hint (exact single-test command only,
+   no suite) could be retried later; not worth paid runs now.
 3. Revisit only if: tasks move to much larger/unfamiliar repos, Opus-class cost per call, or multi-agent
    re-exploration of the same subsystem — the three untested settings where a precomputed answer could pay off.
 
@@ -60,4 +64,4 @@ Time: tools are ≈ 1 % of wall time; no retrieval change can deliver −10 %.
 One private repo (Pictures) for new tasks, prompts written by the coordinator (vocabulary overlap may be
 under-estimated), Sonnet only (no Opus/Codex), n per cell small (MDE ≈ 15–19 %), ceilings assume perfect delivery.
 G0 had harness incidents unrelated to L (tmpfs full, quota endpoint http_429) — invalid cells archived and re-run,
-documented in PREREG amendments 2–3. Spend: G0 USD 21.22 + smoke 0.11 + research agents on subscription quota.
+documented in PREREG amendments 2–3. Spend: G0 USD 21.22 + P2 check 3.55 + smoke 0.11 + research agents on subscription quota.
