@@ -1068,3 +1068,23 @@ H1b (branch `feat/h1b-tira`, from `feat/arco-decorador`). On an organic piece bu
 - **Runtime:** bounded `worker_threads` pool (shared `src/lib/trabajadores`), 2 workers, queue 4, 20 s deadline → 503 busy / 504 deadline; bundle `trabajadores-dist/contador-motor.mjs` built by `npm run build` and traced into standalone.
 - **Consequences:** numbers change for Contador users (accepted, D-148); the form's «Centro de mesa» option now answers 422 (visible coverage loss — owner to decide: hide it or add a Taller centrepiece constructor). Python estimator kept until consumers cut over.
 - **Source:** branch `feat/p392-contador-motor-ts`, PR #9; session a44c96c5.
+
+## D-151 — Contador rollout: option B (form/phrase on Perseo, photos/YOLO on the VPS)
+- **Date:** 2026-12-01 · **Status:** Accepted (owner).
+- **Decision:** JSON form/phrase requests to `/api/contador` run on Perseo with the TS engine (PR #9 worker pool); multipart photos keep `enServidor` routing to the VPS (YOLO/CountGD in `pictures-conteo`). Option A (second Next copy on the VPS) rejected; option C (MOTOR service) remains the later target per ADR 0040.
+
+## D-152 — Audit `feat/srv-frontera` and its consumers before merging it or retiring MOTOR
+- **Date:** 2026-12-01 · **Status:** Accepted (owner). Production `pictures-motor` (4c6131c3d) runs this unmerged branch; decide merge vs retire only from the audit.
+
+## D-153 — TypeScript is the single source of truth for prices and merma, after functional parity validation
+- **Date:** 2026-12-01 · **Status:** Accepted (owner). Resolves P-390's owner question. Python `cotizacion_profesional`/`merma.py`/`lista-materiales` become consumers or are retired once a parity harness shows equal results or every difference is explained and accepted.
+
+## D-154 — Build the Contador centrepiece by measures from engine primitives
+- **Date:** 2026-12-01 · **Status:** Accepted (owner). A measure-based centrepiece constructor in the engine (reusing existing primitives), used by the Taller and the Contador; no Contador-only geometry.
+
+## D-155 — Provisional narrow facade now; CI forbids new deep imports
+- **Date:** 2026-12-01 · **Status:** Accepted (owner). Small contract entry points under the engine; the architecture ratchet fails on any new import from outside the engine that bypasses them. Existing deep imports are migrated later, after the type knot is undone.
+
+## D-156 — Target architecture: modular monolith
+- **Date:** 2026-12-01 · **Status:** Accepted (owner).
+- **Decision:** one deployable app, split into functionally independent modules with explicit contracts, one-way dependencies and isolated tests, so an agent can change and test one module without understanding all of Pictures. No unnecessary microservices. Behaviour preserved, every change verified, main always deployable. Plan: `~/dev/pictures-infra/arquitectura/PLAN-MONOLITO-MODULAR.md`.
