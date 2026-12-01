@@ -1,6 +1,6 @@
 # Index — pictures
 
-_Generated 2026-12-01 08:16 by `bitacora.py index`. Do not edit by hand._
+_Generated 2026-12-01 08:20 by `bitacora.py index`. Do not edit by hand._
 
 **Central:** [Summary](SUMMARY.md) · [Architecture](ARCHITECTURE.md) · [Decisions](DECISIONS.md) · [Pending](PENDING.md) · [Tools](TOOLS.md) · [Glossary](GLOSSARY.md)  
 **Last activity:** 2026-12-01
