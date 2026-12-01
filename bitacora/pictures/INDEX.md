@@ -1,6 +1,6 @@
 # Index — pictures
 
-_Generated 2026-12-01 10:17 by `bitacora.py index`. Do not edit by hand._
+_Generated 2026-12-01 10:52 by `bitacora.py index`. Do not edit by hand._
 
 **Central:** [Summary](SUMMARY.md) · [Architecture](ARCHITECTURE.md) · [Decisions](DECISIONS.md) · [Pending](PENDING.md) · [Tools](TOOLS.md) · [Glossary](GLOSSARY.md)  
 **Last activity:** 2026-12-01
@@ -78,11 +78,11 @@ _Generated 2026-12-01 10:17 by `bitacora.py index`. Do not edit by hand._
 
 ## Recent decisions
 
+- D-161 — Migration PRs merge on fast signals; the full suite no longer blocks the merge
 - D-159 — Organic counting: one unit detector, fine labels, expected-value counts
-- D-159 — E2 is the priority: structural modularity measured on the graph, feature freeze
+- D-160 — E2 is the priority: structural modularity measured on the graph, feature freeze
 - D-158 — Organic counting is a completely separate training from the ring count
 - D-157 — Interactive editing lives in the frontend; the engine stays browser-bundleable
-- D-156 — Target architecture: modular monolith
 
 ## Artifacts
 
