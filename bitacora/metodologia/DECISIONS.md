@@ -4078,3 +4078,14 @@ Solucionador 20261030-100736-d494 integrated merge fff622890f28b8093a9a0afda9c40
   Pictures-derived tasks, oracles and hidden tests live in `~/dev/pictures-infra/req037-tasks/` (private), not in `evals/`.
 - Plan: [REQ-037 SPEC](requirements/REQ-037-repository-search-engine-research-beyond/SPEC.md),
   [tournament](requirements/REQ-037-repository-search-engine-research-beyond/research/tournament.md) §4–5.
+- Amendment (owner, 2026-11-30 ~19:00): if claude-work and claude-personal run out of quota, REQ-037 work (including
+  paid runs) continues on claude-luis, still pausing at 86 % of its 5 h window.
+
+## D-307 — No repository search engine in Metodología; keep L (REQ-037)
+
+- Date: 2026-11-30. Evidence: [REQ-037 REPORT](requirements/REQ-037-repository-search-engine-research-beyond/REPORT.md).
+  P1 (vocabulary-bridging pack) failed its pre-registered offline gate (recall 0.71 < 0.80); G0 oracle ceilings on 28
+  new vocabulary-gap Pictures tasks: read-only +15.8 % billed (bar 25 %), edit +16.8 % (marginal, Sonnet high only).
+- Decision: keep variant L and native tools; no index, MCP, hook or CLI search engine. P2 (repo validation facts) is the
+  only candidate left, pending a small paid check (P-214). Revisit only for much larger repos, Opus-class cost or
+  multi-agent re-exploration.

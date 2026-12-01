@@ -1,5 +1,8 @@
 # pictures — Architecture
 
+## 2026-11-30 engine audit (D-144, proposed)
+Map of the 3D engine `src/lib/globos3d` and its consumers: `~/dev/pictures-infra/arquitectura/AUDITORIA-MOTOR.md` (reproducible measurement in `auditoria-motor/`). 828 prod files, 94% transitively pure; structural problems (flat folder, 401 upward edges, 105-file type cycle, content as code, AI agent inside, 1,316 externally imported symbols vs 66 shared). Proposed target: pure layered `@pictures/motor` + `ContextoMotor`; content/agent/commerce/raster outside; schemas shared with Python, implementation over HTTP only for `estimar-conteo`. Pending owner decisions P-391.
+
 ## 2026-11-27 bounded infrastructure snapshot (supersedes stale deployment statements below)
 
 Target update D-136 / ADR 0029: WhatsApp will become a channel module inside FastAPI, invoking shared backend use cases. Diagram groups the API and WhatsApp module inside the FastAPI target boundary and uses planned webhook/internal-use-case relationships. Node bot migration/state verification/cutover/retirement are pending P-382, not completed deployment changes.

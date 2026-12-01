@@ -1,6 +1,6 @@
 # Index — pictures
 
-_Generated 2026-11-30 18:33 by `bitacora.py index`. Do not edit by hand._
+_Generated 2026-11-30 19:45 by `bitacora.py index`. Do not edit by hand._
 
 **Central:** [Summary](SUMMARY.md) · [Architecture](ARCHITECTURE.md) · [Decisions](DECISIONS.md) · [Pending](PENDING.md) · [Tools](TOOLS.md) · [Glossary](GLOSSARY.md)  
 **Last activity:** 2026-11-30
@@ -77,11 +77,11 @@ _Generated 2026-11-30 18:33 by `bitacora.py index`. Do not edit by hand._
 
 ## Recent decisions
 
+- D-144 — Engine audit: extract a pure, layered `@pictures/motor`; content, AI agent, raster and commerce stay outside
 - D-143 — Public and access pages take the Customer Journey design, over real data and behaviour
 - D-142 — Count-correction metrics live in a second tab of the training panel; agreement is correction vs other people's ring measurements
 - D-141 — Backend target: FastAPI + a Node «MOTOR» service on advin; perseo serves only the web
 - D-140 — Production deploys go to perseo only; Netlify leaves the automatic deploy
-- D-139 — Publish the ideal architecture map behind a capability URL
 
 ## Artifacts
 

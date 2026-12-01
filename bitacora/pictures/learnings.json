@@ -54,6 +54,42 @@
       "created": "2026-10-13T18:51:37.389893-05:00",
       "updated": "2026-10-13T18:51:37.389893-05:00",
       "promoted_by": null
+    },
+    {
+      "id": "L-004",
+      "scope": "project",
+      "kind": "pitfall",
+      "text": "Scripts that run git checkout/bisect must use set -euo pipefail, create their throwaway worktree under flock, and assert git rev-parse --show-toplevel equals that worktree before any checkout; parallel git worktree add can fail silently and leave the script in the working tree.",
+      "status": "candidate",
+      "sightings": 1,
+      "evidence": [
+        {
+          "at": "2026-11-30T21:28:59.040436-05:00",
+          "source": "session 2b1396b0",
+          "note": "2026-11-30 phase-0 bisect: parallel worktree adds failed, bisect ran in feat/motor-fase0 (cache keyed by its HEAD 0ff0519aa); saved only because uncommitted changes made checkouts abort; results invalid, rerun hardened."
+        }
+      ],
+      "created": "2026-11-30T21:28:59.040436-05:00",
+      "updated": "2026-11-30T21:28:59.040436-05:00",
+      "promoted_by": null
+    },
+    {
+      "id": "L-005",
+      "scope": "project",
+      "kind": "tooling",
+      "text": "tsx --test fails with a socket error when TMPDIR is long: its IPC pipe path must stay under the 108-char Unix socket limit; keep the system TMPDIR for tsx runs.",
+      "status": "candidate",
+      "sightings": 1,
+      "evidence": [
+        {
+          "at": "2026-11-30T21:29:03.897419-05:00",
+          "source": "session 2b1396b0",
+          "note": "2026-11-30: tsx-1000/<pid>.pipe under the session scratchpad TMPDIR → every test run aborted (exit 125 in bisect)."
+        }
+      ],
+      "created": "2026-11-30T21:29:03.897419-05:00",
+      "updated": "2026-11-30T21:29:03.897419-05:00",
+      "promoted_by": null
     }
   ]
 }

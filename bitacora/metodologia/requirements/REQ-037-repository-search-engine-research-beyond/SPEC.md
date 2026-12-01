@@ -1,6 +1,6 @@
 ---
 id: REQ-037
-status: in-progress
+status: done
 created: 2026-11-30
 track: deep
 ---
