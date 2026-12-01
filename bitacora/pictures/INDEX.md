@@ -1,9 +1,9 @@
 # Index — pictures
 
-_Generated 2026-12-01 00:22 by `bitacora.py index`. Do not edit by hand._
+_Generated 2026-12-01 06:18 by `bitacora.py index`. Do not edit by hand._
 
 **Central:** [Summary](SUMMARY.md) · [Architecture](ARCHITECTURE.md) · [Decisions](DECISIONS.md) · [Pending](PENDING.md) · [Tools](TOOLS.md) · [Glossary](GLOSSARY.md)  
-**Last activity:** 2026-11-30
+**Last activity:** 2026-12-01
 
 ## Workspace
 
@@ -92,6 +92,8 @@ _Generated 2026-12-01 00:22 by `bitacora.py index`. Do not edit by hand._
 
 ## Timeline
 
+- **2026-12** — [month summary](2026-12/MONTH.md)
+  - [W1](2026-12/W1/WEEK.md): [01](2026-12/W1/2026-12-01.md)
 - **2026-11** — [month summary](2026-11/MONTH.md)
   - [W6](2026-11/W6/WEEK.md): [30](2026-11/W6/2026-11-30.md)
   - [W5](2026-11/W5/WEEK.md): [29](2026-11/W5/2026-11-29.md), [28](2026-11/W5/2026-11-28.md), [27](2026-11/W5/2026-11-27.md), [26](2026-11/W5/2026-11-26.md), [25](2026-11/W5/2026-11-25.md), [24](2026-11/W5/2026-11-24.md), [23](2026-11/W5/2026-11-23.md)
