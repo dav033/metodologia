@@ -67,7 +67,6 @@ month summary._
 - P-387 · REQ-036 (live since 2026-11-30, 5c36b4e97): the sample balloon list names blue and violet, not visible in the pink arch photo; needs the real list or a matching photo · urgency: med · complexity: S · added 2026-11-30 · session c4744f69
   - Before customers see it: the sample balloon list names blue and violet, not visible in the pink arch photo.
   - Not changed: signed-in tools, e-mail templates, `public/landing/og-*.jpg` and the WhatsApp greeting still say «Pictures». Google is not configured in production.
-- P-393 · **ai-api `deploy.yml` cannot run: repo secrets VPS_DEPLOY_KEY / VPS_KNOWN_HOSTS and var VPS_DEPLOY_HOST are empty.** Workaround used 2026-12-01: same forced command over `ssh advin` (noche/ESTADO.md). Fix: add the restricted key secrets (owner-held key) or document SSH deploy as the path · urgency: med · complexity: S · added 2026-12-01 · session 7e80ee5f
 - P-002 · FLUX photo color fidelity: residual ΔE ~15 after hex prompt (c25490f1); next: photoreal capture or per-piece correction · urgency: med · complexity: M · added 2026-10-08 · D-003, D-006
 - P-007 · Split Taller3D.tsx (1022 lines) by responsibility: top bar, rail panels, viewer overlay, inspector, solo editor wiring · urgency: med · complexity: M · added 2026-10-08
 - P-014 · 14 factory library items have no ficha/render (extractor dedups them against derived pieces: decoracion:mono_fucsia, flor_corazones, idea:forky/gallina/pollito…) · urgency: med · complexity: M · added 2026-10-08 · REQ-002
@@ -156,6 +155,7 @@ month summary._
 _None_
 
 ## Recently closed
+- P-393 · **DONE 2026-12-01 15:13 UTC: new restricted ed25519 key (comment github-actions-pictures-20261201, same forced command) in advin authorized_keys (backup authorized_keys.bak-20261201); env production: secret VPS_DEPLOY_KEY, vars VPS_DEPLOY_HOST + VPS_KNOWN_HOSTS; run 46676365008 success (DEPLOY_ALREADY_ACTIVE + healthz). Old key line «github-actions-pictures» still present (private half not found): remove when owner confirms.** Was: ai-api `deploy.yml` cannot run: repo secrets VPS_DEPLOY_KEY / VPS_KNOWN_HOSTS and var VPS_DEPLOY_HOST are empty.** Workaround used 2026-12-01: same forced command over `ssh advin` (noche/ESTADO.md). Fix: add the restricted key secrets (owner-held key) or document SSH deploy as the path · urgency: med · complexity: S · added 2026-12-01 · session 7e80ee5f
 - P-310 · [DONE 2026-11-10] All 7 `futuras-plantillas` photos built by Codex Terra, judged (bar 60) and saved to production with structures: pergola-rosado 64 (m-31360bb4), perla-flecos 67 (m-efded6a6), corazones-rojo 67 (m-db6c7472), arco-plata 69 (m-a675127a), sixty-lila 68 (m-eea6c415), arco-marino-plata 67 (m-9e2d1742), telarana 66 (m-778ad668). Verdicts in `~/dev/pictures-infra/plantillas/futuras/<slug>/JUICIO-*.md`. Cycles / 14-view renders left to the owner.
 - P-303 · [DONE 2026-11-09] UI verified in headless Chromium: free-mode switch, «Generar imagen» (queue → ready image inline, download). Open (low): Haiku free-mode first turn tends to build one piece.
 - P-300 · [CLOSED 2026-11-09] The 12 draft templates were deleted at the owner's order.

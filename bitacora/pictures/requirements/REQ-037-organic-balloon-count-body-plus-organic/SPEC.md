@@ -11,7 +11,7 @@ track: deep
 ## Problem & goal
 Phase 1 (REQ-026/029, daily ring training) counts classic columns and arches as rings × 4 with 5.13 % MAPE on the
 frozen exam. Organic pieces are still counted by the generic blend (detector + CountGD + CountGD++), which converged
-after 13 lab rounds at ~13.6 % in-domain and ~21.6 % (bias +11 %) on web organic arches. The lab showed that
+after 13 lab rounds at ~13.6 % in-domain and 25.2 % on web_dev overall, with organic arches over-counted by +11 %. The lab showed that
 "visible + hidden" methods, 3D-trained heads and VLM totals do not transfer to real photos; what worked for classics
 was team labels on a structural unit plus an exact rule.
 
@@ -87,6 +87,10 @@ the organic champion beats the blend on the exam.
 - R6. The organic exam is frozen once and is never used for training or model selection beyond the final check.
 - R7. A candidate is promoted only if it beats the champion on the organic exam under the phase 1 rule
   (coverage ≥ 0.9, lower MAPE, no group with n ≥ 10 worse by > 2 pp).
+- R9. Label format (D-159): per photo way (alternada|con_adiciones|ambas), mounting (pared|exenta|no_se), probable back
+  additions, complete piece; per piece type and segments; per segment visible ends and rings ordered along the path,
+  each ring with 4|5|unknown, reference|unknown and covered state (visible|partial|covered); per addition unit point,
+  type 1–5|unknown, reference|unknown, mixed flag and radius. Unknown is stored as unknown, never defaulted.
 - R8. The organic training is completely separate (D-158): own table, queue, exam, models and lane; nothing organic
   is written to the ring table, dataset, exam or lane, and the ring pipeline is not modified.
 
