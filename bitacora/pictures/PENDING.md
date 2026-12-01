@@ -67,6 +67,7 @@ month summary._
 - P-387 · REQ-036 (live since 2026-11-30, 5c36b4e97): the sample balloon list names blue and violet, not visible in the pink arch photo; needs the real list or a matching photo · urgency: med · complexity: S · added 2026-11-30 · session c4744f69
   - Before customers see it: the sample balloon list names blue and violet, not visible in the pink arch photo.
   - Not changed: signed-in tools, e-mail templates, `public/landing/og-*.jpg` and the WhatsApp greeting still say «Pictures». Google is not configured in production.
+- P-393 · **ai-api `deploy.yml` cannot run: repo secrets VPS_DEPLOY_KEY / VPS_KNOWN_HOSTS and var VPS_DEPLOY_HOST are empty.** Workaround used 2026-12-01: same forced command over `ssh advin` (noche/ESTADO.md). Fix: add the restricted key secrets (owner-held key) or document SSH deploy as the path · urgency: med · complexity: S · added 2026-12-01 · session 7e80ee5f
 - P-002 · FLUX photo color fidelity: residual ΔE ~15 after hex prompt (c25490f1); next: photoreal capture or per-piece correction · urgency: med · complexity: M · added 2026-10-08 · D-003, D-006
 - P-007 · Split Taller3D.tsx (1022 lines) by responsibility: top bar, rail panels, viewer overlay, inspector, solo editor wiring · urgency: med · complexity: M · added 2026-10-08
 - P-014 · 14 factory library items have no ficha/render (extractor dedups them against derived pieces: decoracion:mono_fucsia, flor_corazones, idea:forky/gallina/pollito…) · urgency: med · complexity: M · added 2026-10-08 · REQ-002

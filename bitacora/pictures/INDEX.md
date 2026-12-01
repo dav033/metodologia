@@ -1,6 +1,6 @@
 # Index — pictures
 
-_Generated 2026-12-01 09:56 by `bitacora.py index`. Do not edit by hand._
+_Generated 2026-12-01 10:11 by `bitacora.py index`. Do not edit by hand._
 
 **Central:** [Summary](SUMMARY.md) · [Architecture](ARCHITECTURE.md) · [Decisions](DECISIONS.md) · [Pending](PENDING.md) · [Tools](TOOLS.md) · [Glossary](GLOSSARY.md)  
 **Last activity:** 2026-12-01
@@ -64,6 +64,7 @@ _Generated 2026-12-01 09:56 by `bitacora.py index`. Do not edit by hand._
 | [REQ-034](requirements/REQ-034-scene-ai-designs-events-from-the-real-po/SPEC.md) | Scene AI designs events from the real pool | `clarifying` | [proposed](requirements/REQ-034-scene-ai-designs-events-from-the-real-po/PLAN.md) |  |
 | [REQ-035](requirements/REQ-035-inspiracion-muro-tipo-pinterest-con-foto/SPEC.md) | Inspiración: muro tipo Pinterest con fotos reales de decoraciones Pictures | `done (integrado en pilot f76a12560 el 23 nov 10:12; orquestado a mano, sin el proceso de la metodología)` | [?](requirements/REQ-035-inspiracion-muro-tipo-pinterest-con-foto/PLAN.md) |  |
 | [REQ-036](requirements/REQ-036-customer-journey-redesign-of-public-land/SPEC.md) | Customer Journey redesign of public landing, sign-in and sign-up | `done` | — |  |
+| [REQ-037](requirements/REQ-037-organic-balloon-count-body-plus-organic/SPEC.md) | Organic balloon count: body plus organic additions by tie unit | `ready` | [approved](requirements/REQ-037-organic-balloon-count-body-plus-organic/PLAN.md) |  |
 
 ## Top pending (urgency, then complexity)
 
@@ -77,11 +78,11 @@ _Generated 2026-12-01 09:56 by `bitacora.py index`. Do not edit by hand._
 
 ## Recent decisions
 
+- D-159 — E2 is the priority: structural modularity measured on the graph, feature freeze
+- D-158 — Organic counting is a completely separate training from the ring count
 - D-157 — Interactive editing lives in the frontend; the engine stays browser-bundleable
 - D-156 — Target architecture: modular monolith
 - D-155 — Provisional narrow facade now; CI forbids new deep imports
-- D-154 — Build the Contador centrepiece by measures from engine primitives
-- D-153 — TypeScript is the single source of truth for prices and merma, after functional parity validation
 
 ## Artifacts
 
