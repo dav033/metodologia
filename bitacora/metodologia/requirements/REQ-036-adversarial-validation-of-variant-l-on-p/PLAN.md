@@ -61,6 +61,10 @@ contains the prompts, case bases, oracle provenance, scored source ranges, pair 
 The preflight validated eight historical edit checks and launched Claude Code 2.1.333 inside an offline
 namespace with the host home and private probe file absent.
 
-Both approved accounts returned HTTP 429 on two live quota checks. No paid cell was launched. Before
-execution, verify live headroom and the complete agent runtime with real case snapshots, auth and controlled
-provider connectivity, finalize the grading smoke checks and freeze the runtime and tool lists.
+The quota endpoint returned HTTP 429 on both accounts. David confirmed available quota and selected
+claude-personal. Native Claude Code authenticated in the isolated process and emitted a current quota
+window on the first case. A live Bash probe confirmed the credential file, host home and outbound tunnel
+socket were unavailable to Bash. The pilot runs on the approved account with an Anthropic-only TLS tunnel,
+fresh single-commit snapshots and empty MCP. The current native A init reports 22 tools under this runtime.
+The reviewer scores randomized artifacts without the arm or effort labels. Its positive and two negative
+calibration fixtures were checked during the opening cases, before scoring the architecture diagnosis.
