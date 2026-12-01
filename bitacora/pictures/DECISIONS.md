@@ -1088,3 +1088,8 @@ H1b (branch `feat/h1b-tira`, from `feat/arco-decorador`). On an organic piece bu
 ## D-156 — Target architecture: modular monolith
 - **Date:** 2026-12-01 · **Status:** Accepted (owner).
 - **Decision:** one deployable app, split into functionally independent modules with explicit contracts, one-way dependencies and isolated tests, so an agent can change and test one module without understanding all of Pictures. No unnecessary microservices. Behaviour preserved, every change verified, main always deployable. Plan: `~/dev/pictures-infra/arquitectura/PLAN-MONOLITO-MODULAR.md`.
+
+## D-157 — Interactive editing lives in the frontend; the engine stays browser-bundleable
+- **Date:** 2026-12-01 · **Status:** Accepted (owner: «todo lo de arrastrar, cambios de color, etc. va a vivir en el frontend»).
+- **Decision:** manual Taller edits (drag, colour, move, add piece) run in the browser through the engine (`aplicarHerramienta`), as today. The server handles saving (`/api/proyectos`), AI-driven edits, photos/YOLO, render, quotes and catalogue.
+- **Consequences:** the engine and its contract must stay isomorphic (no `server-only`, `fetch`, env or DB — plan invariant 3); contract entries stay narrow subpaths (bundle size); heavy assemblies in the browser need a Web Worker and `ContextoMotor` deadlines/cancellation if the Taller computes them on the main thread (to verify). `enServidor` is retired route by route (P-381) so Perseo serves requests directly with bounded compute and the VPS Next copy goes away.

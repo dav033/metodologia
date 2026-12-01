@@ -1,6 +1,6 @@
 # Index — pictures
 
-_Generated 2026-12-01 08:40 by `bitacora.py index`. Do not edit by hand._
+_Generated 2026-12-01 09:30 by `bitacora.py index`. Do not edit by hand._
 
 **Central:** [Summary](SUMMARY.md) · [Architecture](ARCHITECTURE.md) · [Decisions](DECISIONS.md) · [Pending](PENDING.md) · [Tools](TOOLS.md) · [Glossary](GLOSSARY.md)  
 **Last activity:** 2026-12-01
@@ -77,11 +77,11 @@ _Generated 2026-12-01 08:40 by `bitacora.py index`. Do not edit by hand._
 
 ## Recent decisions
 
+- D-157 — Interactive editing lives in the frontend; the engine stays browser-bundleable
 - D-156 — Target architecture: modular monolith
 - D-155 — Provisional narrow facade now; CI forbids new deep imports
 - D-154 — Build the Contador centrepiece by measures from engine primitives
 - D-153 — TypeScript is the single source of truth for prices and merma, after functional parity validation
-- D-152 — Audit `feat/srv-frontera` and its consumers before merging it or retiring MOTOR
 
 ## Artifacts
 
