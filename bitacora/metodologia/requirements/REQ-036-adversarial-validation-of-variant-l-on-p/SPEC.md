@@ -14,12 +14,11 @@ architecture/business understanding, then tokens, cost, time, operations.
 
 ## What L is (frozen definition)
 Claude Code session with only `--tools Bash Read Edit Write Grep Glob` (P1 runner `evals/bench_edit.py`, constant
-`LEAN`; exploration form `--tools Bash Read Grep Glob`). No index, no ranking, no retrieval service. Removed vs A (26
-tools): Task, Cron×3, Monitor, ScheduleWakeup, SendMessage, ListAgents, Skill, ToolSearch, WebSearch, NotebookEdit,
-EnterWorktree/ExitWorktree, RemoteTrigger, PushNotification, DesignSync, PublishPlugin, ReportFindings, McpTaskCheck,
-TaskStop, ShareOnboardingGuide. Both arms: no MCP (`--strict-mcp-config`), sudo denied, managed methodology
-(CLAUDE.md + SessionStart) loaded, same model/effort/prompt/limits. Freeze: Claude Code version and this list at
-experiment start; any change = new variant.
+`LEAN`; exploration form `--tools Bash Read Grep Glob`). No index, ranking or retrieval service. A uses the
+native tool set. REQ-035 init events reported 26 tools for A, without Grep or Glob. Verify and freeze both actual
+tool lists and the Claude Code version at experiment start. Both arms use empty MCP config
+(`--strict-mcp-config`), deny sudo, load managed methodology (CLAUDE.md + SessionStart), and use the same
+model, effort, prompt and limits within each pair. A tool-list change is a new variant.
 
 ## Adversarial focus (derived from the mechanism)
 - Index staleness / invalidation (brief §7.8) does not apply: L has no index — documented as N/A, not simulated.
@@ -42,3 +41,8 @@ rate −3 pts at most, no extra critical failures; conditional adoption allowed.
 - Isolated worktrees from Pictures snapshots; no production, no real customer data/credentials, no deploys.
 - Accounts: run on claude-personal and/or claude-work, whichever has more headroom (owner); not claude-luis.
 - Start after REQ-035 P1/P2 finish.
+
+## Plan
+
+See [pilot design and budget](PLAN.md). The existing G0 L runs are historical evidence. A fresh paired A/L
+comparison on the approved accounts is required for the primary estimate.
