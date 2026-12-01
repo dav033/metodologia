@@ -1,6 +1,6 @@
 # Index — pictures
 
-_Generated 2026-12-01 16:04 by `bitacora.py index`. Do not edit by hand._
+_Generated 2026-12-01 18:21 by `bitacora.py index`. Do not edit by hand._
 
 **Central:** [Summary](SUMMARY.md) · [Architecture](ARCHITECTURE.md) · [Decisions](DECISIONS.md) · [Pending](PENDING.md) · [Tools](TOOLS.md) · [Glossary](GLOSSARY.md)  
 **Last activity:** 2026-12-01
@@ -78,11 +78,11 @@ _Generated 2026-12-01 16:04 by `bitacora.py index`. Do not edit by hand._
 
 ## Recent decisions
 
+- D-163 — CTX critical with least-capability contexts; deterministic budgets; transitional contracts; per-domain fresh-agent proof
+- D-163 — Organic training narrowed to clusters only (duo to sextet)
 - D-162 — Done means internal domains, not a flat engine folder; CI speed is a parallel lane
 - D-161 — Migration PRs merge on fast signals; the full suite no longer blocks the merge
 - D-159 — Organic counting: one unit detector, fine labels, expected-value counts
-- D-160 — E2 is the priority: structural modularity measured on the graph, feature freeze
-- D-158 — Organic counting is a completely separate training from the ring count
 
 ## Artifacts
 
