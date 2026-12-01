@@ -1,6 +1,6 @@
 ---
 id: REQ-036
-status: clarifying
+status: in-progress
 created: 2026-11-30
 track: deep
 ---

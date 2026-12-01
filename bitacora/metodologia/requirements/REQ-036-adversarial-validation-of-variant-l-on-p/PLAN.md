@@ -1,5 +1,6 @@
 ---
-status: proposed
+status: approved
+approved: 2026-12-01
 ---
 
 # REQ-036 pilot plan
@@ -53,7 +54,13 @@ grounded in the pilot. MCP is outside the frozen comparison, and an external-cap
 an explicitly defined environment. The final decision applies the specification's provisional thresholds by
 effort and reports uncertainty. A pilot pass is not an adoption finding.
 
-## Approval requested
+## Approval and execution status
 
-Approve the six-case paired pilot and USD 40 ceiling. After approval, complete the offline freeze and
-isolation preflight, then run the pilot only if those checks pass.
+David approved the six-case paired pilot and USD 40 ceiling on 2026-12-01. The private offline draft now
+contains the prompts, case bases, oracle provenance, scored source ranges, pair order and grading criteria.
+The preflight validated eight historical edit checks and launched Claude Code 2.1.333 inside an offline
+namespace with the host home and private probe file absent.
+
+Both approved accounts returned HTTP 429 on two live quota checks. No paid cell was launched. Before
+execution, verify live headroom and the complete agent runtime with real case snapshots, auth and controlled
+provider connectivity, finalize the grading smoke checks and freeze the runtime and tool lists.
