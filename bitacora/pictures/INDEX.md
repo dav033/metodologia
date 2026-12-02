@@ -1,6 +1,6 @@
 # Index — pictures
 
-_Generated 2026-12-02 06:28 by `bitacora.py index`. Do not edit by hand._
+_Generated 2026-12-02 09:02 by `bitacora.py index`. Do not edit by hand._
 
 **Central:** [Summary](SUMMARY.md) · [Architecture](ARCHITECTURE.md) · [Decisions](DECISIONS.md) · [Pending](PENDING.md) · [Tools](TOOLS.md) · [Glossary](GLOSSARY.md)  
 **Last activity:** 2026-12-02
@@ -78,11 +78,11 @@ _Generated 2026-12-02 06:28 by `bitacora.py index`. Do not edit by hand._
 
 ## Recent decisions
 
+- D-167 — Local main has a single integrator
+- D-166 — The only CI runner is the VPS one (advin-ci-1)
+- D-165 — Closing mandate: classify every removed edge; renames followed through local main
 - D-164 — Migration execution: maximise integrated useful work per hour, not active agents
 - D-163 — CTX critical with least-capability contexts; deterministic budgets; transitional contracts; per-domain fresh-agent proof
-- D-163 — Organic training narrowed to clusters only (duo to sextet)
-- D-162 — Done means internal domains, not a flat engine folder; CI speed is a parallel lane
-- D-161 — Migration PRs merge on fast signals; the full suite no longer blocks the merge
 
 ## Artifacts
 
