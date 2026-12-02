@@ -1154,3 +1154,8 @@ H1b (branch `feat/h1b-tira`, from `feat/arco-decorador`). On an organic piece bu
   rejects moving `refs/heads/main` without `PICTURES_INTEGRADOR` matching, and by a check in `integrar-local.sh` (exit 7). Other agents
   prepare, rebase and validate branches and send worktree:branch + SHA + gate results to the integrator; they do not run probar-local.sh.
 - **Why:** on 2026-12-02 two sessions integrated into local main concurrently (renames fixes, B1, B2), racing the validation lock.
+
+## D-168 — Training audit: staff-only, ring modules, annulled only marked
+- **Date:** 2026-12-02 · **Status:** Accepted (owner: "implementalo en el repositorio madre"; scope answers recommended, session bd8ac40b).
+- **Decision:** `/entrenamiento/auditoria` lets staff (`herramientas_internas`) review photos from `correccion` and `conteo-anillos`; nobody audits their own work (DB check + route 403); no new permission. A verdict is correct / error (reason + right count) / annulled (note, excluded from the person's quality). Quality = correct/(correct+error); thresholds 85 % and 20 photos. The hand-set phase-1 quality (91) is not touched: the audit is only a reference. Table `entrenamiento_auditorias` (migration 119), commit `1ed0cb356`.
+- **Why:** owner wants people to judge what trainers did, without changing hub/training data.
