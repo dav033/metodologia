@@ -1136,3 +1136,21 @@ H1b (branch `feat/h1b-tira`, from `feat/arco-decorador`). On an organic piece bu
 - **Decision:** Priorities now: P-397 (resolver perf), CTX, decoupling the piezas families. Lanes sized to real CPU/RAM/disk/quota; no extra parallelism if aggregate throughput drops. Rules: semantic changes separate from mechanical moves; no long-open mass-move PRs — deterministic codemods run on the latest main right before validate+integrate; short integration lock — full validation runs on an immutable candidate SHA in its own worktree (`pictures-wt/prueba`, `arquitectura/probar-local.sh <sha>`, nice 10, no lock) while integration continues; batch compatible changes when it removes redundant validation, keeping one commit/merge per change for traceability; correctness tests separate from load-sensitive performance tests (failures re-run alone and classified real vs load; guarantees not relaxed); record implementation, review, wait, rebase, test and integration time (`logs/tiempos-integracion.csv`, per-step times in probar-local RESUMEN); replace or reassign lanes whose progress no longer justifies the cost. No new orchestration system: existing scripts with light changes. Integration target: LOCAL `main` (origin/main frozen; nothing to production until the owner lifts it).
 - **Why:** today's losses were coordination (stale move PRs regenerated 5×, 40 min suite under the integration lock, load-induced false reds at load avg 20, quota/disk stalls), not engineering.
 - **Relay:** successor session on claude-luis, Opus, effort medium.
+
+## D-165 — Closing mandate: classify every removed edge; renames followed through local main
+- **Date:** 2026-12-02 · **Status:** Accepted (coordinator ruling under the owner's closing mandate, session d4fe01da).
+- **Decision:** (1) Every lane reports each removed upward edge as real decoupling (D), port (P) or layer re-classification (R), with one sentence per re-classified file; R is accepted only when the file's responsibility belongs to the new layer (reviewed per lane before integration). (2) The quality gates compare against a distant ref (origin/main while main is frozen) by composing renames over ref..main and main..tree (`scripts/calidad-motor/renombres.ts`), so a file moved in local main and later slimmed is not re-judged as new; a genuinely new file still has no pairing. (3) Codex lanes never use `gpt-6.2-astra` (max `gpt-6.2-sol`, owner).
+- **Why:** owner forbade cosmetic metrics; the single-hop rename failure produced 22 false findings on C-B1 and 6 on C-A3.
+
+## D-166 — The only CI runner is the VPS one (advin-ci-1)
+- **Date:** 2026-12-02 · **Status:** Accepted (owner: "el único runner debería ser el del VPS", session d4fe01da).
+- **Decision:** GitHub CI for customer-pictures runs only on `advin-ci-1` (label `pictures-ci`). The laptop runners `laptop-ci-1/2` were already unregistered on GitHub; their leftovers on the laptop were removed (unit `gh-runner@.service`, backed up to `pictures-infra/arquitectura/noche/gh-runner@.service.bak`; `/var/lib/ghrunner` 5.6 GB; user `ghrunner`). `perseo` (Windows) stays: it is the production deploy runner, not CI. Local validation stays `probar-local.sh`.
+- **Why:** owner choice; removes a second CI path that competed with the work machine.
+
+## D-167 — Local main has a single integrator
+- **Date:** 2026-12-02 · **Status:** Accepted (owner order, session d4fe01da).
+- **Decision:** only the session named in `~/.local/state/pictures-integrador` (today `d4fe01da`) merges into local main. Enforced by a git
+  `reference-transaction` hook in `~/dev/pictures/.git/hooks/` (copy: `pictures-infra/arquitectura/noche/reference-transaction.hook`) that
+  rejects moving `refs/heads/main` without `PICTURES_INTEGRADOR` matching, and by a check in `integrar-local.sh` (exit 7). Other agents
+  prepare, rebase and validate branches and send worktree:branch + SHA + gate results to the integrator; they do not run probar-local.sh.
+- **Why:** on 2026-12-02 two sessions integrated into local main concurrently (renames fixes, B1, B2), racing the validation lock.
