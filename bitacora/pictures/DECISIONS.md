@@ -1166,3 +1166,38 @@ H1b (branch `feat/h1b-tira`, from `feat/arco-decorador`). On an organic piece bu
   `git merge -s ours origin/main` after checking the tree is identical, so origin/main stays an ancestor and the eventual push is a
   fast-forward. Checkpoint before reconciling: branch `checkpoint/pre-reconciliar-20261202` / tag `checkpoint-pre-reconciliar-20261202`.
 - **Why:** a rebased copy alone leaves origin/main a non-ancestor and would force a rewrite of the remote branch at publication.
+
+## D-170 — Engine owns its transcendental maths (same bits on every runtime)
+- **Date:** 2026-12-03 · **Status:** Accepted (integrator, night mandate P-408; ADR 0048)
+- **Context:** Node 24 (services) and browsers rounded Math.sin/cos/pow/… differently from Node 22; Chromium built 30/477 reference scenes differently, 5 with other balloon counts/materials (quote basis).
+- **Decision:** fdlibm ports in `geometria/mate/` via `contrato-mate`, mechanical rewrite of the engine, `localeCompare("en")`, guard `motor:matematicas` in calidad-test (lane C-NODO, main `bdf91c7bc`).
+- **Alternatives:** pin every runtime to Node 22 — impossible for customers' browsers; accept drift — BOM/price mismatch between web and bot.
+- **Consequences:** + 0/477 diffs on Node 22/24, Chromium, Firefox, no reference re-recorded; − pow 59→230 ns/call (total reference time unchanged), ~359 files touched, new engine code must pass the guard.
+- **Source:** [day log](2026-12/W1/2026-12-02.md) · `arquitectura/logs/C-NODO.md`
+
+## D-171 — Layer promotions must be proven; barrels are transparent
+- **Date:** 2026-12-03 · **Status:** Accepted (integrator, after adversarial audit C-AUDRECL)
+- **Context:** 297 → 10 upward deps was mostly re-labelling (211 if the 116 promotions were undone; ~27 estimated illegitimate).
+- **Decision:** each ledger entry declares `tipo` importacion (checker verifies the cited higher-layer import) or responsabilidad; pure barrels count as their leaf files and the flattened metric is ratcheted; illegitimate promotions fixed by moving constants/types down (lane C-HON: 116 → 92). Closing metrics are reported with the counterfactual (180 direct / 199 flattened).
+- **Alternatives:** keep the free-text ledger — numbers would mislead the external architect.
+- **Consequences:** + metric means what it says; − 44 responsabilidad entries remain design judgements to sample.
+- **Source:** [day log](2026-12/W1/2026-12-02.md) · `arquitectura/logs/C-AUDRECL.md`, `C-HON.md`
+
+## D-172 — Process-wide admission gate for /api/escena-ia; usage logging never fails a paid call
+- **Date:** 2026-12-03 · **Status:** Accepted (integrator, B1 P1)
+- **Decision:** heavy scene-AI tools take a turn at a per-process gate (ESCENA_IA_CONCURRENCIA=1, ESPERA_MS=4000, COLA_MAX=4; 503 + Retry-After when nothing applied yet); ai-api logs usage-persistence errors instead of raising, pool created once with 3 s timeouts.
+- **Alternatives:** move tools to the worker pool — they take live closures (search, AbortSignal, DB port); later work.
+- **Consequences:** + no stacked 15 s blocks on the single perseo Node; − compute still on the main thread; 503s under burst; spend only in logs if Postgres is down.
+- **Source:** [day log](2026-12/W1/2026-12-02.md) · `pictures-infra/preparacion/B1-fix.md`
+
+## D-173 — Fonts vendored; the build needs no network
+- **Date:** 2026-12-03 · **Status:** Accepted (integrator)
+- **Decision:** `next/font/local` with OFL woff2 in `src/fonts/`, eslint bans `next/font/google`.
+- **Why:** two validation builds failed tonight when fonts.googleapis.com was slow under load.
+- **Source:** [day log](2026-12/W1/2026-12-02.md) · `pictures-infra/preparacion/B-fuente-local.md`
+
+## D-174 · 2026-12-03 · Declared test-removal ledger (REQ-038)
+A test may leave the engine suite only if declared in `scripts/calidad-motor/datos/pruebas-retiradas.json` with an admitted
+reason (dead code, removed behaviour, tautological, duplicate, substituted, consolidated, internal detail) and the guarantee
+that remains; `motor:no-relajar` verifies it against the reference and lists it. Slowness, red, quarantine or maintenance
+cost are not reasons. Session dbe5a4fe.

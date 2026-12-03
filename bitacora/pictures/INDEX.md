@@ -1,9 +1,9 @@
 # Index — pictures
 
-_Generated 2026-12-02 21:43 by `bitacora.py index`. Do not edit by hand._
+_Generated 2026-12-03 06:38 by `bitacora.py index`. Do not edit by hand._
 
 **Central:** [Summary](SUMMARY.md) · [Architecture](ARCHITECTURE.md) · [Decisions](DECISIONS.md) · [Pending](PENDING.md) · [Tools](TOOLS.md) · [Glossary](GLOSSARY.md)  
-**Last activity:** 2026-12-02
+**Last activity:** 2026-12-03
 
 ## Workspace
 
@@ -65,6 +65,7 @@ _Generated 2026-12-02 21:43 by `bitacora.py index`. Do not edit by hand._
 | [REQ-035](requirements/REQ-035-inspiracion-muro-tipo-pinterest-con-foto/SPEC.md) | Inspiración: muro tipo Pinterest con fotos reales de decoraciones Pictures | `done (integrado en pilot f76a12560 el 23 nov 10:12; orquestado a mano, sin el proceso de la metodología)` | [?](requirements/REQ-035-inspiracion-muro-tipo-pinterest-con-foto/PLAN.md) |  |
 | [REQ-036](requirements/REQ-036-customer-journey-redesign-of-public-land/SPEC.md) | Customer Journey redesign of public landing, sign-in and sign-up | `done` | — |  |
 | [REQ-037](requirements/REQ-037-organic-balloon-count-body-plus-organic/SPEC.md) | Organic balloon count: body plus organic additions by tie unit | `ready` | [approved](requirements/REQ-037-organic-balloon-count-body-plus-organic/PLAN.md) |  |
+| [REQ-038](requirements/REQ-038-legacy-code-and-test-quality-sanitation/SPEC.md) | Legacy code and test-quality sanitation after P-408 | `clarifying` | — |  |
 
 ## Top pending (urgency, then complexity)
 
@@ -78,11 +79,11 @@ _Generated 2026-12-02 21:43 by `bitacora.py index`. Do not edit by hand._
 
 ## Recent decisions
 
+- D-173 — Fonts vendored; the build needs no network
+- D-172 — Process-wide admission gate for /api/escena-ia; usage logging never fails a paid call
+- D-171 — Layer promotions must be proven; barrels are transparent
+- D-170 — Engine owns its transcendental maths (same bits on every runtime)
 - D-169 — Reconcile origin/main into local main keeping ancestry
-- D-168 — Training audit: staff-only, ring modules, annulled only marked
-- D-167 — Local main has a single integrator
-- D-166 — The only CI runner is the VPS one (advin-ci-1)
-- D-165 — Closing mandate: classify every removed edge; renames followed through local main
 
 ## Artifacts
 
@@ -94,7 +95,7 @@ _Generated 2026-12-02 21:43 by `bitacora.py index`. Do not edit by hand._
 ## Timeline
 
 - **2026-12** — [month summary](2026-12/MONTH.md)
-  - [W1](2026-12/W1/WEEK.md): [02](2026-12/W1/2026-12-02.md), [01](2026-12/W1/2026-12-01.md)
+  - [W1](2026-12/W1/WEEK.md): [03](2026-12/W1/2026-12-03.md), [02](2026-12/W1/2026-12-02.md), [01](2026-12/W1/2026-12-01.md)
 - **2026-11** — [month summary](2026-11/MONTH.md)
   - [W6](2026-11/W6/WEEK.md): [30](2026-11/W6/2026-11-30.md)
   - [W5](2026-11/W5/WEEK.md): [29](2026-11/W5/2026-11-29.md), [28](2026-11/W5/2026-11-28.md), [27](2026-11/W5/2026-11-27.md), [26](2026-11/W5/2026-11-26.md), [25](2026-11/W5/2026-11-25.md), [24](2026-11/W5/2026-11-24.md), [23](2026-11/W5/2026-11-23.md)
