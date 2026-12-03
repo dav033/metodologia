@@ -1253,3 +1253,7 @@ Owner: Carmen's and Leonar's training work done 18:00–08:00 (Bogotá, any date
 a00714ad…). Reassigned in prod in one transaction: ring measurements 685, ring photo confirmations 528, count corrections 7,
 1 deleted-correction record. Row backup: `~/dev/pictures-infra/entrenamiento-reasignacion-20261203/respaldo.json` (+ script).
 Not automatic: future night work stays under the session's account unless Laura signs in with her own.
+
+## D-183 · 2026-12-03 · Quota cap 80% for the sanitation lanes
+Owner: a Codex account at 80% (5 h or weekly) stops only its lanes and moves them to an available Codex account; claude-luis at 80%
+stops everything. No-AI watcher `~/dev/pictures-infra/saneamiento/scripts/cuota80.sh` (user unit `pictures-cuota80`). Session 26f295f7.
