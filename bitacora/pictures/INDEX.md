@@ -1,6 +1,6 @@
 # Index — pictures
 
-_Generated 2026-12-02 18:25 by `bitacora.py index`. Do not edit by hand._
+_Generated 2026-12-02 21:11 by `bitacora.py index`. Do not edit by hand._
 
 **Central:** [Summary](SUMMARY.md) · [Architecture](ARCHITECTURE.md) · [Decisions](DECISIONS.md) · [Pending](PENDING.md) · [Tools](TOOLS.md) · [Glossary](GLOSSARY.md)  
 **Last activity:** 2026-12-02
@@ -78,11 +78,11 @@ _Generated 2026-12-02 18:25 by `bitacora.py index`. Do not edit by hand._
 
 ## Recent decisions
 
+- D-169 — Reconcile origin/main into local main keeping ancestry
 - D-168 — Training audit: staff-only, ring modules, annulled only marked
 - D-167 — Local main has a single integrator
 - D-166 — The only CI runner is the VPS one (advin-ci-1)
 - D-165 — Closing mandate: classify every removed edge; renames followed through local main
-- D-164 — Migration execution: maximise integrated useful work per hour, not active agents
 
 ## Artifacts
 
