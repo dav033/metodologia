@@ -1159,3 +1159,10 @@ H1b (branch `feat/h1b-tira`, from `feat/arco-decorador`). On an organic piece bu
 - **Date:** 2026-12-02 · **Status:** Accepted (owner: "implementalo en el repositorio madre"; scope answers recommended, session bd8ac40b).
 - **Decision:** `/entrenamiento/auditoria` lets staff (`herramientas_internas`) review photos from `correccion` and `conteo-anillos`; nobody audits their own work (DB check + route 403); no new permission. A verdict is correct / error (reason + right count) / annulled (note, excluded from the person's quality). Quality = correct/(correct+error); thresholds 85 % and 20 photos. The hand-set phase-1 quality (91) is not touched: the audit is only a reference. Table `entrenamiento_auditorias` (migration 119), commit `1ed0cb356`.
 - **Why:** owner wants people to judge what trainers did, without changing hub/training data.
+
+## D-169 — Reconcile origin/main into local main keeping ancestry
+- **Date:** 2026-12-02 · **Status:** Accepted (owner authorised integrating the 3 origin commits, session cd3410ce).
+- **Decision:** origin/main commits enter local main through `integrar-local.sh` (which rebases, so they land with new SHAs), followed by
+  `git merge -s ours origin/main` after checking the tree is identical, so origin/main stays an ancestor and the eventual push is a
+  fast-forward. Checkpoint before reconciling: branch `checkpoint/pre-reconciliar-20261202` / tag `checkpoint-pre-reconciliar-20261202`.
+- **Why:** a rebased copy alone leaves origin/main a non-ancestor and would force a rewrite of the remote branch at publication.
