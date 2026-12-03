@@ -1201,3 +1201,11 @@ A test may leave the engine suite only if declared in `scripts/calidad-motor/dat
 reason (dead code, removed behaviour, tautological, duplicate, substituted, consolidated, internal detail) and the guarantee
 that remains; `motor:no-relajar` verifies it against the reference and lists it. Slowness, red, quarantine or maintenance
 cost are not reasons. Session dbe5a4fe.
+
+## D-175 · 2026-12-03 · Light GitHub CI; probar-local is the authoritative gate
+Owner: «el CI de GitHub es obscenamente largo, no nos sirve» → option «CI ligero + probar-local manda». Quality checks ran 45 min
+per push on advin-ci-1 (production VPS, 4-CPU cap, nice 15, 5 GB) and never went green (wall-clock budgets measured the shared VPS),
+so every push was a full sweep. Now: job `ligero` on push (static gates, engine tests affected by the push, Python, gitleaks;
+~6–8 min when no config/lockfile/workflow change widens the selection); job `todo` nightly / full_sweep only, budgets report-only.
+Before any push to main, `probar-local.sh --completo <sha>` must be green on the laptop: local pre-push hook
+`~/dev/pictures/.git/hooks/pre-push` (bypass `PICTURES_SIN_VALIDAR=1`, logged). Commit 8aa924689 (local main, not pushed).
