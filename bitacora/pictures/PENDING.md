@@ -277,3 +277,4 @@ REQ-008 · Complex event compositions ("quiero una boda": venue layout, centrepi
 - [medium] Owner decision: trainer role and «Cotizar en la tienda» in the Taller (403, needs calculadora_costos) — open the route or hide the button.
 - [low] `/asistente` example-photos dialog renders under the home content (FotosEjemploGuiada.tsx:125).
 - [medium] PR #18 (ring-count save fix) merged to main (9b98108) and deploying to Netlify (demo-decoracion); confirm the deploy is ready and verify the save with a real example. Vercel's team block is unrelated to this site.
+- P-427 · Task worktrees created for Pictures carry production credentials in `.env.local` (database tunnel, photo store ALMACEN_S3_*, AI keys); on 2026-12-03 they were repointed/emptied by hand in four REQ-039/040 copies. Make `crear-worktree-tarea.sh` produce a safe test env · urgency: high · complexity: S · added 2026-12-03 · session 08b6556d
