@@ -1,6 +1,6 @@
 # Index — pictures
 
-_Generated 2026-12-03 06:38 by `bitacora.py index`. Do not edit by hand._
+_Generated 2026-12-03 07:40 by `bitacora.py index`. Do not edit by hand._
 
 **Central:** [Summary](SUMMARY.md) · [Architecture](ARCHITECTURE.md) · [Decisions](DECISIONS.md) · [Pending](PENDING.md) · [Tools](TOOLS.md) · [Glossary](GLOSSARY.md)  
 **Last activity:** 2026-12-03
@@ -65,7 +65,7 @@ _Generated 2026-12-03 06:38 by `bitacora.py index`. Do not edit by hand._
 | [REQ-035](requirements/REQ-035-inspiracion-muro-tipo-pinterest-con-foto/SPEC.md) | Inspiración: muro tipo Pinterest con fotos reales de decoraciones Pictures | `done (integrado en pilot f76a12560 el 23 nov 10:12; orquestado a mano, sin el proceso de la metodología)` | [?](requirements/REQ-035-inspiracion-muro-tipo-pinterest-con-foto/PLAN.md) |  |
 | [REQ-036](requirements/REQ-036-customer-journey-redesign-of-public-land/SPEC.md) | Customer Journey redesign of public landing, sign-in and sign-up | `done` | — |  |
 | [REQ-037](requirements/REQ-037-organic-balloon-count-body-plus-organic/SPEC.md) | Organic balloon count: body plus organic additions by tie unit | `ready` | [approved](requirements/REQ-037-organic-balloon-count-body-plus-organic/PLAN.md) |  |
-| [REQ-038](requirements/REQ-038-legacy-code-and-test-quality-sanitation/SPEC.md) | Legacy code and test-quality sanitation after P-408 | `clarifying` | — |  |
+| [REQ-038](requirements/REQ-038-legacy-code-and-test-quality-sanitation/SPEC.md) | Legacy code and test-quality sanitation after P-408 | `in-progress` | — |  |
 
 ## Top pending (urgency, then complexity)
 
@@ -79,11 +79,11 @@ _Generated 2026-12-03 06:38 by `bitacora.py index`. Do not edit by hand._
 
 ## Recent decisions
 
+- D-174 — 2026-12-03 · Declared test-removal ledger (REQ-038)
 - D-173 — Fonts vendored; the build needs no network
 - D-172 — Process-wide admission gate for /api/escena-ia; usage logging never fails a paid call
 - D-171 — Layer promotions must be proven; barrels are transparent
 - D-170 — Engine owns its transcendental maths (same bits on every runtime)
-- D-169 — Reconcile origin/main into local main keeping ancestry
 
 ## Artifacts
 
