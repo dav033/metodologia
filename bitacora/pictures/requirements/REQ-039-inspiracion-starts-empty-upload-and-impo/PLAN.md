@@ -47,3 +47,5 @@ catalogue row count is unchanged.
 - 2026-12-03: plan written.
 - 2026-12-03: owner approved («apruebo»), accepting the recommended timing: loading screen live first; the gallery switches when the owner says.
 - 2026-12-03: worktree `~/dev/pictures-wt/inspiracion-carga` (feat/inspiracion-carga) with disposable DB container `req039-db` (127.0.0.1:55439; .env.local repointed); T1–T2 delegated to a headless Sonnet on claude-personal (brief in scratchpad `req039/`).
+- 2026-12-03 10:38: server side committed (7d00cc09d, branch feat/inspiracion-carga, report in scratchpad `req039/contract.md`). Three lean Sonnet agents on claude-personal started in parallel: loading screen (worktree inspiracion-carga), gallery+idea view+Boceto seed (inspiracion-galeria), Free navigation (inspiracion-menu-free); quota watcher pauses them at 75 % of claude-personal 5 h. claude-personal sign-in expires between 2026-12-09 and 12.
+- 2026-12-03 10:42: gallery and Free-menu agents paused for claude-personal quota (58 %); to relaunch on claude-work after 11:19. Watcher: scratchpad `req039/vigia.sh` (72 %).

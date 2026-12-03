@@ -1243,3 +1243,7 @@ agent's choice, not yet confirmed. Session 08b6556d.
 Owner (REQ-039): start at zero without deleting the 1,252 catalogue ideas; load only from a screen in the app (no Excel import); no AI;
 the new gallery and idea view for every account, the new sidebar and landing only for Free. The loading method comes first. Session
 08b6556d.
+
+## D-182 · 2026-12-03 · Training audit corrections overwrite the training data and are recorded in the audit
+Owner (REQ-040), asked what happens when the auditor moves ring points: «corregido y anotado en auditoria». The training record takes the
+auditor's points; the audit row keeps the previous and resulting versions. Session 08b6556d.
