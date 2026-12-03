@@ -50,3 +50,5 @@ catalogue row count is unchanged.
 - 2026-12-03 10:38: server side committed (7d00cc09d, branch feat/inspiracion-carga, report in scratchpad `req039/contract.md`). Three lean Sonnet agents on claude-personal started in parallel: loading screen (worktree inspiracion-carga), gallery+idea view+Boceto seed (inspiracion-galeria), Free navigation (inspiracion-menu-free); quota watcher pauses them at 75 % of claude-personal 5 h. claude-personal sign-in expires between 2026-12-09 and 12.
 - 2026-12-03 10:42: gallery and Free-menu agents paused for claude-personal quota (58 %); to relaunch on claude-work after 11:19. Watcher: scratchpad `req039/vigia.sh` (72 %).
 - 2026-12-03 11:12: M1 verified, migration 120 applied in production (backup first), main a42faf41e pushed; waiting for perseo deploy. Rollback: tag rollback/pre-req039-m1 (the migration is additive).
+- 2026-12-03 11:25: M1 deployed to perseo (a42faf41e). M2 (ed4169b65) and M3 (1de7c3e93) committed on their branches, waiting for the owner to switch.
+- 2026-12-03 12:11: owner switched M2+M3 («mandalo a prod»); with REQ-040, main aa3849069. Rollback: tag rollback/pre-req039-m2 (migrations 120/121 are additive).
