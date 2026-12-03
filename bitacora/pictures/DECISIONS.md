@@ -1247,3 +1247,9 @@ the new gallery and idea view for every account, the new sidebar and landing onl
 ## D-182 · 2026-12-03 · Training audit corrections overwrite the training data and are recorded in the audit
 Owner (REQ-040), asked what happens when the auditor moves ring points: «corregido y anotado en auditoria». The training record takes the
 auditor's points; the audit row keeps the previous and resulting versions. Session 08b6556d.
+
+## D-177 · 2026-12-03 · Night training work goes to Laura
+Owner: Carmen's and Leonar's training work done 18:00–08:00 (Bogotá, any date) belongs to Laura (account «Laura», login `laura`,
+a00714ad…). Reassigned in prod in one transaction: ring measurements 685, ring photo confirmations 528, count corrections 7,
+1 deleted-correction record. Row backup: `~/dev/pictures-infra/entrenamiento-reasignacion-20261203/respaldo.json` (+ script).
+Not automatic: future night work stays under the session's account unless Laura signs in with her own.
