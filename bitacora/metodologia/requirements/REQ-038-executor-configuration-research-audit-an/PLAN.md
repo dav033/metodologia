@@ -1,0 +1,53 @@
+---
+status: approved
+approved: 2026-12-03
+---
+# REQ-038 plan
+
+## Approved decisions (owner, 2026-12-03, session 4cb8a5ce, D-310)
+1. **Terra** = latest Terra, `gpt-6.1-terra`, effort high. Sonnet = `claude-sonnet-5-5`, effort high.
+2. **Naked agents belong to Metodología.** Owner: the naked Explorer should be part of Metodología as a managed agent,
+   but naked. Reading applied here: E00 Executor is a Metodología agent definition with a minimal prompt and none of the
+   methodology skill, hooks, user configuration, MCP or extra skills; the repository's own `AGENTS.md`/`CLAUDE.md` stay.
+   M3 also probes whether the installed `explorer` agent really runs without the managed policy file.
+3. **Budget**: all three Claude accounts, ceiling **USD 135 API-equivalent** for experiment runs and judges, report at
+   USD 40. claude-personal stops near 68 % of 5 h (never above 80 %, production depends on it) and 85 % weekly;
+   claude-luis pauses at 86 % of 5 h; claude-work stops at 95 % weekly. Weekly stops are coordinator assumptions.
+   Terra: three codex accounts, each stops at 75 % weekly, no quota resets. No new spend.
+   Coordinator and build/research subagents consume subscription quota outside the USD 135 ledger.
+4. **REQ-036 stays paused**; its infrastructure is reused.
+
+## Fixed tool surface
+E00 uses each harness's native tools as shipped. Tool pruning is already measured for Claude (D-308); it enters this
+campaign only as a §16 harness-configuration experiment, never mixed with a skill comparison.
+
+## Isolation
+Single-commit snapshot at the pre-fix commit, bubblewrap with no host home, provider-only network tunnel, empty MCP,
+read-only shared dependencies, disposable database container for persistence tasks. Private tasks, oracles and raw
+streams live in `~/dev/pictures-infra/req038-executor/` (never in the public repo). Worktrees are removed after
+grading (patch and transcript kept); the campaign stops below 5 GB free.
+
+## Milestones
+| M | Work | Check before moving on | Inference |
+|---|---|---|---|
+| M1 | External research (§4) and static audit of pinned candidates (§5–§8); discard list with reasons | catalogue complete; scripts read before any execution | coordinator + subagents |
+| M2 | Task bank from Pictures: about 8 development, 6 selection, 8 holdout; families of §10 | oracle sensitivity (fail at base, pass with reference), leak check, hashes frozen | none for grading |
+| M3 | Adapt runner: Codex driver, configuration loader, ledger, metrics; isolation probes | positive and negative grader fixtures; probe in both harnesses | smoke only |
+| M4 | Phase B baseline E00, both models, development tasks, 2 repetitions | cost, variance, saturation; replace tasks E00 always solves | checkpoint + report |
+| M5 | Phase C screening of surviving E01–E10 on relevant tasks, paired with E00 | drop clear losers only; ties stay inconclusive | paid/quota |
+| M6 | Phase D confirmation (≥3 repetitions), E ablation, F combinations, §16 experiments by priority | paired deltas with intervals | paid/quota |
+| M7 | Phases G–H: freeze per-model finalists, holdout once vs E00, small generalization sample from the Metodología repo | no retuning afterwards | paid/quota |
+| M8 | §18 deliverables, published comparison and ablation reports | claims traced to ledger rows | judges |
+
+## Size and statistics (honest limits)
+Estimated 300–400 cells in total. With this sample only large effects (roughly 25 points of success rate or more) are
+likely to be separable; smaller differences will be reported as inconclusive. If budget runs short, order of cuts:
+§16 experiments, combinations, ablation breadth, then screening breadth. Holdout and baselines are never cut.
+
+## Verification of results
+Deterministic hidden tests first; blind LLM review (configuration and model hidden, fixed rubric) only for quality,
+hygiene and disagreements. The coordinator re-runs checks itself; subagent reports are claims.
+
+## Schedule
+Spans several 5 h windows and probably several days. Quota watchers live in the session and must be re-armed after a
+restart; the ledger makes the campaign resumable.

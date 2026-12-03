@@ -4099,3 +4099,17 @@ Solucionador 20261030-100736-d494 integrated merge fff622890f28b8093a9a0afda9c40
   skills, notebooks or its own subagents (stated in the brief); interactive sessions keep the full set. Supersedes the
   "not wired yet" note of D-304/D-305. REQ-036 (adversarial validation) remains the open check on L.
 - Wired in `skill/SKILL.md` §Direct execution and `skill/references/subagents.md`.
+
+## D-309 — Read-only subagent renamed `lean-explore` → `explorer`
+
+- Date: 2026-12-03 (owner, session 4cb8a5ce). Only the read-only agent is renamed; `lean` keeps its name; tools and
+  instructions are unchanged. Supersedes the name used in D-308; older entries stay as historical record.
+- Applied to `agents/explorer.md` in `~/.claude`, `~/.claude-work`, `~/.claude-luis`, and to `skill/SKILL.md` and
+  `skill/references/subagents.md` (not committed).
+
+## D-310 — REQ-038 approved: Executor experiment campaign
+
+- Date: 2026-12-03 (owner, session 4cb8a5ce). Latest Terra (`gpt-6.1-terra`) and Sonnet 5.5, both high. Naked agents are
+  Metodología agents without added methodology, skills or MCP. Experiment ceiling USD 135 API-equivalent across the
+  three Claude accounts; codex accounts up to 75 % weekly without resets. REQ-036 stays paused.
+- Plan: [REQ-038 PLAN](requirements/REQ-038-executor-configuration-research-audit-an/PLAN.md).

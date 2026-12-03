@@ -1,9 +1,9 @@
 # Index — metodologia
 
-_Generated 2026-11-30 16:19 by `bitacora.py index`. Do not edit by hand._
+_Generated 2026-12-03 16:57 by `bitacora.py index`. Do not edit by hand._
 
 **Central:** [Summary](SUMMARY.md) · [Architecture](ARCHITECTURE.md) · [Decisions](DECISIONS.md) · [Pending](PENDING.md) · [Tools](TOOLS.md)  
-**Last activity:** 2026-11-30
+**Last activity:** 2026-12-03
 
 ## Workspace
 
@@ -52,9 +52,10 @@ _Generated 2026-11-30 16:19 by `bitacora.py index`. Do not edit by hand._
 | [REQ-032](requirements/REQ-032-remove-scheduler-multi-agent-orchestrati/SPEC.md) | Remove Scheduler, multi-agent orchestration and all methodology UI | `done` | [done](requirements/REQ-032-remove-scheduler-multi-agent-orchestrati/PLAN.md) | report ✓ |
 | [REQ-033](requirements/REQ-033-structural-code-exploration-benchmark-se/SPEC.md) | Structural code exploration benchmark (Serena, ast-grep, CodeGraph) | `done` | [done](requirements/REQ-033-structural-code-exploration-benchmark-se/PLAN.md) | report ✓ |
 | [REQ-034](requirements/REQ-034-lean-exploration-reduce-information-reac/SPEC.md) | Lean exploration: reduce information reaching the agent | `done` | — | report ✓ |
-| [REQ-035](requirements/REQ-035-context-management-research-masking-comp/SPEC.md) | Context management research: masking, compaction, external storage | `clarifying` | — | report ✓ |
-| [REQ-036](requirements/REQ-036-adversarial-validation-of-variant-l-on-p/SPEC.md) | Adversarial validation of variant L on Pictures | `clarifying` | — |  |
-| [REQ-037](requirements/REQ-037-repository-search-engine-research-beyond/SPEC.md) | Repository search engine research beyond tool pruning | `clarifying` | — |  |
+| [REQ-035](requirements/REQ-035-context-management-research-masking-comp/SPEC.md) | Context management research: masking, compaction, external storage | `done` | — | report ✓ |
+| [REQ-036](requirements/REQ-036-adversarial-validation-of-variant-l-on-p/SPEC.md) | Adversarial validation of variant L on Pictures | `in-progress` | [approved](requirements/REQ-036-adversarial-validation-of-variant-l-on-p/PLAN.md) |  |
+| [REQ-037](requirements/REQ-037-repository-search-engine-research-beyond/SPEC.md) | Repository search engine research beyond tool pruning | `done` | — | report ✓ |
+| [REQ-038](requirements/REQ-038-executor-configuration-research-audit-an/SPEC.md) | Executor configuration research, audit and experimental optimization (Sonnet High, Terra High) on isolated Pictures | `clarifying` | — |  |
 
 ## Top pending (urgency, then complexity)
 
@@ -68,11 +69,11 @@ _Generated 2026-11-30 16:19 by `bitacora.py index`. Do not edit by hand._
 
 ## Recent decisions
 
-- D-304 — Lean tool set for read-only exploration; no output compaction (REQ-034)
-- D-303 — No structural-exploration MCP by default (REQ-033)
-- D-302 — The methodology is installed machine-wide, not per account
-- D-301 — No design contracts; remove legacy guidance
-- D-300 — Re-allow short-lived subagents (partially supersedes D-299)
+- D-309 — Read-only subagent renamed `lean-explore` → `explorer`
+- D-308 — Tool set L is the execution priority for subagents and headless sessions
+- D-307 — No repository search engine in Metodología; keep L (REQ-037)
+- D-306 — REQ-037 paid budget and public-repo policy
+- D-305 — Lean tool set for scripted code-changing sessions, conditional (REQ-035)
 
 ## Artifacts
 
@@ -88,6 +89,8 @@ _Generated 2026-11-30 16:19 by `bitacora.py index`. Do not edit by hand._
 
 ## Timeline
 
+- **2026-12** — [month summary](2026-12/MONTH.md)
+  - [W1](2026-12/W1/WEEK.md): [03](2026-12/W1/2026-12-03.md), [01](2026-12/W1/2026-12-01.md)
 - **2026-11** — [month summary](2026-11/MONTH.md)
   - [W6](2026-11/W6/WEEK.md): [30](2026-11/W6/2026-11-30.md)
   - [W5](2026-11/W5/WEEK.md): [23](2026-11/W5/2026-11-23.md)
