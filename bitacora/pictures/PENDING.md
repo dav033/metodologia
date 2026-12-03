@@ -283,3 +283,5 @@ REQ-008 · Complex event compositions ("quiero una boda": venue layout, centrepi
 - P-430 · `src/lib/cuentas/borrado-inventario.test.ts` fails on main: `entrenamiento_organico`(.account_id, .confirmada_por), `_mediciones.account_id`, `_turnos.account_id` have no account-deletion decision · urgency: med · complexity: S · added 2026-12-03 · session 08b6556d
 - P-431 · REQ-040 follow-ups: lock audited photos against re-saving (recommended, owner to decide); verdict without edits does not detect a changed record; panels mix original and audited figures (`panel.ts`, `panel-correccion.ts`) · urgency: med · complexity: S · added 2026-12-03 · session 08b6556d
 - P-432 · Free sidebar hides tools a Free account may hold through a feature licence or a plan change (no licences in production on 2026-12-03) · urgency: low · complexity: S · added 2026-12-03 · session 08b6556d
+
+- Push of local main `3d393b736` (REQ-038 work + D-176) awaits owner yes; it deploys perseo with no prior full validation. Relay: `~/dev/pictures-infra/saneamiento/RELEVO-2026-12-03.md`.
