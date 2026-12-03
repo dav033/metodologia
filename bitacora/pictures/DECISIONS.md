@@ -1232,3 +1232,14 @@ plan invitations on that screen). Three navbar options offered; the choice is op
 Owner, on the Free-plan proposal: the side menu must be more minimal; remove «Mis proyectos» and «Escríbenos». Applied to the
 menu and its account panel, along with section titles, step descriptions, connectors, the empty-saved hint and the avatar.
 The live Free account menu offers both removed entries, so an implementation must decide where they live. Session 08b6556d.
+
+## D-180 · 2026-12-03 · Free sidebar icons: thin line at rest, colour on hover and active
+Owner: the minimal line icons are good, but hover and active must have colour. Applied in the proposal: one thin line set,
+muted at rest; each destination takes its own balloon colour on hover (light tint) and when current (stronger tint):
+Ideas violet, Boceto caribe, Calculadora fuchsia, Guardadas orange, Mi cuenta violet. The per-destination palette is the
+agent's choice, not yet confirmed. Session 08b6556d.
+
+## D-181 · 2026-12-03 · Inspiración in production starts empty and is loaded by hand
+Owner (REQ-039): start at zero without deleting the 1,252 catalogue ideas; load only from a screen in the app (no Excel import); no AI;
+the new gallery and idea view for every account, the new sidebar and landing only for Free. The loading method comes first. Session
+08b6556d.

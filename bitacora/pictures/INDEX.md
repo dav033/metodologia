@@ -1,6 +1,6 @@
 # Index — pictures
 
-_Generated 2026-12-03 09:40 by `bitacora.py index`. Do not edit by hand._
+_Generated 2026-12-03 10:28 by `bitacora.py index`. Do not edit by hand._
 
 **Central:** [Summary](SUMMARY.md) · [Architecture](ARCHITECTURE.md) · [Decisions](DECISIONS.md) · [Pending](PENDING.md) · [Tools](TOOLS.md) · [Glossary](GLOSSARY.md)  
 **Last activity:** 2026-12-03
@@ -66,6 +66,7 @@ _Generated 2026-12-03 09:40 by `bitacora.py index`. Do not edit by hand._
 | [REQ-036](requirements/REQ-036-customer-journey-redesign-of-public-land/SPEC.md) | Customer Journey redesign of public landing, sign-in and sign-up | `done` | — |  |
 | [REQ-037](requirements/REQ-037-organic-balloon-count-body-plus-organic/SPEC.md) | Organic balloon count: body plus organic additions by tie unit | `ready` | [approved](requirements/REQ-037-organic-balloon-count-body-plus-organic/PLAN.md) |  |
 | [REQ-038](requirements/REQ-038-legacy-code-and-test-quality-sanitation/SPEC.md) | Legacy code and test-quality sanitation after P-408 | `in-progress` | — |  |
+| [REQ-039](requirements/REQ-039-inspiracion-starts-empty-upload-and-impo/SPEC.md) | Inspiracion starts empty: upload and import, then the new Free gallery and idea view live | `in-progress` | [in-progress](requirements/REQ-039-inspiracion-starts-empty-upload-and-impo/PLAN.md) |  |
 
 ## Top pending (urgency, then complexity)
 
@@ -79,11 +80,11 @@ _Generated 2026-12-03 09:40 by `bitacora.py index`. Do not edit by hand._
 
 ## Recent decisions
 
+- D-181 — 2026-12-03 · Inspiración in production starts empty and is loaded by hand
+- D-180 — 2026-12-03 · Free sidebar icons: thin line at rest, colour on hover and active
 - D-179 — 2026-12-03 · Free sidebar: minimal, without Mis proyectos or WhatsApp
 - D-178 — 2026-12-03 · Free Inspiración screen shows no plan prompts
 - D-177 — 2026-12-03 · Publish all of local main, sanitation commits included
-- D-176 — 2026-12-03 · No CI: every push to main deploys perseo directly (supersedes D-175)
-- D-175 — 2026-12-03 · Light GitHub CI; probar-local is the authoritative gate
 
 ## Artifacts
 
