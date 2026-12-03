@@ -1,6 +1,6 @@
 # Index — dev
 
-_Generated 2026-12-03 14:37 by `bitacora.py index`. Do not edit by hand._
+_Generated 2026-12-03 14:55 by `bitacora.py index`. Do not edit by hand._
 
 **Central:** [Summary](SUMMARY.md) · [Architecture](ARCHITECTURE.md) · [Decisions](DECISIONS.md) · [Pending](PENDING.md) · [Tools](TOOLS.md)  
 **Last activity:** 2026-12-03

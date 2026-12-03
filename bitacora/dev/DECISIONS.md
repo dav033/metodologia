@@ -1,5 +1,12 @@
 # dev — Decision log
 
+## D-061 — Marketplace Venezuela: recruit Sempertex distributors among anyone who can sell balloons
+- **Date:** 2026-12-03 · **Status:** Accepted
+- **Context:** Owner redirected «Mayoristas» to balloon sellers (wholesalers, miscellaneous stores, wholesale chains, decorators) and gave an introduction script with three screening questions; the application form does not exist yet.
+- **Decision:** List only rows with a balloon segment (decorators need no wholesale signal). Invite one by one with an approved Meta template; a fixed yes/no script (no generative model) saves the lead «por contactar» in its own table, `marketplace.distributor_leads`, to send the form later.
+- **Consequences:** Replaces the earlier wholesalers-only rule for decorators. Distributor numbers never reach the provider registration agent. Sender shows as «Happia».
+- **Source:** session 78e5da39; backend `4128cee`, `4fc3c9a`; panel `f973b7a`.
+
 ## D-055 — Balloon analysis makes exactly one AI call per photo
 - **Date:** 2026-11-24 · **Status:** Accepted
 - **Context:** The modular analysis used 4+ calls per photo (mirror, three mark views, tiles, ring listing, retries), too slow through the Haiku fallback.
