@@ -2,6 +2,8 @@
 
 # pictures — Summary
 
+- **2026-12-03 D-177:** origin/main pushed to `4b7fdf9e9` (REQ-038 sanitation + training-tab changes, no CI per D-176); deploy of perseo, advin and ai-api in progress, logs in `~/dev/pictures-infra/arquitectura/logs/despliegue-todo-4b7fdf9e9/`.
+
 - 2026-11-27 D-137/P-383: owner requested planning removal of separate advisor Supabase dependency by migrating persistence to project PostgreSQL with integrity/permission/consumer checks and rollback. Recorded only; no migration or deletion performed.
 
 - 2026-11-27 D-136 / ADR 0029: owner chose WhatsApp as a module inside the shared FastAPI backend; retire independent Node bot only after migration, parity/state verification and webhook cutover. Decision persisted in repo ADR and brain; diagram updated as target architecture. Implementation P-382 remains pending; no production changes.

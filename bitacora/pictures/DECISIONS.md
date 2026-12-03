@@ -1209,3 +1209,26 @@ so every push was a full sweep. Now: job `ligero` on push (static gates, engine 
 ~6–8 min when no config/lockfile/workflow change widens the selection); job `todo` nightly / full_sweep only, budgets report-only.
 Before any push to main, `probar-local.sh --completo <sha>` must be green on the laptop: local pre-push hook
 `~/dev/pictures/.git/hooks/pre-push` (bypass `PICTURES_SIN_VALIDAR=1`, logged). Commit 8aa924689 (local main, not pushed).
+
+## D-176 · 2026-12-03 · No CI: every push to main deploys perseo directly (supersedes D-175)
+Owner: «hagamos que el CI sea inexistente, todo se sube directo a producción; estamos en desarrollo y no nos podemos permitir perder
+tiempo». `checks.yml` removed; `deploy-perseo.yml` triggers on push to main (its own guards stay: commit on main, never older than
+the serving one, build on perseo, health check + rollback); manual ai-api deploy no longer requires green Quality checks; local
+pre-push hook retired (kept at `~/dev/pictures-infra/saneamiento/pre-push.retirado-20261203`). Local integration gates unchanged.
+Commit 3d393b736 (local main). Session dbe5a4fe.
+
+## D-177 · 2026-12-03 · Publish all of local main, sanitation commits included
+Owner, asked explicitly: «Todo el main local». `d98f5fd3a..4b7fdf9e9` pushed to origin/main: the 30 unpublished REQ-038 commits
+(including D-176) plus the training-tab changes, without the final full validation (gate run: npm ci, workspaces, tsc, routes:check,
+training tests, next build). The REQ-038 «no push» limit ends for these commits. Rollback tag `checkpoint-pre-deploy-4b7fdf9e9`
+(d98f5fd3a). Session 08b6556d.
+
+## D-178 · 2026-12-03 · Free Inspiración screen shows no plan prompts
+Owner, on the redesign proposal: they dislike its navbar and do not want the «Ver planes» prompts to appear. Removed from the
+proposal: header button and plan label, the Plus card in the gallery and the Premium note in the idea panel (read as covering all
+plan invitations on that screen). Three navbar options offered; the choice is open (P-423). Session 08b6556d.
+
+## D-179 · 2026-12-03 · Free sidebar: minimal, without Mis proyectos or WhatsApp
+Owner, on the Free-plan proposal: the side menu must be more minimal; remove «Mis proyectos» and «Escríbenos». Applied to the
+menu and its account panel, along with section titles, step descriptions, connectors, the empty-saved hint and the avatar.
+The live Free account menu offers both removed entries, so an implementation must decide where they live. Session 08b6556d.

@@ -1,6 +1,6 @@
 # Index — pictures
 
-_Generated 2026-12-03 08:12 by `bitacora.py index`. Do not edit by hand._
+_Generated 2026-12-03 09:32 by `bitacora.py index`. Do not edit by hand._
 
 **Central:** [Summary](SUMMARY.md) · [Architecture](ARCHITECTURE.md) · [Decisions](DECISIONS.md) · [Pending](PENDING.md) · [Tools](TOOLS.md) · [Glossary](GLOSSARY.md)  
 **Last activity:** 2026-12-03
@@ -79,11 +79,11 @@ _Generated 2026-12-03 08:12 by `bitacora.py index`. Do not edit by hand._
 
 ## Recent decisions
 
-- D-174 — 2026-12-03 · Declared test-removal ledger (REQ-038)
-- D-173 — Fonts vendored; the build needs no network
-- D-172 — Process-wide admission gate for /api/escena-ia; usage logging never fails a paid call
-- D-171 — Layer promotions must be proven; barrels are transparent
-- D-170 — Engine owns its transcendental maths (same bits on every runtime)
+- D-179 — 2026-12-03 · Free sidebar: minimal, without Mis proyectos or WhatsApp
+- D-178 — 2026-12-03 · Free Inspiración screen shows no plan prompts
+- D-177 — 2026-12-03 · Publish all of local main, sanitation commits included
+- D-176 — 2026-12-03 · No CI: every push to main deploys perseo directly (supersedes D-175)
+- D-175 — 2026-12-03 · Light GitHub CI; probar-local is the authoritative gate
 
 ## Artifacts
 
