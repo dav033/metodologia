@@ -1,6 +1,6 @@
 # Index — metodologia
 
-_Generated 2026-12-04 01:49 by `bitacora.py index`. Do not edit by hand._
+_Generated 2026-12-04 09:23 by `bitacora.py index`. Do not edit by hand._
 
 **Central:** [Summary](SUMMARY.md) · [Architecture](ARCHITECTURE.md) · [Decisions](DECISIONS.md) · [Pending](PENDING.md) · [Tools](TOOLS.md)  
 **Last activity:** 2026-12-04
@@ -64,16 +64,16 @@ _Generated 2026-12-04 01:49 by `bitacora.py index`. Do not edit by hand._
 - P-180 · [closed 2026-10-23, 8e2b7fe84] Planner requires `bitacora.py audit-ledger check` but M6 tr · high/S
 - P-182 · [closed 2026-10-23, 3c5ac6eb] M6 verdict stays pending for post-verification guard failure · high/S
 - P-208 · Relaunch the REQ-021 Designers (SP-2 cuentas-admin, SP-3 taller-esenciales, SP-4 proyectos · high/S
-- P-215 · REQ-038 owner answers: authorize relaunching Terra cells (2 screening + ex-03 repetitions) · high/S
+- P-216 · REQ-038: owner decides whether to pause the gpt-6.2-sol runs (recommendation: pause; heavy · high/S
 - P-013 · Live bitácora backup: `~/bitacora` is now a symlink into the `metodologia` repo (origin =  · high/M
 
 ## Recent decisions
 
+- D-316 — REQ-038: use codex-luis for Sol too
+- D-315 — REQ-038: pause Terra
+- D-314 — REQ-038: test gpt-6.2-sol at medium effort
+- D-313 — REQ-038 amendment 3: budget checkpoint USD 60, Terra relaunch, new priorities
 - D-312 — REQ-038 amendment 2: model specialization evidence
-- D-311 — REQ-038 amendment: characterize model behaviour
-- D-310 — REQ-038 approved: Executor experiment campaign
-- D-309 — Read-only subagent renamed `lean-explore` → `explorer`
-- D-308 — Tool set L is the execution priority for subagents and headless sessions
 
 ## Artifacts
 
