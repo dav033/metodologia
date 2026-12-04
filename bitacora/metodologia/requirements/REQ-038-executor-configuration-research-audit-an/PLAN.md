@@ -102,3 +102,7 @@ Owner: "pausa terra ya tenemos suficiente informacinon prelikminar". The running
 ## Amendment 6 — second Codex account for Sol (D-316, owner, 2026-12-04)
 Owner: "suma luis". Sol may also use codex-luis (same stops: weekly 75 %, no resets) after codex-1; its smoke matched
 the Sol native surface.
+
+## Amendment 7 — Sol paused (D-317, owner, 2026-12-04)
+Owner: "pausalo". Sol runs stopped after five measured runs; only Sonnet work continues (ex-12 repetitions and
+discrimination tasks) up to the USD 60 checkpoint.

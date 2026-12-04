@@ -4148,3 +4148,9 @@ Solucionador 20261030-100736-d494 integrated merge fff622890f28b8093a9a0afda9c40
 
 - Date: 2026-12-04 (owner, session 4cb8a5ce). Sol campaigns use codex-1 and then codex-luis; weekly stop 75 %.
 - Source: [plan](requirements/REQ-038-executor-configuration-research-audit-an/PLAN.md).
+
+## D-317 — REQ-038: pause gpt-6.2-sol
+
+- Date: 2026-12-04 (owner, session 4cb8a5ce). Stop Sol runs (5 measured: 4 resolved; slower, dearer per success and
+  much heavier on quota than Sonnet on the same runs). Sonnet continues.
+- Source: [plan](requirements/REQ-038-executor-configuration-research-audit-an/PLAN.md).
