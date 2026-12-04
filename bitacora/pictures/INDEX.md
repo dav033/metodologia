@@ -1,6 +1,6 @@
 # Index — pictures
 
-_Generated 2026-12-04 08:36 by `bitacora.py index`. Do not edit by hand._
+_Generated 2026-12-04 09:04 by `bitacora.py index`. Do not edit by hand._
 
 **Central:** [Summary](SUMMARY.md) · [Architecture](ARCHITECTURE.md) · [Decisions](DECISIONS.md) · [Pending](PENDING.md) · [Tools](TOOLS.md) · [Glossary](GLOSSARY.md)  
 **Last activity:** 2026-12-04
@@ -82,11 +82,11 @@ _Generated 2026-12-04 08:36 by `bitacora.py index`. Do not edit by hand._
 
 ## Recent decisions
 
+- D-188 — 2026-12-04 · Remote CI: only GitHub stays off; the advin CI is allowed (clarifies D-176)
+- D-187 — 2026-12-04 · REQ-041 phase 2 split; P3/P4 optimisations discarded with evidence
+- D-186 — 2026-12-04 · advin CI without GitHub, informational, resource-capped
 - D-185 — 2026-12-03 · Parallel lanes and validation levels; cold means fresh per run
 - D-184 — 2026-12-03 · Sanitation second pass pushed to production
-- D-183 — 2026-12-03 · Quota cap 80% for the sanitation lanes
-- D-177 — 2026-12-03 · Night training work goes to Laura
-- D-182 — 2026-12-03 · Training audit corrections overwrite the training data and are recorded in the audit
 
 ## Artifacts
 
