@@ -1,6 +1,6 @@
 # Index — metodologia
 
-_Generated 2026-12-03 16:57 by `bitacora.py index`. Do not edit by hand._
+_Generated 2026-12-04 01:02 by `bitacora.py index`. Do not edit by hand._
 
 **Central:** [Summary](SUMMARY.md) · [Architecture](ARCHITECTURE.md) · [Decisions](DECISIONS.md) · [Pending](PENDING.md) · [Tools](TOOLS.md)  
 **Last activity:** 2026-12-03
@@ -55,7 +55,7 @@ _Generated 2026-12-03 16:57 by `bitacora.py index`. Do not edit by hand._
 | [REQ-035](requirements/REQ-035-context-management-research-masking-comp/SPEC.md) | Context management research: masking, compaction, external storage | `done` | — | report ✓ |
 | [REQ-036](requirements/REQ-036-adversarial-validation-of-variant-l-on-p/SPEC.md) | Adversarial validation of variant L on Pictures | `in-progress` | [approved](requirements/REQ-036-adversarial-validation-of-variant-l-on-p/PLAN.md) |  |
 | [REQ-037](requirements/REQ-037-repository-search-engine-research-beyond/SPEC.md) | Repository search engine research beyond tool pruning | `done` | — | report ✓ |
-| [REQ-038](requirements/REQ-038-executor-configuration-research-audit-an/SPEC.md) | Executor configuration research, audit and experimental optimization (Sonnet High, Terra High) on isolated Pictures | `clarifying` | — |  |
+| [REQ-038](requirements/REQ-038-executor-configuration-research-audit-an/SPEC.md) | Executor configuration research, audit and experimental optimization (Sonnet High, Terra High) on isolated Pictures | `in-progress` | [approved](requirements/REQ-038-executor-configuration-research-audit-an/PLAN.md) |  |
 
 ## Top pending (urgency, then complexity)
 
@@ -69,11 +69,11 @@ _Generated 2026-12-03 16:57 by `bitacora.py index`. Do not edit by hand._
 
 ## Recent decisions
 
+- D-312 — REQ-038 amendment 2: model specialization evidence
+- D-311 — REQ-038 amendment: characterize model behaviour
+- D-310 — REQ-038 approved: Executor experiment campaign
 - D-309 — Read-only subagent renamed `lean-explore` → `explorer`
 - D-308 — Tool set L is the execution priority for subagents and headless sessions
-- D-307 — No repository search engine in Metodología; keep L (REQ-037)
-- D-306 — REQ-037 paid budget and public-repo policy
-- D-305 — Lean tool set for scripted code-changing sessions, conditional (REQ-035)
 
 ## Artifacts
 
