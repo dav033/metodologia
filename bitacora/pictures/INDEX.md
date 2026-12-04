@@ -1,6 +1,6 @@
 # Index — pictures
 
-_Generated 2026-12-03 20:18 by `bitacora.py index`. Do not edit by hand._
+_Generated 2026-12-03 22:56 by `bitacora.py index`. Do not edit by hand._
 
 **Central:** [Summary](SUMMARY.md) · [Architecture](ARCHITECTURE.md) · [Decisions](DECISIONS.md) · [Pending](PENDING.md) · [Tools](TOOLS.md) · [Glossary](GLOSSARY.md)  
 **Last activity:** 2026-12-03
@@ -68,6 +68,7 @@ _Generated 2026-12-03 20:18 by `bitacora.py index`. Do not edit by hand._
 | [REQ-038](requirements/REQ-038-legacy-code-and-test-quality-sanitation/SPEC.md) | Legacy code and test-quality sanitation after P-408 | `in-progress` | — |  |
 | [REQ-039](requirements/REQ-039-inspiracion-starts-empty-upload-and-impo/SPEC.md) | Inspiracion starts empty: upload and import, then the new Free gallery and idea view live | `in-progress` | [in-progress](requirements/REQ-039-inspiracion-starts-empty-upload-and-impo/PLAN.md) |  |
 | [REQ-040](requirements/REQ-040-training-audit-shows-the-ring-points-and/SPEC.md) | Training audit shows the ring points and lets the auditor correct them | `in-progress` | — |  |
+| [REQ-041](requirements/REQ-041-validation-cycle-speed-ci-and-local-vali/SPEC.md) | Validation cycle speed: CI and local validation levels | `done` | [?](requirements/REQ-041-validation-cycle-speed-ci-and-local-vali/PLAN.md) |  |
 
 ## Top pending (urgency, then complexity)
 
@@ -81,11 +82,11 @@ _Generated 2026-12-03 20:18 by `bitacora.py index`. Do not edit by hand._
 
 ## Recent decisions
 
+- D-185 — 2026-12-03 · Parallel lanes and validation levels; cold means fresh per run
 - D-184 — 2026-12-03 · Sanitation second pass pushed to production
 - D-183 — 2026-12-03 · Quota cap 80% for the sanitation lanes
 - D-177 — 2026-12-03 · Night training work goes to Laura
 - D-182 — 2026-12-03 · Training audit corrections overwrite the training data and are recorded in the audit
-- D-181 — 2026-12-03 · Inspiración in production starts empty and is loaded by hand
 
 ## Artifacts
 

@@ -1263,3 +1263,9 @@ Owner (~15:45): once the closing measurements finish, send it to production. Can
 validated locally with `--completo` (only the known `opciones-aisladas` timeout and rendimiento reds) and pushed ~18:29; advin services
 (motor, mcp-escenas, telegram-globos, paletas-preview) redeployed by hand; advin web copy and Netlify untouched; SAN-D data commits
 left out pending render review. Session 26f295f7.
+
+## D-185 · 2026-12-03 · Parallel lanes and validation levels; cold means fresh per run
+`probar-local.sh` runs the same steps in lanes (static ∥ references ∥ suite→lint ∥ python; performance budgets last, alone);
+serial with `PROBAR_SERIE=1` or < 12 GB available. `--completo` uses an empty per-run tsx cache instead of disabling it (nothing
+from earlier runs; −5 % CPU). Levels in `arquitectura/validar.sh`: L0 (depth-1 selection, PARCIAL) and L1 (transitive) are feedback
+only; publication still needs L2 `--completo` green on the exact SHA. Cold full validation 1 956 → 684 s. REQ-041, session 56036a4c.

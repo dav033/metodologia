@@ -4113,3 +4113,16 @@ Solucionador 20261030-100736-d494 integrated merge fff622890f28b8093a9a0afda9c40
   Metodología agents without added methodology, skills or MCP. Experiment ceiling USD 135 API-equivalent across the
   three Claude accounts; codex accounts up to 75 % weekly without resets. REQ-036 stays paused.
 - Plan: [REQ-038 PLAN](requirements/REQ-038-executor-configuration-research-audit-an/PLAN.md).
+
+## D-311 — REQ-038 amendment: characterize model behaviour
+
+- Date: 2026-12-03 (owner, session 4cb8a5ce). Add per-run absolute telemetry, behaviour and time anatomy, skill effects,
+  hypotheses H1–H5, Sonnet vs Terra comparison and failure analysis, reusing existing logs; no new telemetry platform.
+- Source: [addendum](requirements/REQ-038-executor-configuration-research-audit-an/BRIEF-2.md).
+
+## D-312 — REQ-038 amendment 2: model specialization evidence
+
+- Date: 2026-12-03 (owner, session 4cb8a5ce). Add task taxonomy, capability families, paired Sonnet/Terra evidence,
+  ex-03 repetitions, difficulty curves, recovery/escalation experiments and pre-execution signals, as input for a later
+  Decision Engine. Decision thresholds are fixed in the [plan](requirements/REQ-038-executor-configuration-research-audit-an/PLAN.md) before further results.
+- Source: [addendum](requirements/REQ-038-executor-configuration-research-audit-an/BRIEF-3.md).

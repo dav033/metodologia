@@ -51,3 +51,30 @@ hygiene and disagreements. The coordinator re-runs checks itself; subagent repor
 ## Schedule
 Spans several 5 h windows and probably several days. Quota watchers live in the session and must be re-armed after a
 restart; the ledger makes the campaign resumable.
+
+## Amendment 1 — behaviour instrumentation (D-311, owner, 2026-12-03)
+[Addendum](BRIEF-2.md). Running campaigns continue; metrics are recovered from existing logs, no run is repeated only
+for telemetry. Six extra deliverables (§9) and a per-model Executor usage section in the final report. Pictures-derived
+rows, excerpts and transcripts stay private in `~/dev/pictures-infra/req038-executor/analysis/`; the bitácora gets
+aggregates. Host load is sampled from 2026-12-03 ~20:50 (`results/host-samples.jsonl`); earlier runs only have
+concurrency reconstructed from the ledger. Speed claims need a serial, low-load subset (planned with M6) because two
+campaigns and other host work share the machine (load average ≈20–28 on 16 CPUs observed).
+
+## Amendment 2 — model specialization (D-312, owner, 2026-12-03)
+[Addendum](BRIEF-3.md). Extends D-311; running campaigns continue; same approved budget and accounts. No orchestrator
+or automatic escalation is built.
+
+Order: planned cells → analysis of existing transcripts → ex-03 repetitions (E00 and E01, both models, reps 2–5,
+serial, after screening, waiting for a quieter host) → coverage gaps → confirm promising configurations →
+discriminating tasks and difficulty variants → escalation strategies if budget remains → holdout/generalization.
+Core comparison set: E00, E01, E10; other configurations only with measured value or a stated hypothesis.
+
+Task taxonomy is assigned by a classifier blind to results. It postdates the E00 development runs and part of
+screening wave 1, which the coordinator has seen; the classifier has not.
+
+Decision rules fixed now, per family, config and paired tasks (90 % bootstrap interval over distinct tasks):
+- demonstrated preference: success-rate difference interval excludes 0 with ≥5 distinct tasks;
+- equivalence: interval entirely within ±15 points with ≥8 distinct tasks; cost equivalence within ±20 %;
+- configuration-dependent: preference changes sign across E00/E01/E10 under the rule above;
+- otherwise: insufficient evidence. Repetitions of one task or related difficulty variants count as one task.
+Expect most families to end as insufficient evidence with the current bank and budget.
