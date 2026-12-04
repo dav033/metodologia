@@ -87,3 +87,18 @@ cap and criteria, plus forensics of rep 1; (3) new discriminating tasks, chosen 
 for Terra's cost sweet spot; ex-15..ex-22 stay the untouched final holdout. TDD, Karpathy and verification suspended
 as general configurations. The six D-311 deliverables are refreshed. No routing mechanism. At USD 60: report and
 remaining experiments ordered by information value.
+
+## Amendment 4 — add gpt-6.2-sol at medium effort (D-314, owner, 2026-12-04)
+Owner: "haz prubeas con sol 6.2 medium". Sol runs through `runner/run_sol.py` (no runner_sha change) on codex-1 with its
+own frozen native surface (one tool more than Terra). Same configs (E00, E01, E10), tasks and criteria. Effort differs
+(medium vs high for Sonnet and Terra): any difference mixes model and effort. Order: ex-03 repetitions, selection,
+then the pending Sonnet ex-12 repetitions and discrimination tasks (Sol E00 first), development E00 last. Codex weekly
+stop 75 %, no resets, no extra spend.
+
+## Amendment 5 — Terra paused (D-315, owner, 2026-12-04)
+Owner: "pausa terra ya tenemos suficiente informacinon prelikminar". The running selection campaign was interrupted
+(partial: E00 1/4, E01 3/5, E10 2/4); Terra discrimination is not run. Terra data stays preliminary. Sol and Sonnet continue.
+
+## Amendment 6 — second Codex account for Sol (D-316, owner, 2026-12-04)
+Owner: "suma luis". Sol may also use codex-luis (same stops: weekly 75 %, no resets) after codex-1; its smoke matched
+the Sol native surface.

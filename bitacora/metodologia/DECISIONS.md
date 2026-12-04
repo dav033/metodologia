@@ -4132,3 +4132,19 @@ Solucionador 20261030-100736-d494 integrated merge fff622890f28b8093a9a0afda9c40
 - Date: 2026-12-04 (owner, session 4cb8a5ce). Report checkpoint 40 → 60 USD; relaunch Terra; core configs E00, E01,
   E10; TDD/Karpathy/verification suspended; add discriminating tasks; holdout stays reserved.
 - Source: [addendum](requirements/REQ-038-executor-configuration-research-audit-an/BRIEF-4.md), [plan](requirements/REQ-038-executor-configuration-research-audit-an/PLAN.md).
+
+## D-314 — REQ-038: test gpt-6.2-sol at medium effort
+
+- Date: 2026-12-04 (owner, session 4cb8a5ce). Add Sol medium to the comparison on codex-1; queue reordered so it runs
+  right after the Terra selection campaign.
+- Source: [plan](requirements/REQ-038-executor-configuration-research-audit-an/PLAN.md).
+
+## D-315 — REQ-038: pause Terra
+
+- Date: 2026-12-04 (owner, session 4cb8a5ce). Enough preliminary Terra information; stop Terra runs. Selection partial: E00 1/4, E01 3/5, E10 2/4.
+- Source: [plan](requirements/REQ-038-executor-configuration-research-audit-an/PLAN.md).
+
+## D-316 — REQ-038: use codex-luis for Sol too
+
+- Date: 2026-12-04 (owner, session 4cb8a5ce). Sol campaigns use codex-1 and then codex-luis; weekly stop 75 %.
+- Source: [plan](requirements/REQ-038-executor-configuration-research-audit-an/PLAN.md).

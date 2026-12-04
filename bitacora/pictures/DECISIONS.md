@@ -1269,3 +1269,16 @@ left out pending render review. Session 26f295f7.
 serial with `PROBAR_SERIE=1` or < 12 GB available. `--completo` uses an empty per-run tsx cache instead of disabling it (nothing
 from earlier runs; −5 % CPU). Levels in `arquitectura/validar.sh`: L0 (depth-1 selection, PARCIAL) and L1 (transitive) are feedback
 only; publication still needs L2 `--completo` green on the exact SHA. Cold full validation 1 956 → 684 s. REQ-041, session 56036a4c.
+
+## D-186 · 2026-12-04 · advin CI without GitHub, informational, resource-capped
+Owner authorised remote CI only on advin («el CI de GitHub no va a ser tomado en cuenta»). `pictures-ci@<sha>.service` (user
+`pictures-ci`, no docker) validates the exact SHA pushed by ssh to `/var/lib/pictures-ci/repo.git`
+(`~/dev/pictures-infra/arquitectura/ci-advin/ci-advin.sh`), capped like gh-runner (4 CPU, 5 GB +6 swap, CPUWeight 20, IO idle,
+OOM 900). Informational: it does not publish, deploy or block. Integrator 6d1fd659 raises the D-176 conflict with the owner.
+REQ-041, session 56036a4c.
+
+## D-187 · 2026-12-04 · REQ-041 phase 2 split; P3/P4 optimisations discarded with evidence
+P-434 is closed by lane CIERRE-A (integrator 6d1fd659) on branch `perf/p400-ciclo-2`; P3–P6 and the report stay with 56036a4c;
+only the integrator edits `probar-local.sh`. Sharing the scene arming between references and `biblioteca-barrido` saves ~1.5 % CPU
+and serialises two parallel lanes: discarded. Value-only edges (−2.5 % selection) and runner-closure widening (mean 61 % → 61 %
+over 40 commits) give no measurable gain: reverted. Report `~/dev/pictures-infra/arquitectura/ciclo/INFORME.md` §Fase 2.
