@@ -1282,3 +1282,8 @@ P-434 is closed by lane CIERRE-A (integrator 6d1fd659) on branch `perf/p400-cicl
 only the integrator edits `probar-local.sh`. Sharing the scene arming between references and `biblioteca-barrido` saves ~1.5 % CPU
 and serialises two parallel lanes: discarded. Value-only edges (−2.5 % selection) and runner-closure widening (mean 61 % → 61 %
 over 40 commits) give no measurable gain: reverted. Report `~/dev/pictures-infra/arquitectura/ciclo/INFORME.md` §Fase 2.
+
+## D-188 · 2026-12-04 · Remote CI: only GitHub stays off; the advin CI is allowed (clarifies D-176)
+Owner: «el único CI remoto que no queremos activar es el de GitHub». The informative CI on advin (user pictures-ci, unit
+pictures-ci@<sha>, cap 4 CPU / 5 GB, CPUWeight=20, IO idle; scripts in ~/dev/pictures-infra/arquitectura/ci-advin/) is allowed;
+it publishes, deploys and blocks nothing. GitHub Actions checks stay removed (D-176). Session 6d1fd659 (built by 56036a4c).
