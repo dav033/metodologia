@@ -28,3 +28,13 @@ Branch `perf/p400-ciclo` from origin/main `604cb20e8`, worktree `~/dev/pictures-
 ## M5 — Report
 - `ciclo/INFORME.md`: before/after, demonstrated vs estimated, discarded experiments, hardware limits, residual risks;
   GitHub Actions matrix design and runner-minute cost (not enabled: D-176).
+
+# Phase 2 (2026-12-04)
+- M6 Integration: resume integrator 26f295f7 headless to integrate a6221dc2c; cold L2 with 06p on the integrated main.
+- M7 Test inventory (P-434): `scripts/calidad-motor/inventario-pruebas.ts` classifies all test files; client/server/react-server
+  lanes; fix config; per-file diagnosis of the 12 red; new lane(s) in probar-local; inventory guard in the static lane.
+- M8 Shared scene build: measure duplicated work references ↔ biblioteca-barrido; reuse only immutable, content-keyed results.
+- M9 Selector: classify the 413/423 coupling; cut test-infrastructure → tool-registry edges; selector precision; mutation bank.
+- M10 Performance probes: resolver_colisiones profile; opciones-aisladas under controlled load.
+- M11 advin CI: systemd service on advin, resource-capped slice, validates origin/main and submitted SHAs, reports results.
+- M12 Final measurements (≥2 cold runs, low load), mutation bank, report.

@@ -78,3 +78,12 @@ Decision rules fixed now, per family, config and paired tasks (90 % bootstrap in
 - configuration-dependent: preference changes sign across E00/E01/E10 under the rule above;
 - otherwise: insufficient evidence. Repetitions of one task or related difficulty variants count as one task.
 Expect most families to end as insufficient evidence with the current bank and budget.
+
+## Amendment 3 — priorities after selection (D-313, owner, 2026-12-04)
+[Addendum](BRIEF-4.md). Claude report checkpoint moves from USD 40 to USD 60 cumulative (ceiling 135 unchanged).
+Order: (1) Terra: 2 pending screening cells, ex-03 repetitions, the six selection tasks with E00/E01/E10, one campaign at
+a time; (2) Sonnet keeps E00, E01, E10; no winner declared; ex-12 repetitions (reps 2–3) after Terra, same per-cell
+cap and criteria, plus forensics of rep 1; (3) new discriminating tasks, chosen before results, including simple ones
+for Terra's cost sweet spot; ex-15..ex-22 stay the untouched final holdout. TDD, Karpathy and verification suspended
+as general configurations. The six D-311 deliverables are refreshed. No routing mechanism. At USD 60: report and
+remaining experiments ordered by information value.

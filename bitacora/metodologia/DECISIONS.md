@@ -4126,3 +4126,9 @@ Solucionador 20261030-100736-d494 integrated merge fff622890f28b8093a9a0afda9c40
   ex-03 repetitions, difficulty curves, recovery/escalation experiments and pre-execution signals, as input for a later
   Decision Engine. Decision thresholds are fixed in the [plan](requirements/REQ-038-executor-configuration-research-audit-an/PLAN.md) before further results.
 - Source: [addendum](requirements/REQ-038-executor-configuration-research-audit-an/BRIEF-3.md).
+
+## D-313 — REQ-038 amendment 3: budget checkpoint USD 60, Terra relaunch, new priorities
+
+- Date: 2026-12-04 (owner, session 4cb8a5ce). Report checkpoint 40 → 60 USD; relaunch Terra; core configs E00, E01,
+  E10; TDD/Karpathy/verification suspended; add discriminating tasks; holdout stays reserved.
+- Source: [addendum](requirements/REQ-038-executor-configuration-research-audit-an/BRIEF-4.md), [plan](requirements/REQ-038-executor-configuration-research-audit-an/PLAN.md).

@@ -1,6 +1,6 @@
 # Bitácora — index
 
-_Generated 2026-12-04 01:02. Do not edit by hand._
+_Generated 2026-12-04 06:49. Do not edit by hand._
 
 | Project | Repos | Open REQs | Open pending | Last activity | Links |
 |---|---|---|---|---|---|
@@ -15,11 +15,11 @@ _Generated 2026-12-04 01:02. Do not edit by hand._
 | [lotm](lotm/INDEX.md) | workspace, backend, frontend | 1 | 2 (2 high) | 2026-10-13 | [summary](lotm/SUMMARY.md) |
 | [maros](maros/INDEX.md) | frontend, backend | 4 | 11 (3 high) | 2026-11-30 | [summary](maros/SUMMARY.md) |
 | [maros-lab](maros-lab/INDEX.md) | frontend | 1 | 9 (0 high) | 2026-10-13 | [summary](maros-lab/SUMMARY.md) |
-| [metodologia](metodologia/INDEX.md) | skill | 29 | 100 (24 high) | 2026-12-03 | [summary](metodologia/SUMMARY.md) |
+| [metodologia](metodologia/INDEX.md) | skill | 29 | 101 (24 high) | 2026-12-04 | [summary](metodologia/SUMMARY.md) |
 | [oraldenti](oraldenti/INDEX.md) | frontend | 0 | 0 (0 high) | 2026-11-30 | [summary](oraldenti/SUMMARY.md) |
 | [p](p/INDEX.md) | — | 0 | 0 (0 high) | — | [summary](p/SUMMARY.md) |
 | [pi](pi/INDEX.md) | harness | 0 | 0 (0 high) | 2026-10-24 | [summary](pi/SUMMARY.md) |
-| [pictures](pictures/INDEX.md) | t7, audit, t12, pictures, app, infra | 34 | 177 (53 high) | 2026-12-03 | [summary](pictures/SUMMARY.md) |
+| [pictures](pictures/INDEX.md) | t7, audit, t12, pictures, app, infra | 35 | 177 (53 high) | 2026-12-04 | [summary](pictures/SUMMARY.md) |
 | [proposal-studio](proposal-studio/INDEX.md) | app | 4 | 6 (3 high) | 2026-11-30 | [summary](proposal-studio/SUMMARY.md) |
 | [sample](sample/INDEX.md) | — | 0 | 0 (0 high) | — | [summary](sample/SUMMARY.md) |
 | [signature-extraction](signature-extraction/INDEX.md) | — | 0 | 0 (0 high) | 2026-10-09 | [summary](signature-extraction/SUMMARY.md) |

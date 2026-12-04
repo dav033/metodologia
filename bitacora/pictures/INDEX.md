@@ -1,9 +1,9 @@
 # Index — pictures
 
-_Generated 2026-12-04 01:02 by `bitacora.py index`. Do not edit by hand._
+_Generated 2026-12-04 06:49 by `bitacora.py index`. Do not edit by hand._
 
 **Central:** [Summary](SUMMARY.md) · [Architecture](ARCHITECTURE.md) · [Decisions](DECISIONS.md) · [Pending](PENDING.md) · [Tools](TOOLS.md) · [Glossary](GLOSSARY.md)  
-**Last activity:** 2026-12-03
+**Last activity:** 2026-12-04
 
 ## Workspace
 
@@ -68,7 +68,7 @@ _Generated 2026-12-04 01:02 by `bitacora.py index`. Do not edit by hand._
 | [REQ-038](requirements/REQ-038-legacy-code-and-test-quality-sanitation/SPEC.md) | Legacy code and test-quality sanitation after P-408 | `in-progress` | — |  |
 | [REQ-039](requirements/REQ-039-inspiracion-starts-empty-upload-and-impo/SPEC.md) | Inspiracion starts empty: upload and import, then the new Free gallery and idea view live | `in-progress` | [in-progress](requirements/REQ-039-inspiracion-starts-empty-upload-and-impo/PLAN.md) |  |
 | [REQ-040](requirements/REQ-040-training-audit-shows-the-ring-points-and/SPEC.md) | Training audit shows the ring points and lets the auditor correct them | `in-progress` | — |  |
-| [REQ-041](requirements/REQ-041-validation-cycle-speed-ci-and-local-vali/SPEC.md) | Validation cycle speed: CI and local validation levels | `done` | [?](requirements/REQ-041-validation-cycle-speed-ci-and-local-vali/PLAN.md) |  |
+| [REQ-041](requirements/REQ-041-validation-cycle-speed-ci-and-local-vali/SPEC.md) | Validation cycle speed: CI and local validation levels | `in-progress` | [?](requirements/REQ-041-validation-cycle-speed-ci-and-local-vali/PLAN.md) |  |
 
 ## Top pending (urgency, then complexity)
 
@@ -98,7 +98,7 @@ _Generated 2026-12-04 01:02 by `bitacora.py index`. Do not edit by hand._
 ## Timeline
 
 - **2026-12** — [month summary](2026-12/MONTH.md)
-  - [W1](2026-12/W1/WEEK.md): [03](2026-12/W1/2026-12-03.md), [02](2026-12/W1/2026-12-02.md), [01](2026-12/W1/2026-12-01.md)
+  - [W1](2026-12/W1/WEEK.md): [04](2026-12/W1/2026-12-04.md), [03](2026-12/W1/2026-12-03.md), [02](2026-12/W1/2026-12-02.md), [01](2026-12/W1/2026-12-01.md)
 - **2026-11** — [month summary](2026-11/MONTH.md)
   - [W6](2026-11/W6/WEEK.md): [30](2026-11/W6/2026-11-30.md)
   - [W5](2026-11/W5/WEEK.md): [29](2026-11/W5/2026-11-29.md), [28](2026-11/W5/2026-11-28.md), [27](2026-11/W5/2026-11-27.md), [26](2026-11/W5/2026-11-26.md), [25](2026-11/W5/2026-11-25.md), [24](2026-11/W5/2026-11-24.md), [23](2026-11/W5/2026-11-23.md)

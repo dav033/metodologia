@@ -1,9 +1,9 @@
 # Index — metodologia
 
-_Generated 2026-12-04 01:02 by `bitacora.py index`. Do not edit by hand._
+_Generated 2026-12-04 01:49 by `bitacora.py index`. Do not edit by hand._
 
 **Central:** [Summary](SUMMARY.md) · [Architecture](ARCHITECTURE.md) · [Decisions](DECISIONS.md) · [Pending](PENDING.md) · [Tools](TOOLS.md)  
-**Last activity:** 2026-12-03
+**Last activity:** 2026-12-04
 
 ## Workspace
 
@@ -64,8 +64,8 @@ _Generated 2026-12-04 01:02 by `bitacora.py index`. Do not edit by hand._
 - P-180 · [closed 2026-10-23, 8e2b7fe84] Planner requires `bitacora.py audit-ledger check` but M6 tr · high/S
 - P-182 · [closed 2026-10-23, 3c5ac6eb] M6 verdict stays pending for post-verification guard failure · high/S
 - P-208 · Relaunch the REQ-021 Designers (SP-2 cuentas-admin, SP-3 taller-esenciales, SP-4 proyectos · high/S
+- P-215 · REQ-038 owner answers: authorize relaunching Terra cells (2 screening + ex-03 repetitions) · high/S
 - P-013 · Live bitácora backup: `~/bitacora` is now a symlink into the `metodologia` repo (origin =  · high/M
-- P-041 · Decide whether to re-plan REQ-020 T24 after its bounded real-provider attempt failed · high/M
 
 ## Recent decisions
 
@@ -90,7 +90,7 @@ _Generated 2026-12-04 01:02 by `bitacora.py index`. Do not edit by hand._
 ## Timeline
 
 - **2026-12** — [month summary](2026-12/MONTH.md)
-  - [W1](2026-12/W1/WEEK.md): [03](2026-12/W1/2026-12-03.md), [01](2026-12/W1/2026-12-01.md)
+  - [W1](2026-12/W1/WEEK.md): [04](2026-12/W1/2026-12-04.md), [03](2026-12/W1/2026-12-03.md), [01](2026-12/W1/2026-12-01.md)
 - **2026-11** — [month summary](2026-11/MONTH.md)
   - [W6](2026-11/W6/WEEK.md): [30](2026-11/W6/2026-11-30.md)
   - [W5](2026-11/W5/WEEK.md): [23](2026-11/W5/2026-11-23.md)
