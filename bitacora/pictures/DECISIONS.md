@@ -1257,3 +1257,9 @@ Not automatic: future night work stays under the session's account unless Laura 
 ## D-183 · 2026-12-03 · Quota cap 80% for the sanitation lanes
 Owner: a Codex account at 80% (5 h or weekly) stops only its lanes and moves them to an available Codex account; claude-luis at 80%
 stops everything. No-AI watcher `~/dev/pictures-infra/saneamiento/scripts/cuota80.sh` (user unit `pictures-cuota80`). Session 26f295f7.
+
+## D-184 · 2026-12-03 · Sanitation second pass pushed to production
+Owner (~15:45): once the closing measurements finish, send it to production. Candidate `604cb20e8` (merge with origin/main `9cbb884cd`)
+validated locally with `--completo` (only the known `opciones-aisladas` timeout and rendimiento reds) and pushed ~18:29; advin services
+(motor, mcp-escenas, telegram-globos, paletas-preview) redeployed by hand; advin web copy and Netlify untouched; SAN-D data commits
+left out pending render review. Session 26f295f7.

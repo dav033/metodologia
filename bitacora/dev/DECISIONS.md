@@ -8,6 +8,7 @@
 - **Source:** session 78e5da39; backend `4128cee`, `4fc3c9a`; panel `f973b7a`.
 - **Update 2026-12-03:** the introduction names the company «Sempertex SAS de Colombia»; the script asks for an email after the questions and stores it (backend `60d4d87`).
 - **Update 2026-12-03 (later):** introduction replaced by two messages signed by Jurleydis (store / distributor), filled with verified details by the sender. Owner: only stage 1 of the pasted sales script applies; no quoting. (backend `0f6e1f9`).
+- **Update 2026-12-03 (batch):** owner: send as in Proveedores, the user only verifies. Replaces one-by-one invitations: select, review data pre-filled from the listing, send in batches (cap 30/24 h), with a test-number option. No field that has to be researched by hand («abastece a» removed). (backend `74dbf01`, panel `60b6951`).
 
 ## D-055 — Balloon analysis makes exactly one AI call per photo
 - **Date:** 2026-11-24 · **Status:** Accepted

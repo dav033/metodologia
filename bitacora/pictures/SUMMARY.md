@@ -2,6 +2,7 @@
 
 # pictures — Summary
 
+- **2026-12-03 D-184:** origin/main pushed to `604cb20e8` at ~18:29 (REQ-038 second sanitation pass, root cleanup, new tests) after a full local validation; perseo deployed (run 47227689503, `/login` 200) and advin services at `604cb20e8`; previous version `9cbb884cd`. Final report `~/dev/pictures-infra/saneamiento/INFORME-FINAL.md`. SAN-D data commits not integrated (P-433).
 - **2026-12-03 D-177:** origin/main pushed to `4b7fdf9e9` (REQ-038 sanitation + training-tab changes, no CI per D-176); deploy of perseo, advin and ai-api in progress, logs in `~/dev/pictures-infra/arquitectura/logs/despliegue-todo-4b7fdf9e9/`.
 
 - 2026-11-27 D-137/P-383: owner requested planning removal of separate advisor Supabase dependency by migrating persistence to project PostgreSQL with integrity/permission/consumer checks and rollback. Recorded only; no migration or deletion performed.

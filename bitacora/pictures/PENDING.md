@@ -174,7 +174,6 @@ month summary._
 - P-424 · Free users' hub card says Inspiración photos open «en el Taller», which the Free plan does not include · urgency: low · complexity: S · added 2026-12-03 · session 08b6556d
 - P-428 · Production tables owned by `req021` (e.g. `inspiracion_items`): `rag:migrate` with `PICTURES_DB_OWNER_URL` fails («must be owner»); 120 was applied as req021, so `inspiracion_items_favoritos` is also req021-owned. Move ownership to pictures_owner · urgency: low · complexity: S · added 2026-12-03 · session 08b6556d
 - P-432 · Free sidebar hides tools a Free account may hold through a feature licence or a plan change (no licences in production on 2026-12-03) · urgency: low · complexity: S · added 2026-12-03 · session 08b6556d
-  - Push of local main `3d393b736` (REQ-038 work + D-176) awaits owner yes; it deploys perseo with no prior full validation. Relay: `~/dev/pictures-infra/saneamiento/RELEVO-2026-12-03.md`.
 - P-004 · Viewer: export depth map and limit capture crop margin · urgency: low · complexity: M · added 2026-10-08 · D-003
 - P-005 · [bug] Selecting a piece costs 60–90 ms in dev (side-panel re-render) · urgency: low · complexity: M · added 2026-10-08 · D-002
 - P-011 · «Más tupida» barely changes stroke garlands (engine saturated at density 1.25) · urgency: low · complexity: M · added 2026-10-08

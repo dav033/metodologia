@@ -1,6 +1,6 @@
 # Index — pictures
 
-_Generated 2026-12-03 16:28 by `bitacora.py index`. Do not edit by hand._
+_Generated 2026-12-03 20:09 by `bitacora.py index`. Do not edit by hand._
 
 **Central:** [Summary](SUMMARY.md) · [Architecture](ARCHITECTURE.md) · [Decisions](DECISIONS.md) · [Pending](PENDING.md) · [Tools](TOOLS.md) · [Glossary](GLOSSARY.md)  
 **Last activity:** 2026-12-03
@@ -81,11 +81,11 @@ _Generated 2026-12-03 16:28 by `bitacora.py index`. Do not edit by hand._
 
 ## Recent decisions
 
+- D-184 — 2026-12-03 · Sanitation second pass pushed to production
 - D-183 — 2026-12-03 · Quota cap 80% for the sanitation lanes
 - D-177 — 2026-12-03 · Night training work goes to Laura
 - D-182 — 2026-12-03 · Training audit corrections overwrite the training data and are recorded in the audit
 - D-181 — 2026-12-03 · Inspiración in production starts empty and is loaded by hand
-- D-180 — 2026-12-03 · Free sidebar icons: thin line at rest, colour on hover and active
 
 ## Artifacts
 
